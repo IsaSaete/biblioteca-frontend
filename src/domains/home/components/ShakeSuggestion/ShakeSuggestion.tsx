@@ -12,6 +12,7 @@ import type { Quote } from "../../../quotes/dto/Quote";
 import { useLazyGetQuotesQuery } from "../../../quotes/quotesApi";
 import { useShake } from "../../hooks/useShake";
 import { readShakeSetting } from "../../utils/shakeSetting";
+import { formatQuotePages } from "../../../quotes/utils/formatQuotePages";
 
 type Suggestion =
   | { status: "loading" }
@@ -134,12 +135,12 @@ const ShakeSuggestion = () => {
               <Typography sx={{ fontStyle: "italic", whiteSpace: "pre-line" }}>
                 {suggestion.quote.text}
               </Typography>
-              {suggestion.quote.page !== undefined && (
+              {formatQuotePages(suggestion.quote) && (
                 <Typography
                   color="text.secondary"
                   sx={{ fontSize: "0.875rem" }}
                 >
-                  Pág. {suggestion.quote.page}
+                  {formatQuotePages(suggestion.quote)}
                 </Typography>
               )}
             </Box>

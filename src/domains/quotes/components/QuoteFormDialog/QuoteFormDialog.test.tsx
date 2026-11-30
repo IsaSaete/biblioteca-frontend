@@ -323,6 +323,37 @@ describe("Given the add quote dialog on a device without a camera", () => {
     });
   });
 
+  describe("When the user writes the first and the last page", () => {
+    it("Then both pages are sent with the quote", async () => {
+      let body: unknown;
+      server.use(
+        http.post(`${baseUrl}/quotes`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ quote: {} }, { status: 201 });
+        }),
+      );
+      const { user } = renderRoutes(routes, ["/"]);
+
+      await user.click(
+        await screen.findByRole("button", { name: "Escribir manualmente" }),
+      );
+      await user.type(screen.getByLabelText("Cita"), "Una cita larga");
+      await user.type(screen.getByLabelText("Página (opcional)"), "35");
+      await user.type(screen.getByLabelText("Hasta la página"), "36");
+      await user.click(screen.getByRole("button", { name: "Guardar cita" }));
+
+      await waitFor(() =>
+        expect(body).toEqual({
+          ejemplarId: "ejemplar-1",
+          text: "Una cita larga",
+          page: 35,
+          pageEnd: 36,
+          origin: "manual",
+        }),
+      );
+    });
+  });
+
   describe("When the quote continues on another page", () => {
     const readFirstPhoto = async (
       user: ReturnType<typeof renderRoutes>["user"],
