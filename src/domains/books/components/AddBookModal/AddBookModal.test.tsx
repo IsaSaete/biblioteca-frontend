@@ -20,6 +20,7 @@ const routes = [
     children: [{ path: "/library", element: <p>Contenido de biblioteca</p> }],
   },
   { path: "/library/:bookId", element: <p>Ficha del libro</p> },
+  { path: "/wishlist", element: <p>Lista de deseos</p> },
 ];
 
 // El modo «Lista de deseos» lo abre la pantalla de la lista, que lleva su modal.
@@ -952,7 +953,7 @@ describe("Given the add book flow", () => {
   });
 
   describe("When the user saves a found book in the wishlist from the normal flow", () => {
-    it("Then it posts it to the wishlist without a reading status or a note and closes the dialog", async () => {
+    it("Then it posts it to the wishlist without a reading status or a note and takes the user to the wishlist", async () => {
       mockLookup();
       let body: Record<string, unknown> | null = null;
       server.use(
@@ -983,7 +984,7 @@ describe("Given the add book flow", () => {
       await waitFor(() =>
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
       );
-      expect(router.state.location.pathname).toBe("/library");
+      expect(router.state.location.pathname).toBe("/wishlist");
       expect(body).toMatchObject({
         isbn: "9788437604947",
         title: "Cien años de soledad",
