@@ -7,6 +7,7 @@ describe("Given the add quote form values", () => {
         buildCreateQuoteRequest("ejemplar-1", {
           text: "  Hola  ",
           page: "9",
+          pageEnd: "",
           source: "",
         }),
       ).toEqual({
@@ -24,6 +25,7 @@ describe("Given the add quote form values", () => {
         buildCreateQuoteRequest("ejemplar-1", {
           text: "Hola",
           page: "",
+          pageEnd: "",
           source: "",
         }),
       ).toEqual({ ejemplarId: "ejemplar-1", text: "Hola", origin: "manual" });
@@ -35,7 +37,7 @@ describe("Given the add quote form values", () => {
       expect(
         buildCreateQuoteRequest(
           "ejemplar-1",
-          { text: "Hola", page: "", source: "" },
+          { text: "Hola", page: "", pageEnd: "", source: "" },
           "ocr",
         ),
       ).toMatchObject({ origin: "ocr" });
@@ -48,6 +50,7 @@ describe("Given the add quote form values", () => {
         buildCreateQuoteRequest(undefined, {
           text: "Hola",
           page: "",
+          pageEnd: "",
           source: "  Paper de Historia ",
         }),
       ).toEqual({
@@ -62,6 +65,7 @@ describe("Given the add quote form values", () => {
         buildCreateQuoteRequest(undefined, {
           text: "Hola",
           page: "",
+          pageEnd: "",
           source: " ",
         }),
       ).toEqual({ text: "Hola", origin: "manual" });
@@ -74,9 +78,38 @@ describe("Given the add quote form values", () => {
         buildCreateQuoteRequest("ejemplar-1", {
           text: "Hola",
           page: "",
+          pageEnd: "",
           source: "Paper",
         }),
       ).toEqual({ ejemplarId: "ejemplar-1", text: "Hola", origin: "manual" });
+    });
+  });
+});
+
+describe("Given a quote that continues on the next page", () => {
+  describe("When both pages are filled", () => {
+    it("Then both are sent as numbers", () => {
+      expect(
+        buildCreateQuoteRequest("ejemplar-1", {
+          text: "Hola",
+          page: "35",
+          pageEnd: "36",
+          source: "",
+        }),
+      ).toMatchObject({ page: 35, pageEnd: 36 });
+    });
+  });
+
+  describe("When the last page is empty", () => {
+    it("Then it is not sent", () => {
+      expect(
+        buildCreateQuoteRequest("ejemplar-1", {
+          text: "Hola",
+          page: "35",
+          pageEnd: "",
+          source: "",
+        }),
+      ).not.toHaveProperty("pageEnd");
     });
   });
 });

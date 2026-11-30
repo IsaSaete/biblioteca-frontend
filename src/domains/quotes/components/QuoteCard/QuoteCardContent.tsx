@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import type { Quote } from "../../dto/Quote";
 import { formatQuoteDate } from "../../utils/formatQuoteDate";
+import { formatQuotePages } from "../../utils/formatQuotePages";
 import BookReference from "../BookReference/BookReference";
 import { referenceLineSx } from "../BookReference/referenceLineSx";
 
@@ -85,7 +86,8 @@ const QuoteCardContent = ({
   quote,
   showBook = true,
 }: QuoteCardContentProps) => {
-  const hasReference = showBook || Boolean(quote.page);
+  const pages = formatQuotePages(quote);
+  const hasReference = showBook || Boolean(pages);
 
   return (
     <>
@@ -136,7 +138,7 @@ const QuoteCardContent = ({
               )}
             </Box>
           )}
-          {quote.page && (
+          {pages && (
             <Typography
               color="text.secondary"
               sx={{
@@ -148,7 +150,7 @@ const QuoteCardContent = ({
                 ml: "auto",
               }}
             >
-              Pág. {quote.page}
+              {pages}
             </Typography>
           )}
         </Box>

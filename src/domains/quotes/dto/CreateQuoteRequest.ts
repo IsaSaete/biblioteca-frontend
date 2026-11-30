@@ -5,6 +5,8 @@ export interface CreateQuoteRequest {
   ejemplarId?: string;
   text: string;
   page?: number;
+  // Entero mayor que `page`, y solo si hay `page` (D-078).
+  pageEnd?: number;
   source?: string;
   origin?: "manual" | "ocr";
 }
