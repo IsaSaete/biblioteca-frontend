@@ -74,7 +74,7 @@ export const quotesContent = {
   note: "Sea de un libro tuyo, prestado o de cualquier sitio.",
   title: "Cuando una frase te llama la atención, guárdala.",
   paragraphs: [
-    "Estás leyendo y encuentras un párrafo que no quieres perder. Lo encuadras con la cámara, ajustas el recuadro al texto que quieres y Glosa lo lee en tu dispositivo. Antes de guardarlo, lo revisas y lo corriges si hace falta. También puedes elegir una foto que ya tengas o escribirlo tú.",
+    "Estás leyendo y encuentras un párrafo que no quieres perder. Lo encuadras con la cámara, ajustas el recuadro al texto que quieres y Glosa lo lee en tu dispositivo. Antes de guardarlo, lo revisas y lo corriges si hace falta. También puedes elegir una foto que ya tengas o escribirlo tú, incluso dictándolo con el micrófono del teclado de tu móvil. Y si la cita sigue en la página siguiente, añades otra foto y se une al texto.",
     "Todas tus citas están juntas en su propia sección, «Citas», donde puedes filtrarlas por libro. Puedes enlazar cada una a un libro de tu biblioteca o guardarla suelta, de un libro prestado o de cualquier texto que hayas leído en otro sitio.",
   ],
   stepsLabel: "Cómo guardar una cita",
