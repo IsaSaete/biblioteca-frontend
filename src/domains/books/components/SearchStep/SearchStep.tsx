@@ -6,6 +6,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import Typography from "@mui/material/Typography";
 import Button from "../../../../components/ui/Button/Button";
 import FloatingLabelInput from "../../../../components/ui/FloatingLabelInput/FloatingLabelInput";
+import { useIsSlow } from "../../../../hooks/useIsSlow";
 import { useLazyLookupIsbnQuery, useSearchExternalQuery } from "../../booksApi";
 import type { ExternalBook } from "../../dto/ExternalBook";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -15,6 +16,8 @@ import BookCover from "../BookCover/BookCover";
 
 const SEARCH_DEBOUNCE_MS = 400;
 const MIN_QUERY_LENGTH = 3;
+// Una búsqueda normal tarda 1-3 s: pasado esto se avisa de que va lenta.
+export const SLOW_SEARCH_MS = 4000;
 
 interface SearchStepProps {
   initialQuery?: string;
@@ -37,6 +40,8 @@ const SearchStep = ({
   });
 
   const [lookupIsbn, { isFetching: isCompleting }] = useLazyLookupIsbnQuery();
+
+  const isSlow = useIsSlow(canSearch && isFetching, SLOW_SEARCH_MS);
 
   const lookupError = error ? getBookLookupError(error) : null;
 
@@ -66,7 +71,11 @@ const SearchStep = ({
 
       <Box role="status" aria-live="polite">
         {canSearch && isFetching && (
-          <Typography color="text.secondary">Buscando…</Typography>
+          <Typography color="text.secondary">
+            {isSlow
+              ? "Está tardando un poco más de lo habitual. Seguimos buscando…"
+              : "Buscando…"}
+          </Typography>
         )}
         {isCompleting && (
           <Typography color="text.secondary">
