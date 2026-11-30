@@ -26,6 +26,11 @@ interface QuoteFormProps {
   // Texto de partida (el reconocido por el OCR) y de dónde viene.
   initialText?: string;
   origin?: "manual" | "ocr";
+  // Valores con los que se abre el formulario (al volver de añadir otra foto).
+  initialValues?: QuoteFormValues;
+  // Si se informa, se ofrece seguir la cita con otra foto: se entregan los
+  // valores actuales para no perder lo escrito. No se ofrece al editar.
+  onContinueWithPhoto?: (values: QuoteFormValues) => void;
   onClose: () => void;
 }
 
@@ -36,11 +41,13 @@ const QuoteForm = ({
   quote,
   initialText = "",
   origin = "manual",
+  initialValues,
+  onContinueWithPhoto,
   onClose,
 }: QuoteFormProps) => {
   const form = useForm<QuoteFormValues>({
     resolver: zodResolver(quoteSchema),
-    defaultValues: {
+    defaultValues: initialValues ?? {
       text: quote?.text ?? initialText,
       source: quote?.source ?? "",
       page: quote?.page?.toString() ?? "",
@@ -49,6 +56,7 @@ const QuoteForm = ({
   });
   const {
     register: field,
+    getValues,
     handleSubmit,
     setError,
     formState: { errors },
@@ -122,6 +130,16 @@ const QuoteForm = ({
         helperText={errors.text?.message}
         {...field("text", validationHandlers("text"))}
       />
+      {onContinueWithPhoto && !quote && (
+        <Button
+          variant="text"
+          disabled={isLoading}
+          onClick={() => onContinueWithPhoto(getValues())}
+          sx={{ justifySelf: "start", mt: -3 }}
+        >
+          La cita sigue en otra página: añadir otra foto
+        </Button>
+      )}
       {isLoose && (
         <FloatingLabelInput
           label="Fuente (opcional)"
