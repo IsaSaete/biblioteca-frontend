@@ -387,7 +387,7 @@ describe("Given the add quote dialog on a device without a camera", () => {
       await user.type(screen.getByLabelText("Página (opcional)"), "35");
       await user.click(
         screen.getByRole("button", {
-          name: "La cita sigue en otra página: añadir otra foto",
+          name: "Añadir otra foto",
         }),
       );
 
@@ -404,6 +404,9 @@ describe("Given the add quote dialog on a device without a camera", () => {
 
       expect(await screen.findByLabelText("Cita")).toHaveValue(
         "Muchos años después, frente al pelotón de fusilamiento",
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Hemos añadido el texto de la otra foto al final.",
       );
       expect(screen.getByLabelText("Página (opcional)")).toHaveValue("35");
       await user.click(screen.getByRole("button", { name: "Guardar cita" }));
@@ -425,7 +428,7 @@ describe("Given the add quote dialog on a device without a camera", () => {
       await user.type(screen.getByLabelText("Cita"), " corregida");
       await user.click(
         screen.getByRole("button", {
-          name: "La cita sigue en otra página: añadir otra foto",
+          name: "Añadir otra foto",
         }),
       );
       await user.click(await screen.findByRole("button", { name: "Volver" }));
@@ -433,6 +436,18 @@ describe("Given the add quote dialog on a device without a camera", () => {
       expect(await screen.findByLabelText("Cita")).toHaveValue(
         "Primera parte corregida",
       );
+    });
+
+    it("Then the option is not offered when the text was typed by hand", async () => {
+      const { user } = renderRoutes(routes, ["/"]);
+
+      await user.click(
+        await screen.findByRole("button", { name: "Escribir manualmente" }),
+      );
+
+      expect(
+        screen.queryByRole("button", { name: "Añadir otra foto" }),
+      ).not.toBeInTheDocument();
     });
 
     it("Then the option is not offered when editing a quote", async () => {
@@ -459,7 +474,7 @@ describe("Given the add quote dialog on a device without a camera", () => {
 
       expect(
         screen.queryByRole("button", {
-          name: "La cita sigue en otra página: añadir otra foto",
+          name: "Añadir otra foto",
         }),
       ).not.toBeInTheDocument();
     });

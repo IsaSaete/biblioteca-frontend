@@ -12,6 +12,7 @@ import type { Quote } from "../../dto/Quote";
 import { fileToCanvas } from "../../ocr/fileToCanvas";
 import { recognizeText } from "../../ocr/recognizeText";
 import CameraCapture from "../CameraCapture/CameraCapture";
+import CameraIcon from "../CameraIcon/CameraIcon";
 import ImageCropper from "../ImageCropper/ImageCropper";
 import { joinQuoteText } from "../../utils/joinQuoteText";
 import type { QuoteFormValues } from "../../utils/quoteSchema";
@@ -42,6 +43,8 @@ type Step =
       text: string;
       origin: "manual" | "ocr";
       values?: QuoteFormValues;
+      // Se acaba de añadir el texto de otra foto: se avisa de dónde ha ido.
+      addedPhoto?: boolean;
     };
 
 // La cita que se está continuando con otra foto: lo que había en el formulario
@@ -140,23 +143,6 @@ const headings: Record<Step["name"], { title: string; subtitle?: string }> = {
   reading: { title: "Leyendo la foto" },
   review: { title: "Escribe una cita" },
 };
-
-const CameraIcon = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-    <circle cx="12" cy="13" r="4" />
-  </svg>
-);
 
 const UploadIcon = () => (
   <svg
@@ -357,7 +343,10 @@ const QuoteFormDialog = ({
                   ? joinQuoteText(continuing.values.text, text)
                   : text,
                 origin: "ocr",
-                ...(continuing && { values: continuing.values }),
+                ...(continuing && {
+                  values: continuing.values,
+                  addedPhoto: true,
+                }),
               });
               setContinuing(undefined);
             }}
@@ -383,18 +372,26 @@ const QuoteFormDialog = ({
         );
       case "review":
         return (
-          <QuoteForm
-            ejemplarId={ejemplarId}
-            quote={quote}
-            initialText={step.text}
-            origin={step.origin}
-            initialValues={step.values && { ...step.values, text: step.text }}
-            onContinueWithPhoto={(values) => {
-              setContinuing({ values, origin: step.origin });
-              setStep({ name: "choose" });
-            }}
-            onClose={onClose}
-          />
+          <Box sx={{ display: "grid", gap: 4 }}>
+            {step.addedPhoto && (
+              <Alert severity="success" role="status">
+                Hemos añadido el texto de la otra foto al final. Revísalo antes
+                de guardar.
+              </Alert>
+            )}
+            <QuoteForm
+              ejemplarId={ejemplarId}
+              quote={quote}
+              initialText={step.text}
+              origin={step.origin}
+              initialValues={step.values && { ...step.values, text: step.text }}
+              onContinueWithPhoto={(values) => {
+                setContinuing({ values, origin: step.origin });
+                setStep({ name: "choose" });
+              }}
+              onClose={onClose}
+            />
+          </Box>
         );
     }
   };
