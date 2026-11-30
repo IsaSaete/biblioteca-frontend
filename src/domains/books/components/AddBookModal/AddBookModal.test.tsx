@@ -643,6 +643,32 @@ describe("Given the add book flow", () => {
       expect(queries).toEqual(["cien"]);
     });
 
+    it("Then it says the search is slow only when it takes longer than usual", async () => {
+      server.use(
+        http.get(`${baseUrl}/books/search-external`, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 4500));
+          return HttpResponse.json({ results: [{ book: externalBook }] });
+        }),
+      );
+      const { user } = renderRoutes(routes, ["/library"]);
+      await openSearchStep(user);
+
+      await user.type(screen.getByLabelText("Título o autor/a"), "cien");
+
+      expect(await screen.findByText("Buscando…")).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          "Está tardando un poco más de lo habitual. Seguimos buscando…",
+          {},
+          { timeout: 5000 },
+        ),
+      ).toBeInTheDocument();
+      await screen.findByRole("button", { name: /Cien años de soledad/ });
+      expect(
+        screen.queryByText(/Está tardando un poco más/),
+      ).not.toBeInTheDocument();
+    }, 15000);
+
     it("Then each result shows its publisher and year to tell the editions apart", async () => {
       server.use(
         http.get(`${baseUrl}/books/search-external`, () =>
