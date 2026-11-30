@@ -13,6 +13,8 @@ import { fileToCanvas } from "../../ocr/fileToCanvas";
 import { recognizeText } from "../../ocr/recognizeText";
 import CameraCapture from "../CameraCapture/CameraCapture";
 import ImageCropper from "../ImageCropper/ImageCropper";
+import { joinQuoteText } from "../../utils/joinQuoteText";
+import type { QuoteFormValues } from "../../utils/quoteSchema";
 import QuoteForm from "../QuoteForm/QuoteForm";
 
 interface QuoteFormDialogProps {
@@ -34,7 +36,20 @@ type Step =
       image: HTMLCanvasElement;
       source: "camera" | "file";
     }
-  | { name: "review"; text: string; origin: "manual" | "ocr" };
+  // `values`: lo que ya había en el formulario si se vuelve de añadir otra foto.
+  | {
+      name: "review";
+      text: string;
+      origin: "manual" | "ocr";
+      values?: QuoteFormValues;
+    };
+
+// La cita que se está continuando con otra foto: lo que había en el formulario
+// y de dónde venía el texto.
+interface Continuing {
+  values: QuoteFormValues;
+  origin: "manual" | "ocr";
+}
 
 const TITLE_ID = "quote-form-title";
 
@@ -194,26 +209,51 @@ const QuoteFormDialog = ({
       ? { name: "review", text: quote.text, origin: "manual" }
       : { name: "choose" },
   );
-  // Qué hay detrás de «Atrás» en cada paso (no hay en elegir ni al editar).
+  const [continuing, setContinuing] = useState<Continuing>();
+
+  // Deja la foto extra y vuelve a la cita tal como estaba.
+  const backToQuote = () => {
+    if (!continuing) {
+      return;
+    }
+
+    setStep({
+      name: "review",
+      text: continuing.values.text,
+      origin: continuing.origin,
+      values: continuing.values,
+    });
+    setContinuing(undefined);
+  };
+
+  // Qué hay detrás de «Atrás» en cada paso (no hay en elegir ni al editar; al
+  // seguir una cita con otra foto, elegir vuelve a la cita).
   const goBack =
-    step.name === "scan" || (step.name === "review" && !quote)
-      ? () => setStep({ name: "choose" })
-      : step.name === "crop"
-        ? () =>
-            setStep(
-              step.source === "file" ? { name: "choose" } : { name: "scan" },
-            )
-        : undefined;
+    step.name === "choose" && continuing
+      ? backToQuote
+      : step.name === "scan" || (step.name === "review" && !quote)
+        ? () => setStep({ name: "choose" })
+        : step.name === "crop"
+          ? () =>
+              setStep(
+                step.source === "file" ? { name: "choose" } : { name: "scan" },
+              )
+          : undefined;
 
   const heading = quote
     ? { title: "Edita la cita" }
-    : step.name === "review" && step.origin === "ocr"
+    : step.name === "choose" && continuing
       ? {
-          title: "Revisa el texto",
-          subtitle:
-            "Puede tener errores, sobre todo con subrayado o poca luz: corrígelo antes de guardar.",
+          title: "Sigue con la cita",
+          subtitle: "Haz o sube otra foto con el resto del texto.",
         }
-      : headings[step.name];
+      : step.name === "review" && step.origin === "ocr"
+        ? {
+            title: "Revisa el texto",
+            subtitle:
+              "Puede tener errores, sobre todo con subrayado o poca luz: corrígelo antes de guardar.",
+          }
+        : headings[step.name];
 
   // La foto elegida se lee, se recorta y se descarta: nunca sale del dispositivo.
   const handleFile = (file: File | undefined) => {
@@ -252,12 +292,22 @@ const QuoteFormDialog = ({
                   label: "Subir una foto",
                   onClick: () => fileInputRef.current?.click(),
                 },
-                {
-                  icon: <PencilIcon />,
-                  label: "Escribir manualmente",
-                  onClick: () =>
-                    setStep({ name: "review", text: "", origin: "manual" }),
-                },
+                // Al seguir una cita ya empezada, escribir a mano no tiene sentido:
+                // para eso se vuelve a la cita (flecha de atrás).
+                ...(continuing
+                  ? []
+                  : [
+                      {
+                        icon: <PencilIcon />,
+                        label: "Escribir manualmente",
+                        onClick: () =>
+                          setStep({
+                            name: "review",
+                            text: "",
+                            origin: "manual",
+                          }),
+                      },
+                    ]),
               ]}
             />
           </Box>
@@ -271,7 +321,9 @@ const QuoteFormDialog = ({
                 setStep({ name: "crop", image, source: "camera" })
               }
               onWrite={() =>
-                setStep({ name: "review", text: "", origin: "manual" })
+                continuing
+                  ? backToQuote()
+                  : setStep({ name: "review", text: "", origin: "manual" })
               }
             />
           </Box>
@@ -297,7 +349,18 @@ const QuoteFormDialog = ({
         return (
           <ReadingStep
             image={step.image}
-            onRead={(text) => setStep({ name: "review", text, origin: "ocr" })}
+            onRead={(text) => {
+              // Si sigue una cita, el texto nuevo va a continuación del anterior.
+              setStep({
+                name: "review",
+                text: continuing
+                  ? joinQuoteText(continuing.values.text, text)
+                  : text,
+                origin: "ocr",
+                ...(continuing && { values: continuing.values }),
+              });
+              setContinuing(undefined);
+            }}
             onFail={(notice) =>
               setStep(
                 step.source === "file"
@@ -325,6 +388,11 @@ const QuoteFormDialog = ({
             quote={quote}
             initialText={step.text}
             origin={step.origin}
+            initialValues={step.values && { ...step.values, text: step.text }}
+            onContinueWithPhoto={(values) => {
+              setContinuing({ values, origin: step.origin });
+              setStep({ name: "choose" });
+            }}
             onClose={onClose}
           />
         );

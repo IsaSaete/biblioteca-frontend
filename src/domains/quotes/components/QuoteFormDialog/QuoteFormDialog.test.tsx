@@ -323,6 +323,117 @@ describe("Given the add quote dialog on a device without a camera", () => {
     });
   });
 
+  describe("When the quote continues on another page", () => {
+    const readFirstPhoto = async (
+      user: ReturnType<typeof renderRoutes>["user"],
+    ) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1000;
+      canvas.height = 2000;
+      fileToCanvas.mockResolvedValue(canvas);
+      await screen.findByRole("button", { name: "Subir una foto" });
+      await user.upload(screen.getByLabelText("Elegir una foto"), photo());
+      await user.click(
+        await screen.findByRole("button", { name: "Leer texto" }),
+      );
+      await screen.findByLabelText("Cita");
+    };
+
+    it("Then another photo is added after the text and what was typed is kept", async () => {
+      let body: unknown;
+      recognizeText
+        .mockResolvedValueOnce("Muchos años después, frente al pelo-")
+        .mockResolvedValueOnce("tón de fusilamiento");
+      server.use(
+        http.post(`${baseUrl}/quotes`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ quote: {} }, { status: 201 });
+        }),
+      );
+      const { user } = renderRoutes(routes, ["/"]);
+
+      await readFirstPhoto(user);
+      await user.type(screen.getByLabelText("Página (opcional)"), "35");
+      await user.click(
+        screen.getByRole("button", {
+          name: "La cita sigue en otra página: añadir otra foto",
+        }),
+      );
+
+      expect(
+        await screen.findByRole("heading", { name: "Sigue con la cita" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Escribir manualmente" }),
+      ).not.toBeInTheDocument();
+      await user.upload(screen.getByLabelText("Elegir una foto"), photo());
+      await user.click(
+        await screen.findByRole("button", { name: "Leer texto" }),
+      );
+
+      expect(await screen.findByLabelText("Cita")).toHaveValue(
+        "Muchos años después, frente al pelotón de fusilamiento",
+      );
+      expect(screen.getByLabelText("Página (opcional)")).toHaveValue("35");
+      await user.click(screen.getByRole("button", { name: "Guardar cita" }));
+      await waitFor(() =>
+        expect(body).toEqual({
+          ejemplarId: "ejemplar-1",
+          text: "Muchos años después, frente al pelotón de fusilamiento",
+          page: 35,
+          origin: "ocr",
+        }),
+      );
+    });
+
+    it("Then going back from the options returns to the quote as it was", async () => {
+      recognizeText.mockResolvedValueOnce("Primera parte");
+      const { user } = renderRoutes(routes, ["/"]);
+
+      await readFirstPhoto(user);
+      await user.type(screen.getByLabelText("Cita"), " corregida");
+      await user.click(
+        screen.getByRole("button", {
+          name: "La cita sigue en otra página: añadir otra foto",
+        }),
+      );
+      await user.click(await screen.findByRole("button", { name: "Volver" }));
+
+      expect(await screen.findByLabelText("Cita")).toHaveValue(
+        "Primera parte corregida",
+      );
+    });
+
+    it("Then the option is not offered when editing a quote", async () => {
+      renderRoutes(
+        [
+          {
+            path: "/",
+            element: (
+              <QuoteFormDialog
+                quote={{
+                  id: "q1",
+                  text: "Una cita",
+                  createdAt: "2026-10-22T10:00:00.000Z",
+                }}
+                onClose={() => undefined}
+              />
+            ),
+          },
+        ],
+        ["/"],
+      );
+
+      await screen.findByLabelText("Cita");
+
+      expect(
+        screen.queryByRole("button", {
+          name: "La cita sigue en otra página: añadir otra foto",
+        }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe("When the user wants another photo while cropping", () => {
     it("Then it goes back to the options, not to the camera", async () => {
       fileToCanvas.mockResolvedValue(document.createElement("canvas"));
