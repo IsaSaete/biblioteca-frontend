@@ -21,6 +21,10 @@ interface AddBookModalProps {
   // Si se informa, al guardar un libro en la biblioteca se avisa con su id en
   // vez de cerrar: quien abre el flujo decide a dónde llevar (la ficha).
   onAdded?: (bookId: string) => void;
+  // Igual para la lista de deseos: si se informa, al añadir un libro a ella se
+  // avisa en vez de cerrar y quien abre el flujo lleva a la lista. Desde la
+  // propia lista (`mode="wishlist"`) no hace falta: ya se está en ella.
+  onAddedToWishlist?: () => void;
 }
 
 type Step =
@@ -140,6 +144,7 @@ const AddBookModal = ({
   mode,
   onClose,
   onAdded,
+  onAddedToWishlist,
 }: AddBookModalProps) => {
   const [step, setStep] = useState<Step>(
     initialStep === "scan" ? { name: "scan" } : { name: "choose" },
@@ -154,6 +159,8 @@ const AddBookModal = ({
   const handleSaved = (bookId?: string): void => {
     if (bookId && onAdded) {
       onAdded(bookId);
+    } else if (!bookId && onAddedToWishlist) {
+      onAddedToWishlist();
     } else {
       onClose();
     }

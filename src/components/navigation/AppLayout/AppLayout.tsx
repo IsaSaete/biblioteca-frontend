@@ -79,6 +79,10 @@ const AppLayout = () => {
           onAdded={(bookId) =>
             void navigate(`/library/${bookId}`, { replace: true })
           }
+          // Lo mismo con la lista de deseos: se lleva a ella para ver el libro.
+          onAddedToWishlist={() =>
+            void navigate("/wishlist", { replace: true })
+          }
         />
       )}
     </Box>
