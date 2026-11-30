@@ -7,6 +7,8 @@ export interface Quote {
   ejemplarId?: string;
   text: string;
   page?: number;
+  // Última página de una cita que continúa en la siguiente (D-078).
+  pageEnd?: number;
   source?: string;
   createdAt: string;
   book?: {

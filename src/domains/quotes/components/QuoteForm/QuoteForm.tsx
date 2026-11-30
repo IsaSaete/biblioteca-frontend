@@ -44,6 +44,7 @@ const QuoteForm = ({
       text: quote?.text ?? initialText,
       source: quote?.source ?? "",
       page: quote?.page?.toString() ?? "",
+      pageEnd: quote?.pageEnd?.toString() ?? "",
     },
   });
   const {
@@ -89,6 +90,7 @@ const QuoteForm = ({
       if (
         apiError.field === "text" ||
         apiError.field === "page" ||
+        apiError.field === "pageEnd" ||
         apiError.field === "source"
       ) {
         setError(apiError.field, { message: apiError.message });
@@ -130,13 +132,22 @@ const QuoteForm = ({
           {...field("source", validationHandlers("source"))}
         />
       )}
-      <FloatingLabelInput
-        label="Página (opcional)"
-        error={!!errors.page}
-        helperText={errors.page?.message}
-        slotProps={{ htmlInput: { inputMode: "numeric" } }}
-        {...field("page", validationHandlers("page"))}
-      />
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 3 }}>
+        <FloatingLabelInput
+          label="Página (opcional)"
+          error={!!errors.page}
+          helperText={errors.page?.message}
+          slotProps={{ htmlInput: { inputMode: "numeric" } }}
+          {...field("page", validationHandlers("page"))}
+        />
+        <FloatingLabelInput
+          label="Hasta la página"
+          error={!!errors.pageEnd}
+          helperText={errors.pageEnd?.message}
+          slotProps={{ htmlInput: { inputMode: "numeric" } }}
+          {...field("pageEnd", validationHandlers("pageEnd"))}
+        />
+      </Box>
       <Box sx={{ display: "grid", gap: 2 }}>
         <Button type="submit" fullWidth disabled={isLoading}>
           {isLoading
