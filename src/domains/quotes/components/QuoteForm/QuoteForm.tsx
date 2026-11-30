@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import Button from "../../../../components/ui/Button/Button";
@@ -15,6 +16,7 @@ import {
 } from "../../quotesApi";
 import { buildCreateQuoteRequest } from "../../utils/buildCreateQuoteRequest";
 import { buildUpdateQuoteRequest } from "../../utils/buildUpdateQuoteRequest";
+import CameraIcon from "../CameraIcon/CameraIcon";
 import { quoteSchema } from "../../utils/quoteSchema";
 import type { QuoteFormValues } from "../../utils/quoteSchema";
 
@@ -130,15 +132,36 @@ const QuoteForm = ({
         helperText={errors.text?.message}
         {...field("text", validationHandlers("text"))}
       />
-      {onContinueWithPhoto && !quote && (
-        <Button
-          variant="text"
-          disabled={isLoading}
-          onClick={() => onContinueWithPhoto(getValues())}
-          sx={{ justifySelf: "start", mt: -3 }}
+      {onContinueWithPhoto && !quote && origin === "ocr" && (
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            columnGap: 3,
+            rowGap: 2,
+            mt: -2,
+          }}
         >
-          La cita sigue en otra página: añadir otra foto
-        </Button>
+          <Typography
+            id="continue-quote-hint"
+            color="text.secondary"
+            sx={{ fontSize: "0.875rem" }}
+          >
+            ¿Sigue en otra página?
+          </Typography>
+          <Button
+            variant="neutral"
+            startIcon={<CameraIcon />}
+            disabled={isLoading}
+            aria-describedby="continue-quote-hint"
+            onClick={() => onContinueWithPhoto(getValues())}
+            sx={{ border: 1, borderColor: "divider" }}
+          >
+            Añadir otra foto
+          </Button>
+        </Box>
       )}
       {isLoose && (
         <FloatingLabelInput
