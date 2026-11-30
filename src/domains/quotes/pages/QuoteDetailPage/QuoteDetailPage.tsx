@@ -16,6 +16,7 @@ import { useGetBookQuery } from "../../../books/booksApi";
 import { useDeleteQuoteMutation, useGetQuoteQuery } from "../../quotesApi";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { visuallyHidden } from "../../../../utils/visuallyHidden";
+import { formatQuotePages } from "../../utils/formatQuotePages";
 
 const PencilIcon = () => (
   <svg
@@ -174,12 +175,12 @@ const QuoteDetailPage = () => {
             >
               {quote.text}
             </Typography>
-            {quote.page && (
+            {formatQuotePages(quote) && (
               <Typography
                 color="text.secondary"
                 sx={{ mt: 2, fontSize: "0.875rem" }}
               >
-                Pág. {quote.page}
+                {formatQuotePages(quote)}
               </Typography>
             )}
             {quote.book ? (

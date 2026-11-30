@@ -17,6 +17,7 @@ describe("Given the edit quote form values", () => {
         buildUpdateQuoteRequest(quote, {
           text: " La guerra es la paz. ",
           page: "9",
+          pageEnd: "",
           source: "",
         }),
       ).toBeUndefined();
@@ -29,6 +30,7 @@ describe("Given the edit quote form values", () => {
         buildUpdateQuoteRequest(quote, {
           text: " Otra ",
           page: "9",
+          pageEnd: "",
           source: "",
         }),
       ).toEqual({ text: "Otra" });
@@ -41,6 +43,7 @@ describe("Given the edit quote form values", () => {
         buildUpdateQuoteRequest(quote, {
           text: "La guerra es la paz.",
           page: "",
+          pageEnd: "",
           source: "",
         }),
       ).toEqual({ page: null });
@@ -52,7 +55,7 @@ describe("Given the edit quote form values", () => {
       expect(
         buildUpdateQuoteRequest(
           { ...quote, page: undefined },
-          { text: "La guerra es la paz.", page: "", source: "" },
+          { text: "La guerra es la paz.", page: "", pageEnd: "", source: "" },
         ),
       ).toBeUndefined();
     });
@@ -71,6 +74,7 @@ describe("Given the edit quote form values", () => {
         buildUpdateQuoteRequest(loose, {
           text: "Hola",
           page: "",
+          pageEnd: "",
           source: " Biblioteca ",
         }),
       ).toEqual({ source: "Biblioteca" });
@@ -78,7 +82,12 @@ describe("Given the edit quote form values", () => {
 
     it("Then emptying it sends null", () => {
       expect(
-        buildUpdateQuoteRequest(loose, { text: "Hola", page: "", source: "" }),
+        buildUpdateQuoteRequest(loose, {
+          text: "Hola",
+          page: "",
+          pageEnd: "",
+          source: "",
+        }),
       ).toEqual({ source: null });
     });
   });
@@ -89,9 +98,46 @@ describe("Given the edit quote form values", () => {
         buildUpdateQuoteRequest(quote, {
           text: "La guerra es la paz.",
           page: "9",
+          pageEnd: "",
           source: "Paper",
         }),
       ).toBeUndefined();
+    });
+  });
+});
+
+describe("Given the last page of an edited quote", () => {
+  const values = {
+    text: "La guerra es la paz.",
+    page: "9",
+    pageEnd: "",
+    source: "",
+  };
+
+  describe("When it is added", () => {
+    it("Then only the last page is sent", () => {
+      expect(
+        buildUpdateQuoteRequest(quote, { ...values, pageEnd: "10" }),
+      ).toEqual({ pageEnd: 10 });
+    });
+  });
+
+  describe("When it is emptied", () => {
+    it("Then it is sent as null", () => {
+      expect(
+        buildUpdateQuoteRequest({ ...quote, pageEnd: 10 }, values),
+      ).toEqual({ pageEnd: null });
+    });
+  });
+
+  describe("When the page is emptied too", () => {
+    it("Then only the page is sent, because the server removes both", () => {
+      expect(
+        buildUpdateQuoteRequest(
+          { ...quote, pageEnd: 10 },
+          { ...values, page: "", pageEnd: "" },
+        ),
+      ).toEqual({ page: null });
     });
   });
 });
