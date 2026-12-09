@@ -94,7 +94,7 @@ const ChangePasswordPage = () => {
       >
         {formError && <Alert severity="error">{formError}</Alert>}
         <Box sx={{ display: "grid", gap: 3 }}>
-          <SettingsGroup>
+          <SettingsGroup separate>
             <CardField
               label="Contraseña actual"
               type="password"

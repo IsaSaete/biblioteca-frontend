@@ -107,7 +107,7 @@ const ChangeEmailPage = () => {
             lo confirmes.
           </Typography>
           {formError && <Alert severity="error">{formError}</Alert>}
-          <SettingsGroup>
+          <SettingsGroup separate>
             <CardField
               label="Email nuevo"
               type="email"

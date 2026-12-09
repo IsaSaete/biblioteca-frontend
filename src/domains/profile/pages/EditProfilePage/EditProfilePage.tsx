@@ -80,7 +80,7 @@ const EditProfileForm = ({
       sx={{ display: "grid", gap: 6 }}
     >
       {formError && <Alert severity="error">{formError}</Alert>}
-      <SettingsGroup title="Datos">
+      <SettingsGroup title="Datos" separate>
         <CardField
           label="Nombre"
           autoComplete="name"
