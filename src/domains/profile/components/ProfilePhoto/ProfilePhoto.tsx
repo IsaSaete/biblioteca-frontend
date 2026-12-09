@@ -3,12 +3,16 @@ import type { ChangeEvent } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
+import Typography from "@mui/material/Typography";
 import {
   useRemoveAvatarMutation,
   useUploadAvatarMutation,
 } from "../../../auth/authApi";
 import { getFormErrorMessage } from "../../../auth/utils/getFormErrorMessage";
-import { resizeToAvatarJpeg } from "../../utils/avatarImage";
+import FullScreenModal from "../../../../components/ui/FullScreenModal/FullScreenModal";
+import { cropToAvatarJpeg, loadAvatarSource } from "../../utils/avatarImage";
+import type { AvatarSource, Framing } from "../../utils/avatarImage";
+import AvatarCropper from "../AvatarCropper/AvatarCropper";
 import ProfileAvatar from "../ProfileAvatar/ProfileAvatar";
 
 interface ProfilePhotoProps {
@@ -25,12 +29,13 @@ const actionSx = {
 };
 
 // Foto de la cuenta con «Cambiar foto» y «Quitar foto» (HU-36). El selector es
-// el del sistema, que en el móvil ofrece cámara y galería. La foto se reduce en
-// el dispositivo antes de subirla.
+// el del sistema, que en el móvil ofrece cámara y galería. Tras elegirla se
+// encuadra como la persona quiera y se reduce en el dispositivo antes de subirla.
 const ProfilePhoto = ({ name, avatarUrl }: ProfilePhotoProps) => {
   const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
   const [removeAvatar, { isLoading: isRemoving }] = useRemoveAvatarMutation();
   const [error, setError] = useState<string | null>(null);
+  const [source, setSource] = useState<AvatarSource | null>(null);
   const isBusy = isUploading || isRemoving;
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -45,16 +50,36 @@ const ProfilePhoto = ({ name, avatarUrl }: ProfilePhotoProps) => {
     }
 
     setError(null);
+
+    try {
+      setSource(await loadAvatarSource(file));
+    } catch {
+      setError("No se pudo leer la foto. Prueba con otra.");
+    }
+  };
+
+  const closeCropper = () => {
+    source?.image.close();
+    setSource(null);
+  };
+
+  const handleConfirm = async (framing: Framing) => {
+    if (!source) {
+      return;
+    }
+
     let photo: Blob;
 
     try {
-      photo = await resizeToAvatarJpeg(file);
+      photo = await cropToAvatarJpeg(source, framing);
     } catch {
+      closeCropper();
       setError("No se pudo leer la foto. Prueba con otra.");
       return;
     }
 
     const result = await uploadAvatar(photo);
+    closeCropper();
 
     if (result.error) {
       setError(
@@ -111,6 +136,28 @@ const ProfilePhoto = ({ name, avatarUrl }: ProfilePhotoProps) => {
           </ButtonBase>
         )}
       </Box>
+      {source && (
+        <FullScreenModal
+          titleId="avatar-cropper-title"
+          onClose={isUploading ? undefined : closeCropper}
+          disableBackdropClose
+        >
+          <Typography
+            id="avatar-cropper-title"
+            variant="h6"
+            component="h2"
+            sx={{ mb: 3, textAlign: "center" }}
+          >
+            Encuadra tu foto
+          </Typography>
+          <AvatarCropper
+            source={source}
+            isSaving={isUploading}
+            onConfirm={(framing) => void handleConfirm(framing)}
+            onCancel={closeCropper}
+          />
+        </FullScreenModal>
+      )}
       {error && (
         <Alert severity="error" sx={{ width: "100%" }}>
           {error}

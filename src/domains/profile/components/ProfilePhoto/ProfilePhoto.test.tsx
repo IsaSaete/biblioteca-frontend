@@ -4,12 +4,23 @@ import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
 import EditProfilePage from "../../pages/EditProfilePage/EditProfilePage";
 
-const resizeToAvatarJpeg = vi.fn();
+const loadAvatarSource = vi.fn();
+const cropToAvatarJpeg = vi.fn();
+const close = vi.fn();
 
 vi.mock("../../utils/avatarImage", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../utils/avatarImage")>()),
-  resizeToAvatarJpeg: (...args: unknown[]) => resizeToAvatarJpeg(...args),
+  loadAvatarSource: (...args: unknown[]) => loadAvatarSource(...args),
+  cropToAvatarJpeg: (...args: unknown[]) => cropToAvatarJpeg(...args),
 }));
+
+// Una imagen de 400×200: no hace falta que sea de verdad, solo sus medidas.
+const mockSource = () =>
+  loadAvatarSource.mockResolvedValue({
+    image: { close },
+    width: 400,
+    height: 200,
+  });
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [{ path: "/profile/edit", element: <EditProfilePage /> }];
@@ -42,9 +53,14 @@ const choosePhoto = async () => {
   return rendered.user;
 };
 
+const savePhoto = async (typist: Awaited<ReturnType<typeof choosePhoto>>) =>
+  typist.click(await screen.findByRole("button", { name: "Guardar foto" }));
+
 describe("Given the photo of the edit profile screen", () => {
   beforeEach(() => {
-    resizeToAvatarJpeg.mockReset();
+    loadAvatarSource.mockReset();
+    cropToAvatarJpeg.mockReset();
+    close.mockReset();
     document.cookie = "csrfToken=csrf-123";
   });
 
@@ -81,9 +97,49 @@ describe("Given the photo of the edit profile screen", () => {
   });
 
   describe("When the user chooses a photo", () => {
-    it("Then the reduced JPEG is sent with the CSRF token and removing it is offered", async () => {
+    it("Then the framing dialog opens and nothing is sent until they save", async () => {
       mockSession();
-      resizeToAvatarJpeg.mockResolvedValue(
+      mockSource();
+      let requests = 0;
+      server.use(
+        http.put(`${baseUrl}/auth/me/avatar`, () => {
+          requests += 1;
+          return HttpResponse.json({ user });
+        }),
+      );
+
+      await choosePhoto();
+
+      expect(
+        await screen.findByRole("heading", { name: "Encuadra tu foto" }),
+      ).toBeInTheDocument();
+      expect(requests).toBe(0);
+    });
+  });
+
+  describe("When the user cancels the framing", () => {
+    it("Then the dialog closes, the image is released and nothing is sent", async () => {
+      mockSession();
+      mockSource();
+      const typist = await choosePhoto();
+
+      await typist.click(
+        await screen.findByRole("button", { name: "Cancelar" }),
+      );
+
+      expect(
+        screen.queryByRole("heading", { name: "Encuadra tu foto" }),
+      ).not.toBeInTheDocument();
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(cropToAvatarJpeg).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("When the user frames and saves the photo", () => {
+    it("Then the chosen crop is cut, the JPEG is sent with the CSRF token and removing it is offered", async () => {
+      mockSession();
+      mockSource();
+      cropToAvatarJpeg.mockResolvedValue(
         new Blob(["jpeg"], { type: "image/jpeg" }),
       );
       let contentType: string | null = null;
@@ -100,11 +156,26 @@ describe("Given the photo of the edit profile screen", () => {
         }),
       );
 
-      await choosePhoto();
+      const typist = await choosePhoto();
+      const framing = await screen.findByRole("group", {
+        name: "Encuadre de la foto",
+      });
+      framing.focus();
+      await typist.keyboard("{ArrowRight}");
+      await savePhoto(typist);
 
       expect(
         await screen.findByRole("button", { name: "Quitar foto" }),
       ).toBeInTheDocument();
+      expect(cropToAvatarJpeg).toHaveBeenCalledWith(
+        expect.objectContaining({ width: 400, height: 200 }),
+        {
+          crop: { x: 110, y: 0, size: 200 },
+          turns: 0,
+          background: expect.any(String),
+        },
+      );
+      expect(close).toHaveBeenCalledTimes(1);
       expect(contentType).toBe("image/jpeg");
       expect(header).toBe("csrf-123");
       expect(size).toBe(4);
@@ -114,7 +185,7 @@ describe("Given the photo of the edit profile screen", () => {
   describe("When the chosen file cannot be read", () => {
     it("Then an error is shown and nothing is sent", async () => {
       mockSession();
-      resizeToAvatarJpeg.mockRejectedValue(new Error("no se puede leer"));
+      loadAvatarSource.mockRejectedValue(new Error("no se puede leer"));
       let requests = 0;
       server.use(
         http.put(`${baseUrl}/auth/me/avatar`, () => {
@@ -135,7 +206,8 @@ describe("Given the photo of the edit profile screen", () => {
   describe("When the server rejects the photo", () => {
     it("Then its message is shown", async () => {
       mockSession();
-      resizeToAvatarJpeg.mockResolvedValue(
+      mockSource();
+      cropToAvatarJpeg.mockResolvedValue(
         new Blob(["jpeg"], { type: "image/jpeg" }),
       );
       server.use(
@@ -153,7 +225,7 @@ describe("Given the photo of the edit profile screen", () => {
         ),
       );
 
-      await choosePhoto();
+      await savePhoto(await choosePhoto());
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
         "La foto supera los 200 KB",
