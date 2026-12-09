@@ -82,7 +82,7 @@ const DeleteAccountPage = () => {
           sx={{ display: "grid", gap: 6 }}
         >
           {formError && <Alert severity="error">{formError}</Alert>}
-          <SettingsGroup title="Confirma con tu contraseña">
+          <SettingsGroup title="Confirma con tu contraseña" separate>
             <CardField
               label="Tu contraseña"
               type="password"
