@@ -5,7 +5,12 @@ import { useEffect, useRef, useState } from "react";
 // visto, para que el contenido nunca se quede a medias.
 export const useOnceInView = <T extends Element>(threshold = 0.4) => {
   const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(() => !("IntersectionObserver" in window));
+  // Al prerenderizar (Node) no hay `window`: se parte de «no visto», igual que en
+  // un navegador moderno, para que el HTML del servidor y el primer pintado
+  // coincidan.
+  const [seen, setSeen] = useState(
+    () => typeof window !== "undefined" && !("IntersectionObserver" in window),
+  );
 
   useEffect(() => {
     const element = ref.current;

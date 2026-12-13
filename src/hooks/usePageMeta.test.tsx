@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { HOME_DESCRIPTION } from "../seo/homeMeta";
 import { usePageMeta } from "./usePageMeta";
 
 interface ScreenProps {
@@ -102,6 +103,34 @@ describe("Given a public page with its own metadata", () => {
       unmount();
 
       expect(script()).toBeNull();
+    });
+  });
+
+  describe("When the page came prerendered with its own metadata", () => {
+    beforeEach(() => {
+      document.head.innerHTML = `
+        <meta name="description" content="Las preguntas más habituales." />
+        <meta property="og:description" content="Las preguntas más habituales." />
+        <meta property="og:url" content="https://glosaapp.com/faq" />
+        <link rel="canonical" href="https://glosaapp.com/faq" />
+        <script type="application/ld+json">{ "@type": "FAQPage" }</script>`;
+    });
+
+    it("Then the structured data is not added twice", () => {
+      renderAt("/faq", { jsonLd: { "@type": "FAQPage" } });
+
+      expect(
+        document.head.querySelectorAll('script[type="application/ld+json"]'),
+      ).toHaveLength(1);
+    });
+
+    it("Then closing it brings back the front page metadata", () => {
+      const { unmount } = renderAt("/faq");
+
+      unmount();
+
+      expect(canonical()).toBe("https://glosaapp.com/");
+      expect(description()).toBe(HOME_DESCRIPTION);
     });
   });
 });

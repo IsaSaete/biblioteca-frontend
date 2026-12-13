@@ -1,18 +1,15 @@
-import { Provider } from "react-redux";
+import type { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import CssBaseline from "@mui/material/CssBaseline";
-import { ThemeProvider } from "@mui/material/styles";
-import { router } from "./router/router";
-import { store } from "./store/store";
-import theme from "./theme/theme";
+import AppProviders from "./AppProviders";
 
-const App = () => (
-  <Provider store={store}>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <RouterProvider router={router} />
-    </ThemeProvider>
-  </Provider>
+interface AppProps {
+  router: ReturnType<typeof createBrowserRouter>;
+}
+
+const App = ({ router }: AppProps) => (
+  <AppProviders>
+    <RouterProvider router={router} />
+  </AppProviders>
 );
 
 export default App;
