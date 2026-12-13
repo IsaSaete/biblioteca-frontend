@@ -19,15 +19,13 @@ export const sortOptions: SortOption<BooksSort>[] = [
   {
     value: "recent",
     label: "Fecha: más recientes primero",
-    shortLabel: "Fecha ↓",
   },
   {
     value: "oldest",
     label: "Fecha: más antiguas primero",
-    shortLabel: "Fecha ↑",
   },
-  { value: "alpha", label: "Título: de la A a la Z", shortLabel: "A-Z" },
-  { value: "alpha_desc", label: "Título: de la Z a la A", shortLabel: "Z-A" },
+  { value: "alpha", label: "Título: de la A a la Z" },
+  { value: "alpha_desc", label: "Título: de la Z a la A" },
 ];
 
 // Lo que se puede cambiar desde la pantalla Filtros (el orden va aparte).

@@ -10,13 +10,14 @@ export interface SortOption<T extends string> {
   value: T;
   // Texto completo, en la hoja y para lectores de pantalla.
   label: string;
-  // Texto corto para el botón; sin él, se usa `label`.
-  shortLabel?: string;
 }
 
 interface SortSelectorProps<T extends string> {
   options: SortOption<T>[];
   value: T;
+  // El orden con el que se abre la lista: si el elegido es otro, el botón lo
+  // avisa con un punto.
+  defaultValue: T;
   onChange: (sort: T) => void;
 }
 
@@ -36,12 +37,14 @@ const SortIcon = () => (
   </svg>
 );
 
-// «Orden» de una lista: un botón de texto con el valor actual (un ajuste, no
-// un filtro) que abre una hoja pequeña con las opciones (mismo criterio que
-// «Tema» en Perfil). Lo usan Biblioteca y Citas.
+// «Orden» de una lista: un botón solo de icono (un ajuste, no un filtro) que
+// abre una hoja pequeña con las opciones (mismo criterio que «Tema» en Perfil).
+// El orden actual va en su nombre accesible y, si no es el de por defecto, un
+// punto lo avisa. Lo usan Biblioteca y Citas.
 const SortSelector = <T extends string>({
   options,
   value,
+  defaultValue,
   onChange,
 }: SortSelectorProps<T>) => {
   const panel = useAnchoredPanel();
@@ -63,13 +66,11 @@ const SortSelector = <T extends string>({
     <>
       <ToolbarButton
         icon={<SortIcon />}
-        hasChevron
+        hasDot={value !== defaultValue}
         ariaLabel={`Ordenar por: ${currentLabel}`}
         isExpanded={panel.isOpen}
         onClick={panel.open}
-      >
-        {current?.shortLabel ?? currentLabel}
-      </ToolbarButton>
+      />
       <OptionsPanel
         open={panel.isOpen}
         title="Ordenar por"

@@ -10,6 +10,9 @@ interface ToolbarButtonProps {
   hasChevron?: boolean;
   // Cuenta de elementos activos (por ejemplo, filtros) en una insignia.
   badge?: number;
+  // Punto sobre el icono: algo está distinto de lo habitual (por ejemplo, un
+  // orden que no es el de por defecto) y no hay texto que lo diga.
+  hasDot?: boolean;
   ariaLabel?: string;
   // El panel que abre está desplegado (para lectores de pantalla).
   isExpanded?: boolean;
@@ -34,7 +37,8 @@ const ChevronDownIcon = () => (
 );
 
 // Botón de las barras de herramientas de las listas (filtros y orden de
-// Biblioteca y Citas): texto con su icono, flecha o insignia, sin fondo ni
+// Biblioteca y Citas): texto con su icono, flecha o insignia (o solo el icono,
+// con un punto si algo está cambiado), sin fondo ni
 // borde, para que la acción principal de la pantalla sea lo único con color. Mide
 // 44px de alto para tocarlo bien; al pasar el ratón, un fondo muy suave.
 const ToolbarButton = ({
@@ -42,6 +46,7 @@ const ToolbarButton = ({
   icon,
   hasChevron = false,
   badge = 0,
+  hasDot = false,
   ariaLabel,
   isExpanded = false,
   onClick,
@@ -51,6 +56,8 @@ const ToolbarButton = ({
     aria-haspopup="dialog"
     aria-expanded={isExpanded}
     aria-label={ariaLabel}
+    // Solo icono: en escritorio, el nombre aparece al pasar el ratón.
+    title={children ? undefined : ariaLabel}
     sx={{
       minHeight: 44,
       minWidth: 44,
@@ -70,6 +77,22 @@ const ToolbarButton = ({
     }}
   >
     {icon}
+    {hasDot && (
+      <Box
+        component="span"
+        data-testid="toolbar-dot"
+        aria-hidden="true"
+        sx={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          width: 8,
+          height: 8,
+          borderRadius: "50%",
+          bgcolor: "primary.main",
+        }}
+      />
+    )}
     {children && (
       <Box
         component="span"

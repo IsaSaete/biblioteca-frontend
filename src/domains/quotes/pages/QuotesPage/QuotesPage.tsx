@@ -120,6 +120,7 @@ const QuotesPage = () => {
             <SortSelector
               options={getQuotesSortOptions(isFilteredByBook)}
               value={sort}
+              defaultValue={DEFAULT_QUOTES_SORT}
               onChange={changeSort}
             />
           }
