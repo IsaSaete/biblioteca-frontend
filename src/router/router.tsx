@@ -1,4 +1,3 @@
-import { createBrowserRouter } from "react-router";
 import AppLayout from "../components/navigation/AppLayout/AppLayout";
 import LoginPage from "../domains/auth/pages/LoginPage/LoginPage";
 import ForgotPasswordPage from "../domains/auth/pages/ForgotPasswordPage/ForgotPasswordPage";
@@ -189,5 +188,3 @@ export const appRoutes = [
     children: routes,
   },
 ];
-
-export const router = createBrowserRouter(appRoutes);

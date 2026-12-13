@@ -5,6 +5,7 @@ import BackButton from "../../../../components/ui/BackButton/BackButton";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { usePageMeta } from "../../../../hooks/usePageMeta";
 import { faqContent } from "../../content/faqContent";
+import { faqPageJsonLd } from "../../content/faqPageJsonLd";
 
 // Acordeón con `<details>`: el teclado y los lectores de pantalla lo
 // entienden sin ARIA, y las respuestas empiezan cerradas.
@@ -12,15 +13,7 @@ const FaqPage = () => {
   useDocumentTitle(faqContent.title);
   usePageMeta({
     description: faqContent.description,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqContent.items.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: { "@type": "Answer", text: item.answer },
-      })),
-    },
+    jsonLd: faqPageJsonLd(faqContent.items),
   });
 
   // Se llega desde el pie de la landing, que está al final de la página.
