@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import BackButton from "../../../../components/ui/BackButton/BackButton";
 import type { LegalContent } from "../../dto/LegalContent";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
+import { usePageMeta } from "../../../../hooks/usePageMeta";
 
 interface LegalDocumentProps {
   content: LegalContent;
@@ -13,6 +14,7 @@ const LegalDocument = ({ content }: LegalDocumentProps) => {
   // Se llega desde el pie de la landing: sin esto el documento se abre con el
   // scroll de la página anterior, al final.
   useDocumentTitle(content.title);
+  usePageMeta({ description: content.description });
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);

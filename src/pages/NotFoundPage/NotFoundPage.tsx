@@ -4,9 +4,14 @@ import { useNavigate } from "react-router";
 import Button from "../../components/ui/Button/Button";
 import Logo from "../../components/ui/Logo/Logo";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 const NotFoundPage = () => {
   useDocumentTitle("Página no encontrada");
+  usePageMeta({
+    description: "La página que buscas no existe.",
+    noindex: true,
+  });
   const navigate = useNavigate();
 
   return (

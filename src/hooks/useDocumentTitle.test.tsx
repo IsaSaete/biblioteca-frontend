@@ -9,14 +9,14 @@ const Screen = ({ title }: { title: string | undefined }) => {
 
 describe("Given a screen that sets the tab title", () => {
   beforeEach(() => {
-    document.title = "Glosa — Tu biblioteca personal";
+    document.title = "Glosa: Tu biblioteca personal";
   });
 
   describe("When it is shown", () => {
     it("Then the tab title is the screen name followed by the app name", () => {
       render(<Screen title="Biblioteca" />);
 
-      expect(document.title).toBe("Biblioteca — Glosa");
+      expect(document.title).toBe("Biblioteca | Glosa");
     });
   });
 
@@ -26,7 +26,7 @@ describe("Given a screen that sets the tab title", () => {
 
       unmount();
 
-      expect(document.title).toBe("Glosa — Tu biblioteca personal");
+      expect(document.title).toBe("Glosa: Tu biblioteca personal");
     });
   });
 
@@ -36,7 +36,7 @@ describe("Given a screen that sets the tab title", () => {
 
       rerender(<Screen title="Rayuela" />);
 
-      expect(document.title).toBe("Rayuela — Glosa");
+      expect(document.title).toBe("Rayuela | Glosa");
     });
   });
 
@@ -44,7 +44,7 @@ describe("Given a screen that sets the tab title", () => {
     it("Then the tab title is left as it was", () => {
       render(<Screen title={undefined} />);
 
-      expect(document.title).toBe("Glosa — Tu biblioteca personal");
+      expect(document.title).toBe("Glosa: Tu biblioteca personal");
     });
   });
 });

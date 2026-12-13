@@ -16,10 +16,26 @@ describe("Given the frequently asked questions page", () => {
       expect(
         screen.getByRole("heading", { level: 1, name: "Preguntas frecuentes" }),
       ).toBeInTheDocument();
-      expect(document.title).toBe("Preguntas frecuentes — Glosa");
+      expect(document.title).toBe("Preguntas frecuentes | Glosa");
       faqContent.items.forEach(({ question }) =>
         expect(screen.getByText(question)).toBeInTheDocument(),
       );
+    });
+
+    it("Then search engines get its own canonical URL and a FAQPage with every question", () => {
+      renderRoutes(routes, ["/faq"]);
+
+      expect(
+        document.head
+          .querySelector('link[rel="canonical"]')
+          ?.getAttribute("href"),
+      ).toBe("https://glosaapp.com/faq");
+      const data = JSON.parse(
+        document.head.querySelector('script[type="application/ld+json"]')
+          ?.textContent ?? "{}",
+      );
+      expect(data["@type"]).toBe("FAQPage");
+      expect(data.mainEntity).toHaveLength(faqContent.items.length);
     });
 
     it("Then every answer starts collapsed", () => {

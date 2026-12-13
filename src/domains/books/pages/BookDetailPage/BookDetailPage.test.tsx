@@ -50,7 +50,7 @@ describe("Given the book detail page", () => {
       renderRoutes(routes, ["/library/book-1"]);
 
       await waitFor(() =>
-        expect(document.title).toBe("El mundo amarillo — Glosa"),
+        expect(document.title).toBe("El mundo amarillo | Glosa"),
       );
     });
   });
