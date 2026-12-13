@@ -47,6 +47,52 @@ export const coverImageUrl = (coverUrl: string): string => {
   return url.toString();
 };
 
+// La medida mayor que se pide solo al abrir un libro en la estantería (D-082):
+// `zoom=3` de Google (≈575 px) y la «L» de Open Library. Puede no existir, así
+// que va con una alternativa detrás. Open Library, sin `default=false`, responde
+// con un GIF vacío de 1 píxel en lugar de un error.
+export const largeCoverUrl = (coverUrl: string): string | undefined => {
+  let url: URL;
+
+  try {
+    url = new URL(coverUrl);
+  } catch {
+    return undefined;
+  }
+
+  if (url.hostname === OPEN_LIBRARY_HOST) {
+    url.pathname = url.pathname.replace(/-[SM](\.jpg)$/, "-L$1");
+    url.searchParams.set("default", "false");
+  } else if (url.hostname === GOOGLE_HOST) {
+    url.searchParams.set("zoom", "3");
+    url.searchParams.delete("edge");
+  } else {
+    return undefined;
+  }
+
+  url.protocol = "https:";
+
+  return url.toString();
+};
+
+// Las URL a probar para una portada, de mejor a peor: la mayor (si se pide), la
+// ampliada y la original guardada. Sin repetir.
+export const coverCandidates = (
+  coverUrl: string,
+  { large = false }: { large?: boolean } = {},
+): string[] => {
+  const candidates = [
+    large ? largeCoverUrl(coverUrl) : undefined,
+    coverImageUrl(coverUrl),
+    coverUrl,
+  ];
+
+  return candidates.filter(
+    (url, index): url is string =>
+      url !== undefined && candidates.indexOf(url) === index,
+  );
+};
+
 // Cuando Google Books no tiene una portada (o no en la medida pedida) no da
 // error: responde 200 con un PNG «image not available». Medidas comprobadas:
 // 575 × 750 (ficha sin imagen, en zoom 2 y 3), 300 × 391 (ficha con miniatura
