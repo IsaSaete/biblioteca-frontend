@@ -28,6 +28,7 @@ import ActiveFilters from "../../components/ActiveFilters/ActiveFilters";
 import FiltersButton from "../../components/FiltersButton/FiltersButton";
 import FiltersSheet from "../../components/FiltersSheet/FiltersSheet";
 import {
+  DEFAULT_SORT,
   hasActiveFilters,
   NO_FILTERS,
   parseLibraryFilters,
@@ -277,6 +278,7 @@ const LibraryPage = () => {
               <SortSelector
                 options={sortOptions}
                 value={filters.sort}
+                defaultValue={DEFAULT_SORT}
                 onChange={(sort) => update({ sort })}
               />
               <ViewToggle view={view} onChange={setView} />
