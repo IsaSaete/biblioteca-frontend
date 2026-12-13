@@ -8,6 +8,13 @@ https://glosa-app.netlify.app/*  https://glosaapp.com/:splat  301!
 # La API se sirve bajo el mismo dominio que el frontend (proxy): las cookies de
 # sesión son de primera parte y el navegador no las bloquea como de terceros.
 /api/*  https://biblioteca-backend-v9oq.onrender.com/:splat  200
+# Las páginas prerenderizadas están en carpetas (faq/index.html). Sin estas
+# reglas Netlify redirige /faq a /faq/ con un 301, y el `canonical` y el sitemap
+# dicen /faq: Google vería una contradicción. Con `!` se sirve directamente.
+/faq      /faq/index.html      200!
+/privacy  /privacy/index.html  200!
+/terms    /terms/index.html    200!
+
 # Las pantallas de la app (con sesión, acceso…) arrancan de una plantilla con el
 # `#root` vacío. `index.html` es la portada ya prerenderizada (scripts/prerender.mjs)
 # y no sirve de plantilla: React intentaría «hidratarla» en una pantalla distinta.

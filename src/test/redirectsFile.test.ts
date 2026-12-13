@@ -49,4 +49,18 @@ describe("Given the redirect rules of the site", () => {
       });
     });
   });
+
+  describe("When a prerendered page is visited without a trailing slash", () => {
+    it("Then it is served directly, so the address matches its canonical URL", () => {
+      const rules = readRedirects();
+
+      ["faq", "privacy", "terms"].forEach((page) =>
+        expect(rules.find((r) => r.from === `/${page}`)).toEqual({
+          from: `/${page}`,
+          to: `/${page}/index.html`,
+          status: "200!",
+        }),
+      );
+    });
+  });
 });
