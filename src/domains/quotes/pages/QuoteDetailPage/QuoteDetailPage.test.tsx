@@ -68,7 +68,7 @@ describe("Given the quote detail page", () => {
 
       renderRoutes(routes, ["/quotes/q1"]);
 
-      await waitFor(() => expect(document.title).toBe("Cita de 1984 — Glosa"));
+      await waitFor(() => expect(document.title).toBe("Cita de 1984 | Glosa"));
     });
   });
 
@@ -78,7 +78,7 @@ describe("Given the quote detail page", () => {
 
       renderRoutes(routes, ["/quotes/q1"]);
 
-      await waitFor(() => expect(document.title).toBe("Cita — Glosa"));
+      await waitFor(() => expect(document.title).toBe("Cita | Glosa"));
     });
   });
 

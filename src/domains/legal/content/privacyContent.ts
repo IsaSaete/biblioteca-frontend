@@ -6,6 +6,8 @@ import { legalContact } from "./legalContact";
 // asesoramiento jurídico.
 export const privacyContent: LegalContent = {
   title: "Política de privacidad",
+  description:
+    "Qué datos guarda Glosa, para qué los usa y cómo puedes descargarlos o borrarlos. Las fotos de tus citas nunca salen de tu dispositivo.",
   lastUpdated: "18 de noviembre de 2026",
   sections: [
     {

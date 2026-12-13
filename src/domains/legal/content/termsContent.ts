@@ -5,6 +5,8 @@ import { legalContact } from "./legalContact";
 // su titular: no es asesoramiento jurídico.
 export const termsContent: LegalContent = {
   title: "Términos de uso",
+  description:
+    "Las condiciones de uso de Glosa, la app gratuita para catalogar tus libros y guardar tus citas: qué ofrece, qué puedes hacer con ella y cómo darte de baja.",
   lastUpdated: "16 de noviembre de 2026",
   sections: [
     {

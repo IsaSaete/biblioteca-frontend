@@ -21,6 +21,7 @@ describe("Given a legal document", () => {
 
       renderDocument({
         title: "Documento",
+        description: "Resumen.",
         lastUpdated: "1 de enero",
         sections: [],
       });
@@ -34,6 +35,7 @@ describe("Given a legal document", () => {
     it("Then the heading, the paragraphs and the list items are shown", () => {
       renderDocument({
         title: "Documento",
+        description: "Resumen.",
         lastUpdated: "1 de enero",
         sections: [
           {
@@ -64,6 +66,7 @@ describe("Given a legal document", () => {
     it("Then no list is drawn", () => {
       renderDocument({
         title: "Documento",
+        description: "Resumen.",
         lastUpdated: "1 de enero",
         sections: [{ heading: "Sección", paragraphs: ["Texto."] }],
       });

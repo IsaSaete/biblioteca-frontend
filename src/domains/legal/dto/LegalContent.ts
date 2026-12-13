@@ -7,6 +7,8 @@ export interface LegalSection {
 
 export interface LegalContent {
   title: string;
+  // Resumen para buscadores y para compartir el enlace.
+  description: string;
   lastUpdated: string;
   sections: LegalSection[];
 }

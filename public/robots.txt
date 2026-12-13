@@ -1,2 +1,15 @@
 User-agent: *
 Allow: /
+# Pantallas que necesitan sesión: no tienen nada que indexar.
+Disallow: /api/
+Disallow: /home
+Disallow: /library
+Disallow: /quotes
+Disallow: /wishlist
+Disallow: /profile
+Disallow: /onboarding
+Disallow: /verify-email
+Disallow: /confirm-email-change
+Disallow: /reset-password
+
+Sitemap: https://glosaapp.com/sitemap.xml

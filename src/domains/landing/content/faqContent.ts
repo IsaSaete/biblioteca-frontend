@@ -2,6 +2,8 @@
 // «sin conexión» ni «instalable en Android» hasta que existan.
 export const faqContent = {
   title: "Preguntas frecuentes",
+  description:
+    "Resuelve tus dudas sobre Glosa: es gratis, funciona en el navegador del móvil y del ordenador, y tus fotos y tus datos son tuyos.",
   items: [
     {
       question: "¿Es gratis?",
