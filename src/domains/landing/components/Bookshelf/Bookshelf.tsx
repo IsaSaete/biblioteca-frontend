@@ -100,7 +100,10 @@ const Spine = ({ book, wished = false }: SpineProps) => {
   };
 
   return (
-    <Box component="li" sx={sx}>
+    // Los de la lista de deseos van dentro de un `<li>` (su grupo): un `<li>`
+    // dentro de otro es HTML inválido y el navegador lo recoloca al leerlo,
+    // con lo que el HTML prerenderizado no coincidiría con el de React.
+    <Box component={wished ? "div" : "li"} sx={sx}>
       <Box
         component="span"
         sx={(theme) => ({

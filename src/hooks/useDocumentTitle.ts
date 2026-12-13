@@ -1,6 +1,7 @@
 import { useEffect } from "react";
+import { HOME_TITLE, SITE_NAME } from "../seo/homeMeta";
 
-const SITE_NAME = "Glosa";
+export const formatPageTitle = (title: string) => `${title} | ${SITE_NAME}`;
 
 // Pone el título de la pestaña («Biblioteca | Glosa») mientras la pantalla está
 // montada y devuelve el anterior al salir. Sin título (p. ej. mientras carga el
@@ -13,10 +14,13 @@ export const useDocumentTitle = (title: string | undefined) => {
     }
 
     const previousTitle = document.title;
-    document.title = `${title} | ${SITE_NAME}`;
+    const pageTitle = formatPageTitle(title);
+    document.title = pageTitle;
 
     return () => {
-      document.title = previousTitle;
+      // Una página prerenderizada ya llega con su título: «el anterior» sería
+      // el suyo, y al ir a la portada se quedaría el de la página que se deja.
+      document.title = previousTitle === pageTitle ? HOME_TITLE : previousTitle;
     };
   }, [title]);
 };
