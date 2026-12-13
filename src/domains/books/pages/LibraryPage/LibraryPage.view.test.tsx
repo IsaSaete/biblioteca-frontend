@@ -23,7 +23,7 @@ const entry = (id: number, status = "read") => ({
   },
 });
 
-const mockSession = (libraryView?: "grid" | "list") =>
+const mockSession = (libraryView?: "grid" | "list" | "shelf") =>
   server.use(
     http.get(`${baseUrl}/auth/me`, () =>
       HttpResponse.json({
@@ -76,7 +76,10 @@ describe("Given the view of the library", () => {
       renderRoutes(routes, ["/library"]);
 
       expect(
-        await screen.findByRole("button", { name: "Ver en lista" }),
+        await screen.findByRole("button", {
+          name: "Cuadrícula",
+          pressed: true,
+        }),
       ).toBeInTheDocument();
       expect(
         await screen.findByRole("link", { name: /^Libro 1\s+Autora/ }),
@@ -92,12 +95,10 @@ describe("Given the view of the library", () => {
       const saved = mockSavePreferences();
 
       const { user } = renderRoutes(routes, ["/library"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Ver en lista" }),
-      );
+      await user.click(await screen.findByRole("button", { name: "Lista" }));
 
       expect(
-        await screen.findByRole("button", { name: "Ver en cuadrícula" }),
+        await screen.findByRole("button", { name: "Lista", pressed: true }),
       ).toBeInTheDocument();
       expect(
         await screen.findByRole("link", {
@@ -126,7 +127,7 @@ describe("Given the view of the library", () => {
         }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Ver en cuadrícula" }),
+        screen.getByRole("button", { name: "Lista", pressed: true }),
       ).toBeInTheDocument();
     });
   });
@@ -138,14 +139,15 @@ describe("Given the view of the library", () => {
       mockSavePreferences(500);
 
       const { user } = renderRoutes(routes, ["/library"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Ver en lista" }),
-      );
+      await user.click(await screen.findByRole("button", { name: "Lista" }));
 
       // Primero se ve la lista (cambio al instante) y, al fallar, se revierte.
-      await screen.findByRole("button", { name: "Ver en cuadrícula" });
+      await screen.findByRole("button", { name: "Lista", pressed: true });
       expect(
-        await screen.findByRole("button", { name: "Ver en lista" }),
+        await screen.findByRole("button", {
+          name: "Cuadrícula",
+          pressed: true,
+        }),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("link", { name: /Leído$/ }),
