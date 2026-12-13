@@ -44,7 +44,7 @@ describe("Given the redirect rules of the site", () => {
       expect(rules.find((r) => r.from === "/api/*")?.status).toBe("200");
       expect(rules.find((r) => r.from === "/*")).toEqual({
         from: "/*",
-        to: "/index.html",
+        to: "/app.html",
         status: "200",
       });
     });
