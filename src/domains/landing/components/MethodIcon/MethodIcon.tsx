@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import type { SpineColor } from "../../content/shelfBooks";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 export type MethodIconName = "scan" | "isbn" | "search" | "manual";
 

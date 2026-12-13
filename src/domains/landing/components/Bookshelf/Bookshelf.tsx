@@ -4,7 +4,7 @@ import type { SxProps } from "@mui/material/styles";
 import { landingContent } from "../../content/landingContent";
 import { ownedBooks, pileBooks, wishlistBooks } from "../../content/shelfBooks";
 import type { ShelfBook, SpineColor } from "../../content/shelfBooks";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 const { shelf } = landingContent;
 

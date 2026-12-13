@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { addBookContent } from "../../content/landingContent";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 import BarcodeScan from "../BarcodeScan/BarcodeScan";
 import MethodIcon from "../MethodIcon/MethodIcon";
 import LandingSection from "../LandingSection/LandingSection";

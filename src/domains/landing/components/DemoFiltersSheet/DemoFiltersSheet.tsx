@@ -10,7 +10,7 @@ import {
   NO_DEMO_FILTERS,
 } from "../../utils/demoFilters";
 import type { DemoSelection } from "../../utils/demoFilters";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 export const SHEET_ID = "demo-filters-sheet";
 

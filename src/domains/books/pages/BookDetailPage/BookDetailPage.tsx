@@ -253,7 +253,12 @@ const BookDetailPage = () => {
         <Box sx={sideSx}>
           <Box sx={identitySx}>
             <Box sx={{ width: 160 }}>
-              <BookCover title={book.title} coverUrl={book.coverUrl} />
+              <BookCover
+                title={book.title}
+                coverUrl={book.coverUrl}
+                author={book.authors.join(", ")}
+                spineColor={book.spineColor}
+              />
             </Box>
             <Box sx={{ textAlign: "center" }}>
               <Typography variant="h6" component="h1">
