@@ -7,18 +7,15 @@ const allOptions: SortOption<QuotesSort>[] = [
   {
     value: "recent",
     label: "Fecha: más recientes primero",
-    shortLabel: "Fecha ↓",
   },
   {
     value: "oldest",
     label: "Fecha: más antiguas primero",
-    shortLabel: "Fecha ↑",
   },
-  { value: "book", label: "Libro: de la A a la Z", shortLabel: "Libro A-Z" },
+  { value: "book", label: "Libro: de la A a la Z" },
   {
     value: "book_desc",
     label: "Libro: de la Z a la A",
-    shortLabel: "Libro Z-A",
   },
 ];
 
