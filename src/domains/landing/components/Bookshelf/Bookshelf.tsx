@@ -109,6 +109,8 @@ const Spine = ({ book, wished = false }: SpineProps) => {
         sx={(theme) => ({
           ...theme.typography.landingDisplay,
           writingMode: "vertical-rl",
+          // El título se lee de abajo arriba, como en la estantería de la app.
+          transform: "rotate(180deg)",
           fontSize: "calc(18px * var(--k))",
           whiteSpace: "nowrap",
           letterSpacing: "0.02em",
