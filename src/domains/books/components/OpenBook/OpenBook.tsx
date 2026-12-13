@@ -13,7 +13,7 @@ import type { LibraryBook } from "../../dto/LibraryBook";
 import { useSpineColors } from "../../hooks/useSpineColors";
 import { buildColophon } from "../../utils/colophon";
 import { SPINE_FONT_FAMILY } from "../../utils/measureText";
-import { computeOpenBookPose } from "../../utils/openBookPose";
+import { computeOpenBookPose, PERSPECTIVE } from "../../utils/openBookPose";
 import { getStatusPresentation } from "../../utils/statusOptions";
 import type { SpineTitleLayout } from "../../utils/spineTitle";
 import BookCover from "../BookCover/BookCover";
@@ -32,7 +32,6 @@ interface OpenBookProps {
 const OPEN_MS = 1000;
 const CLOSE_MS = 700;
 const FLIP_MS = 900;
-const PERSPECTIVE = 1100;
 // Tamaño de la letra de la contraportada en pantalla, sea cual sea la ampliación.
 const BACK_FONT_PX = 12.5;
 const DEFAULT_COVER_WIDTH = 160;

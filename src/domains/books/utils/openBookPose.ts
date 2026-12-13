@@ -5,11 +5,15 @@
 // contraportada de frente, desplazada para que quede en el mismo sitio.
 export const OPEN_ANGLE_DEGREES = 18;
 export const OPEN_DEPTH = 170;
+// Distancia de la vista al plano de la pantalla (CSS `perspective`): lo que se
+// acerca se ve mayor, y hay que contarlo para que el libro quepa y quede centrado.
+export const PERSPECTIVE = 1100;
+const MAGNIFICATION = PERSPECTIVE / (PERSPECTIVE - OPEN_DEPTH);
 const FLIPPED_ANGLE_DEGREES = 180 - OPEN_ANGLE_DEGREES;
 const FLIPPED_SHIFT = 0.95;
 const MIN_SCALE = 0.6;
-const MAX_HEIGHT_SHARE = 0.9;
-const MAX_WIDTH_SHARE = 0.66;
+const MAX_HEIGHT_SHARE = 0.86;
+const MAX_WIDTH_SHARE = 0.62;
 // Espacio libre sobre el libro, bajo la tarjeta y para el botón de dar la vuelta.
 const TOP_MARGIN = 16;
 const CARD_MARGIN = 34;
@@ -52,29 +56,38 @@ export const computeOpenBookPose = ({
   maxCoverWidth,
 }: PoseInput): OpenBookPose => {
   const area = viewport.height - cardHeight - CARD_MARGIN - FLIP_BUTTON_SPACE;
+  // Tamaño con que se verá (con la perspectiva) frente a lo que se dibuja.
   const scale = Math.max(
     MIN_SCALE,
     Math.min(
-      (area * MAX_HEIGHT_SHARE) / height,
-      (viewport.width * MAX_WIDTH_SHARE) / width,
-      maxCoverWidth / width,
+      (area * MAX_HEIGHT_SHARE) / (height * MAGNIFICATION),
+      (viewport.width * MAX_WIDTH_SHARE) / (width * MAGNIFICATION),
+      maxCoverWidth / (width * MAGNIFICATION),
     ),
   );
-  const centerX = viewport.width / 2;
-  const centerY = TOP_MARGIN + area / 2;
+  const seenScale = scale * MAGNIFICATION;
+  const seenCenterX = viewport.width / 2;
+  const seenCenterY = TOP_MARGIN + area / 2;
   const angle = (OPEN_ANGLE_DEGREES * Math.PI) / 180;
-  const shiftX = isFlipped
-    ? centerX + (width * scale * FLIPPED_SHIFT) / 2 - origin.x
-    : centerX - (width * scale * Math.cos(angle)) / 2 - origin.x;
+  // Dónde se ve el canto izquierdo del libro (el eje del giro).
+  const seenLeft = isFlipped
+    ? seenCenterX + (width * seenScale * FLIPPED_SHIFT) / 2
+    : seenCenterX - (width * seenScale * Math.cos(angle)) / 2;
+  // La perspectiva aleja del centro de la ventana lo que se acerca: se coloca
+  // más cerca del centro para que, ya ampliado, quede donde se quiere.
+  const halfWidth = viewport.width / 2;
+  const halfHeight = viewport.height / 2;
+  const left = halfWidth + (seenLeft - halfWidth) / MAGNIFICATION;
+  const centerY = halfHeight + (seenCenterY - halfHeight) / MAGNIFICATION;
   const rotation = isFlipped ? FLIPPED_ANGLE_DEGREES : OPEN_ANGLE_DEGREES;
-  const shadowWidth = width * scale * SHADOW_WIDTH_SHARE;
+  const shadowWidth = width * seenScale * SHADOW_WIDTH_SHARE;
 
   return {
     scale,
-    transform: `translate3d(${shiftX}px, ${centerY - origin.y}px, ${OPEN_DEPTH}px) rotateY(${rotation}deg) scale(${scale})`,
+    transform: `translate3d(${left - origin.x}px, ${centerY - origin.y}px, ${OPEN_DEPTH}px) rotateY(${rotation}deg) scale(${scale})`,
     shadow: {
-      left: centerX - shadowWidth / 2,
-      top: centerY + (height * scale) / 2 + SHADOW_GAP,
+      left: seenCenterX - shadowWidth / 2,
+      top: seenCenterY + (height * seenScale) / 2 + SHADOW_GAP,
       width: shadowWidth,
     },
   };

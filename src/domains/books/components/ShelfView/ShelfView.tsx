@@ -1,8 +1,9 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import type { LibraryBook } from "../../dto/LibraryBook";
-import { measureSpineText } from "../../utils/measureText";
+import "../../../../styles/landingFonts.css";
+import { measureSpineText, SPINE_FONT_FAMILY } from "../../utils/measureText";
 import { packShelves } from "../../utils/packShelves";
 import { spineHeight, spineWidth } from "../../utils/spineGeometry";
 import { layoutSpineTitle } from "../../utils/spineTitle";
@@ -33,6 +34,24 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [selected, setSelected] = useState<SelectedBook | null>(null);
+  // Los títulos se miden con la letra del lomo: hasta que no está cargada, la
+  // medida sería la de otra letra y los títulos se cortarían.
+  const [measure, setMeasure] = useState(() => measureSpineText);
+
+  useEffect(() => {
+    if (typeof document === "undefined" || !document.fonts) {
+      return;
+    }
+
+    void document.fonts
+      .load(`500 12px ${SPINE_FONT_FAMILY}`)
+      .then(() =>
+        setMeasure(
+          () => (text: string, fontSize: number) =>
+            measureSpineText(text, fontSize),
+        ),
+      );
+  }, []);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -68,12 +87,12 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
           title: book.title,
           width,
           height,
-          measure: measureSpineText,
+          measure,
         });
 
         return { book, width, layout };
       }),
-    [books],
+    [books, measure],
   );
 
   const shelves = useMemo(

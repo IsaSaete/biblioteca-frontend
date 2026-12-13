@@ -1,4 +1,6 @@
-import { computeOpenBookPose } from "./openBookPose";
+import { computeOpenBookPose, OPEN_DEPTH, PERSPECTIVE } from "./openBookPose";
+
+const MAGNIFICATION = PERSPECTIVE / (PERSPECTIVE - OPEN_DEPTH);
 
 const base = {
   width: 140,
@@ -36,7 +38,8 @@ describe("Given the place of an open book", () => {
     it("Then the book is not enlarged beyond what the image can bear", () => {
       const pose = computeOpenBookPose({ ...base, maxCoverWidth: 180 });
 
-      expect(pose.scale).toBeCloseTo(180 / 140, 5);
+      // Con la perspectiva el libro se ve mayor de lo que se dibuja.
+      expect(pose.scale * MAGNIFICATION * base.width).toBeCloseTo(180, 5);
     });
   });
 
