@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
+import { vi } from "vitest";
 import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
 import LibraryPage from "./LibraryPage";
@@ -152,6 +153,34 @@ describe("Given the view of the library", () => {
       expect(
         screen.queryByRole("link", { name: /Leído$/ }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("When the user switches to the shelf", () => {
+    it("Then the books stand on shelves showing their spines, and the choice is saved", async () => {
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+        300,
+      );
+      mockSession("grid");
+      mockBooks();
+      const saved = mockSavePreferences();
+
+      const { user } = renderRoutes(routes, ["/library"]);
+      await user.click(
+        await screen.findByRole("button", { name: "Estantería" }),
+      );
+
+      expect(
+        await screen.findByRole("list", { name: /^Balda 1 de/ }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /^Libro 1, Autora Uno/ }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Estantería", pressed: true }),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(saved).toEqual([{ libraryView: "shelf" }]));
+      vi.restoreAllMocks();
     });
   });
 });

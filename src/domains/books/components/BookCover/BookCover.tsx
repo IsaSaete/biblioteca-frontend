@@ -24,6 +24,8 @@ interface BookCoverProps {
   priority?: boolean;
   // Pide primero la medida mayor del proveedor (libro abierto en la estantería).
   large?: boolean;
+  // Avisa del ancho real de la imagen que se muestra (para no ampliarla de más).
+  onImageLoad?: (naturalWidth: number) => void;
 }
 
 // Portada 2:3 desde la URL del proveedor (nunca se descarga ni se guarda), en
@@ -42,6 +44,7 @@ const BookCover = ({
   decorative = false,
   priority = false,
   large = false,
+  onImageLoad,
 }: BookCoverProps) => {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const colors = useSpineColors(spineColor, title);
@@ -86,7 +89,10 @@ const BookCover = ({
               isGoogleNotAvailable(naturalWidth, naturalHeight, isEnlarged)
             ) {
               markAsFailed(imageUrl);
+              return;
             }
+
+            onImageLoad?.(naturalWidth);
           }}
           sx={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
