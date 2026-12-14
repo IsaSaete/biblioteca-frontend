@@ -93,6 +93,22 @@ export const coverCandidates = (
   );
 };
 
+// Empieza a descargar la mejor portada de un libro para que, al abrirlo, ya esté
+// en la caché del navegador. Devuelve la URL pedida (o nada si no hay portada).
+export const preloadCover = (coverUrl?: string): string | undefined => {
+  if (coverUrl === undefined) {
+    return undefined;
+  }
+
+  const [best] = coverCandidates(coverUrl, { large: true });
+
+  if (best !== undefined) {
+    new Image().src = best;
+  }
+
+  return best;
+};
+
 // Cuando Google Books no tiene una portada (o no en la medida pedida) no da
 // error: responde 200 con un PNG «image not available». Medidas comprobadas:
 // 575 × 750 (ficha sin imagen, en zoom 2 y 3), 300 × 391 (ficha con miniatura

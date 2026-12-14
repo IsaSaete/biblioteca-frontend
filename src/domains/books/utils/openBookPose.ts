@@ -3,7 +3,7 @@
 // libro es una caja en 3D cuyo origen está en el centro del lomo; esta función
 // calcula la transformación final. Si se ha dado la vuelta, se muestra la
 // contraportada de frente, desplazada para que quede en el mismo sitio.
-export const OPEN_ANGLE_DEGREES = 18;
+export const OPEN_ANGLE_DEGREES = 26;
 export const OPEN_DEPTH = 170;
 // Distancia de la vista al plano de la pantalla (CSS `perspective`): lo que se
 // acerca se ve mayor, y hay que contarlo para que el libro quepa y quede centrado.
@@ -11,13 +11,17 @@ export const PERSPECTIVE = 1100;
 const MAGNIFICATION = PERSPECTIVE / (PERSPECTIVE - OPEN_DEPTH);
 const FLIPPED_ANGLE_DEGREES = 180 - OPEN_ANGLE_DEGREES;
 const FLIPPED_SHIFT = 0.95;
-const MIN_SCALE = 0.6;
-const MAX_HEIGHT_SHARE = 0.86;
+const MIN_SCALE = 0.45;
+const MAX_HEIGHT_SHARE = 0.74;
+// Altura máxima con que se ve el libro: así siempre es de un tamaño parecido y
+// el botón de dar la vuelta no se mueve por culpa de un libro grande.
+const MAX_SEEN_HEIGHT = 440;
 const MAX_WIDTH_SHARE = 0.62;
-// Espacio libre sobre el libro, bajo la tarjeta y para el botón de dar la vuelta.
+// Espacio libre sobre el libro y bajo él (la altura medida incluye el botón de
+// dar la vuelta y la tarjeta).
 const TOP_MARGIN = 16;
-const CARD_MARGIN = 34;
-const FLIP_BUTTON_SPACE = 56;
+const CARD_MARGIN = 48;
+const FLIP_BUTTON_SPACE = 0;
 const SHADOW_GAP = 16;
 const SHADOW_WIDTH_SHARE = 0.85;
 
@@ -33,6 +37,9 @@ interface PoseInput {
   // Centro del lomo en la estantería, en coordenadas de la ventana.
   origin: Point;
   viewport: { width: number; height: number };
+  // Zona en la que debe quedar el libro (la ficha en escritorio). Por defecto,
+  // toda la ventana. La perspectiva sigue saliendo del centro de la ventana.
+  bounds?: { x: number; y: number; width: number; height: number };
   cardHeight: number;
   isFlipped: boolean;
   // Ancho máximo al que se puede ampliar sin que la portada se vea pixelada.
@@ -51,23 +58,25 @@ export const computeOpenBookPose = ({
   height,
   origin,
   viewport,
+  bounds = { x: 0, y: 0, width: viewport.width, height: viewport.height },
   cardHeight,
   isFlipped,
   maxCoverWidth,
 }: PoseInput): OpenBookPose => {
-  const area = viewport.height - cardHeight - CARD_MARGIN - FLIP_BUTTON_SPACE;
+  const area = bounds.height - cardHeight - CARD_MARGIN - FLIP_BUTTON_SPACE;
   // Tamaño con que se verá (con la perspectiva) frente a lo que se dibuja.
   const scale = Math.max(
     MIN_SCALE,
     Math.min(
       (area * MAX_HEIGHT_SHARE) / (height * MAGNIFICATION),
-      (viewport.width * MAX_WIDTH_SHARE) / (width * MAGNIFICATION),
+      (bounds.width * MAX_WIDTH_SHARE) / (width * MAGNIFICATION),
+      MAX_SEEN_HEIGHT / (height * MAGNIFICATION),
       maxCoverWidth / (width * MAGNIFICATION),
     ),
   );
   const seenScale = scale * MAGNIFICATION;
-  const seenCenterX = viewport.width / 2;
-  const seenCenterY = TOP_MARGIN + area / 2;
+  const seenCenterX = bounds.x + bounds.width / 2;
+  const seenCenterY = bounds.y + TOP_MARGIN + area / 2;
   const angle = (OPEN_ANGLE_DEGREES * Math.PI) / 180;
   // Dónde se ve el canto izquierdo del libro (el eje del giro).
   const seenLeft = isFlipped

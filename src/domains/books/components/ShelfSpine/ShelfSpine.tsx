@@ -2,6 +2,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
 import type { LibraryBook } from "../../dto/LibraryBook";
 import { useSpineColors } from "../../hooks/useSpineColors";
+import { preloadCover } from "../../utils/coverImageUrl";
 import { SPINE_FONT_FAMILY } from "../../utils/measureText";
 import type { SpineTitleLayout } from "../../utils/spineTitle";
 
@@ -44,6 +45,11 @@ const ShelfSpine = ({
       <ButtonBase
         aria-label={authors ? `${book.title}, ${authors}` : book.title}
         title={book.title}
+        // La portada se pide en cuanto el usuario se acerca, para que al abrir
+        // el libro ya esté cargada.
+        onPointerEnter={() => preloadCover(book.coverUrl)}
+        onPointerDown={() => preloadCover(book.coverUrl)}
+        onFocus={() => preloadCover(book.coverUrl)}
         onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
 
@@ -93,22 +99,6 @@ const ShelfSpine = ({
           },
         }}
       >
-        {book.favorite && (
-          <Box
-            component="span"
-            aria-hidden="true"
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: "50%",
-              ml: "-4px",
-              width: 8,
-              height: 26,
-              bgcolor: "primary.main",
-              clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)",
-            }}
-          />
-        )}
         <Box
           component="span"
           aria-hidden="true"

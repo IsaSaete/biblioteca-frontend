@@ -18,7 +18,10 @@ const book = (id: number, extra: Partial<LibraryBook> = {}): LibraryBook => ({
 
 const renderShelf = (books: LibraryBook[]) =>
   renderRoutes(
-    [{ path: "/library", element: <ShelfView books={books} /> }],
+    [
+      { path: "/library", element: <ShelfView books={books} /> },
+      { path: "/library/:bookId", element: <p>Ficha del libro</p> },
+    ],
     ["/library"],
   );
 
@@ -85,6 +88,18 @@ describe("Given the shelf view of the library", () => {
           ignore: "style",
         }),
       ).toBeInTheDocument();
+    });
+
+    it("Then the note on the back takes the user to the book page", async () => {
+      const { user, router } = renderShelf([book(1)]);
+      await user.click(screen.getByRole("button", { name: /^Libro 1/ }));
+
+      await user.click(
+        await screen.findByText(/Añádela desde la ficha/, { ignore: "style" }),
+      );
+
+      expect(await screen.findByText("Ficha del libro")).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe("/library/book-1");
     });
 
     it("Then it closes with the cross, and the book is back on its shelf", async () => {

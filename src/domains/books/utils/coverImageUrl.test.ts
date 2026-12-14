@@ -1,5 +1,6 @@
 import {
   coverCandidates,
+  preloadCover,
   coverImageUrl,
   isGoogleNotAvailable,
   largeCoverUrl,
@@ -155,6 +156,18 @@ describe("Given the list of urls to try for a cover", () => {
       expect(
         coverCandidates("https://example.com/cover.jpg", { large: true }),
       ).toEqual(["https://example.com/cover.jpg"]);
+    });
+  });
+
+  describe("When a cover is preloaded", () => {
+    it("Then the best candidate is requested and returned", () => {
+      expect(preloadCover("https://example.com/cover.jpg")).toBe(
+        "https://example.com/cover.jpg",
+      );
+    });
+
+    it("Then nothing is requested for a book without cover", () => {
+      expect(preloadCover(undefined)).toBeUndefined();
     });
   });
 });

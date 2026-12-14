@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import { COVER_SHADOW } from "../../../../theme/coverShadow";
 import { useSpineColors } from "../../hooks/useSpineColors";
@@ -26,6 +26,11 @@ interface BookCoverProps {
   large?: boolean;
   // Avisa del ancho real de la imagen que se muestra (para no ampliarla de más).
   onImageLoad?: (naturalWidth: number) => void;
+  // Esquinas rectas, como un libro de verdad (libro abierto en la estantería).
+  square?: boolean;
+  // Avisa cuando ya se sabe qué se muestra: la imagen cargada o, si no hay
+  // ninguna que sirva, la portada generada.
+  onSettled?: () => void;
 }
 
 // Portada 2:3 desde la URL del proveedor (nunca se descarga ni se guarda), en
@@ -45,6 +50,8 @@ const BookCover = ({
   priority = false,
   large = false,
   onImageLoad,
+  square = false,
+  onSettled,
 }: BookCoverProps) => {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const colors = useSpineColors(spineColor, title);
@@ -57,12 +64,20 @@ const BookCover = ({
   const markAsFailed = (url: string) =>
     setFailedUrls((urls) => (urls.includes(url) ? urls : [...urls, url]));
 
+  const hasNoImage = imageUrl === undefined;
+
+  useEffect(() => {
+    if (hasNoImage) {
+      onSettled?.();
+    }
+  }, [hasNoImage, onSettled]);
+
   return (
     <Box
       sx={(theme) => ({
         width: "100%",
         aspectRatio: "2 / 3",
-        borderRadius: 1.5,
+        borderRadius: square ? 0 : 1.5,
         overflow: "hidden",
         bgcolor: "secondary.main",
         color: "secondary.contrastText",
@@ -93,6 +108,7 @@ const BookCover = ({
             }
 
             onImageLoad?.(naturalWidth);
+            onSettled?.();
           }}
           sx={{ width: "100%", height: "100%", objectFit: "cover" }}
         />

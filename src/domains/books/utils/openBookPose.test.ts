@@ -17,7 +17,7 @@ describe("Given the place of an open book", () => {
     it("Then it comes toward the user, slightly turned, and is scaled to the free space", () => {
       const pose = computeOpenBookPose(base);
 
-      expect(pose.transform).toContain("rotateY(18deg)");
+      expect(pose.transform).toContain("rotateY(26deg)");
       expect(pose.transform).toContain("170px");
       expect(pose.scale).toBeGreaterThan(1);
     });
@@ -28,7 +28,7 @@ describe("Given the place of an open book", () => {
       const front = computeOpenBookPose(base);
       const back = computeOpenBookPose({ ...base, isFlipped: true });
 
-      expect(back.transform).toContain("rotateY(162deg)");
+      expect(back.transform).toContain("rotateY(154deg)");
       expect(back.scale).toBe(front.scale);
       expect(back.shadow.top).toBe(front.shadow.top);
     });
@@ -50,7 +50,7 @@ describe("Given the place of an open book", () => {
         viewport: { width: 320, height: 380 },
       });
 
-      expect(pose.scale).toBe(0.6);
+      expect(pose.scale).toBe(0.45);
     });
   });
 
@@ -61,6 +61,20 @@ describe("Given the place of an open book", () => {
       const tall = computeOpenBookPose({ ...base, viewport, cardHeight: 260 });
 
       expect(tall.scale).toBeLessThan(short.scale);
+    });
+  });
+
+  describe("When the book must stay inside a panel", () => {
+    it("Then it is centered in the panel and not larger than the panel allows", () => {
+      const viewport = { width: 1400, height: 900 };
+      const bounds = { x: 320, y: 40, width: 760, height: 820 };
+      const inPanel = computeOpenBookPose({ ...base, viewport, bounds });
+      const inWindow = computeOpenBookPose({ ...base, viewport });
+
+      expect(inPanel.scale).toBeLessThanOrEqual(inWindow.scale);
+      expect(inPanel.shadow.left + inPanel.shadow.width / 2).toBeCloseTo(
+        bounds.x + bounds.width / 2,
+      );
     });
   });
 });

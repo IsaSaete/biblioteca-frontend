@@ -34,6 +34,8 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [selected, setSelected] = useState<SelectedBook | null>(null);
+  // El lomo no desaparece de la balda hasta que la portada está lista.
+  const [readyBookId, setReadyBookId] = useState<string | null>(null);
   // Los títulos se miden con la letra del lomo: hasta que no está cargada, la
   // medida sería la de otra letra y los títulos se cortarían.
   const [measure, setMeasure] = useState(() => measureSpineText);
@@ -136,7 +138,10 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
                   book={spine.book}
                   width={spine.width}
                   layout={spine.layout}
-                  isOut={selected?.bookId === spine.book.id}
+                  isOut={
+                    selected?.bookId === spine.book.id &&
+                    readyBookId === spine.book.id
+                  }
                   onOpen={(origin, element) =>
                     setSelected({ bookId: spine.book.id, origin, element })
                   }
@@ -153,10 +158,25 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
               return {
                 height: 14,
                 mx: "-6px",
-                mb: 6,
+                mb: "26px",
                 borderRadius: "2px",
                 background: `linear-gradient(color-mix(in srgb, ${plank} 70%, white) 0 3px, ${plank} 3px)`,
-                boxShadow: "0 8px 12px -6px rgba(60, 40, 20, 0.35)",
+                boxShadow:
+                  "0 6px 10px -4px rgba(60, 40, 20, 0.4), 0 16px 22px -10px rgba(40, 25, 10, 0.45)",
+                position: "relative",
+                // Dos patas pequeñas, como una balda real.
+                "&::before, &::after": {
+                  content: '""',
+                  position: "absolute",
+                  top: "100%",
+                  width: 26,
+                  height: 11,
+                  borderRadius: "0 0 3px 3px",
+                  boxShadow: "3px 4px 6px rgba(40, 25, 10, 0.3)",
+                  background: `color-mix(in srgb, ${plank} 80%, black)`,
+                },
+                "&::before": { left: 18 },
+                "&::after": { right: 18 },
               };
             }}
           />
@@ -170,10 +190,12 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
           origin={selected.origin}
           depth={selectedSpine.width}
           layout={selectedSpine.layout}
+          onReady={() => setReadyBookId(selected.bookId)}
           onClosed={() => {
             const { element } = selected;
 
             setSelected(null);
+            setReadyBookId(null);
             requestAnimationFrame(() => element.focus({ preventScroll: true }));
           }}
         />
