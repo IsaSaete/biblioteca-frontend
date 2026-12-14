@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 const corners = [
   { top: 0, left: 0, borderWidth: "3px 0 0 3px", borderTopLeftRadius: 7 },

@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 interface Step {
   title: string;

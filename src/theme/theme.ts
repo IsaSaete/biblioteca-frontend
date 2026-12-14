@@ -4,7 +4,8 @@ import { createTheme } from "@mui/material/styles";
 // Variante tipográfica de las citas: Lora cursiva (sistema-diseno-visual.md).
 // La landing pública tiene su propia voz (sistema-diseno-visual.md, «Landing
 // pública»): colores añadidos para los lomos y las notas, y cuatro variantes
-// tipográficas. La app con sesión no las usa.
+// tipográficas. Los lomos y la balda también los usa la vista Estantería de la
+// app (D-082).
 export interface LandingPalette {
   spine1: string;
   spine2: string;

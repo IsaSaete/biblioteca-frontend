@@ -70,12 +70,10 @@ describe("Given the book detail page", () => {
         }),
       ).toBeInTheDocument();
       expect(screen.getByText("Albert Espinosa")).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Leyendo" })).toBeChecked();
       expect(
-        screen.getByRole("button", { name: "Leyendo" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: "Pendiente" }),
-      ).not.toBeInTheDocument();
+        screen.getByRole("radio", { name: "Pendiente" }),
+      ).not.toBeChecked();
       expect(
         screen.getByText("Debolsillo · 2012 · 170 páginas · Español"),
       ).toBeInTheDocument();
@@ -226,7 +224,7 @@ describe("Given the book detail page", () => {
   });
 
   describe("When the user changes the reading status", () => {
-    it("Then only the current status shows until it is opened, and the new one is sent", async () => {
+    it("Then every status is on view, the current one is checked, and the new one is sent", async () => {
       let body: unknown;
       let status = "reading";
       server.use(
@@ -246,12 +244,14 @@ describe("Given the book detail page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/library/book-1"]);
-      await user.click(await screen.findByRole("button", { name: "Leyendo" }));
+      expect(
+        await screen.findByRole("radio", { name: "Leyendo" }),
+      ).toBeChecked();
       await user.click(screen.getByRole("radio", { name: "Leído" }));
 
-      expect(
-        await screen.findByRole("button", { name: "Leído" }),
-      ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.getByRole("radio", { name: "Leído" })).toBeChecked(),
+      );
       expect(body).toEqual({ status: "read" });
     });
   });
@@ -745,13 +745,45 @@ describe("Given the book detail page", () => {
         name: "Añadir a favoritos",
       });
       const details = screen.getByText(/Debolsillo/);
-      const status = screen.getByRole("button", { name: "Leyendo" });
+      const status = screen.getByRole("radio", { name: "Leyendo" });
 
       expect(edit.parentElement).toBe(favorite.parentElement);
       expect(
         details.compareDocumentPosition(status) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
+    });
+  });
+});
+
+describe("Given a book without synopsis on its detail page", () => {
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterEach(() => {
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  describe("When the user chooses to add the synopsis", () => {
+    it("Then the editor opens with the cursor in the synopsis field", async () => {
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () =>
+          HttpResponse.json({
+            ...entry(),
+            book: { ...entry().book, synopsis: undefined },
+          }),
+        ),
+      );
+
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await user.click(
+        await screen.findByRole("button", { name: "Añadir sinopsis" }),
+      );
+
+      await waitFor(() =>
+        expect(screen.getByRole("textbox", { name: "Sinopsis" })).toHaveFocus(),
+      );
     });
   });
 });
@@ -828,7 +860,7 @@ describe("Given the loan of a book on its detail page", () => {
 
       const { user } = renderRoutes(routes, ["/library/book-1"]);
       await user.click(
-        await screen.findByRole("button", { name: "Cambiar nombre" }),
+        await screen.findByRole("button", { name: "Cambiar nombre (María)" }),
       );
       const field = await screen.findByLabelText("¿A quién se lo prestas?");
       expect(field).toHaveValue("María");

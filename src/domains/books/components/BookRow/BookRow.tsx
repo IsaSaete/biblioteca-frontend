@@ -59,6 +59,8 @@ const BookRow = ({ book }: BookRowProps) => {
           <BookCover
             title={book.title}
             coverUrl={book.coverUrl}
+            author={book.authors.join(", ")}
+            spineColor={book.spineColor}
             size="small"
             decorative
           />

@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import { legalContact } from "../../../legal/content/legalContact";
 import { footerContent } from "../../content/landingContent";
 import { visuallyHidden } from "../../../../utils/visuallyHidden";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 // Pie mínimo: FAQ y los enlaces legales deben poder alcanzarse desde cualquier
 // dispositivo, también en móvil.

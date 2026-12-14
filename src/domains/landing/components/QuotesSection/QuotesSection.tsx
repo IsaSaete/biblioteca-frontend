@@ -3,7 +3,7 @@ import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { demoQuote, quotesContent } from "../../content/landingContent";
 import { useOnceInView } from "../../hooks/useOnceInView";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 import QuoteCardContent from "../../../quotes/components/QuoteCard/QuoteCardContent";
 import { quoteCardSx } from "../../../quotes/components/QuoteCard/quoteCardSx";
 import LandingSection from "../LandingSection/LandingSection";

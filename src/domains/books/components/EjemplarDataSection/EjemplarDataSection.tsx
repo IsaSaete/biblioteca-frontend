@@ -24,7 +24,10 @@ const getRows = (book: LibraryBook): [string, string][] =>
     [
       ["Ubicación", book.location && capitalizeFirst(book.location)],
       ["Formato", book.format && formatLabels[book.format]],
-      ["Procedencia", book.provenance && provenanceLabels[book.provenance]],
+      [
+        "Cómo lo conseguí",
+        book.provenance && provenanceLabels[book.provenance],
+      ],
       [
         "Fecha de adquisición",
         book.acquisitionDate && formatDate(book.acquisitionDate),
@@ -92,7 +95,16 @@ const EjemplarDataSection = ({ book, onEdit }: EjemplarDataSectionProps) => {
         ) : (
           <Box component="dl" sx={{ m: 0, display: "grid", gap: 3 }}>
             {rows.map(([label, value]) => (
-              <Box key={label}>
+              <Box
+                key={label}
+                sx={{
+                  display: "grid",
+                  columnGap: 4,
+                  "@media (min-width: 768px)": {
+                    gridTemplateColumns: "minmax(120px, 170px) minmax(0, 1fr)",
+                  },
+                }}
+              >
                 <Typography
                   component="dt"
                   sx={{ fontSize: "0.875rem", fontWeight: 700 }}

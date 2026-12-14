@@ -1,14 +1,15 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import ExpandableText from "../../../../components/ui/ExpandableText/ExpandableText";
-import Pill from "../../../../components/ui/Pill/Pill";
+import Button from "../../../../components/ui/Button/Button";
 import ConfirmDialog from "../../../../components/ui/ConfirmDialog/ConfirmDialog";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import { parseApiError } from "../../../auth/utils/parseApiError";
@@ -18,13 +19,14 @@ import {
   useGetBooksQuery,
   useUpdateEjemplarMutation,
 } from "../../booksApi";
+import AuthorsLine from "../../components/AuthorsLine/AuthorsLine";
 import BookCover from "../../components/BookCover/BookCover";
 import EditBookDialog from "../../components/EditBookDialog/EditBookDialog";
 import EjemplarDataSection from "../../components/EjemplarDataSection/EjemplarDataSection";
 import BookQuotesSection from "../../../quotes/components/BookQuotesSection/BookQuotesSection";
 import LoanSection from "../../components/LoanSection/LoanSection";
 import StatusSelector from "../../components/StatusSelector/StatusSelector";
-import { capitalizeWords } from "../../utils/capitalizeFirst";
+import TagList from "../../components/TagList/TagList";
 import { getTagSuggestions } from "../../utils/getTagSuggestions";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { formatLanguage } from "../../utils/formatLanguage";
@@ -46,17 +48,14 @@ const contentGridSx = {
   },
 } as const;
 
-// La columna izquierda mide lo que las secciones de la derecha: arriba, la
-// identidad del libro (fija al bajar) y abajo del todo, a la altura donde acaban
-// los últimos datos, «Eliminar libro» (solo en escritorio).
+// La columna izquierda: la identidad del libro (fija al bajar) y, a continuación
+// y con un hueco fijo, «Eliminar libro» (solo en escritorio).
 const sideSx = {
   gridArea: "info",
   display: "flex",
   flexDirection: "column",
-  justifyContent: "space-between",
-  gap: 5,
+  gap: 8,
   minWidth: 0,
-  "@media (min-width: 1024px)": { alignSelf: "stretch" },
 } as const;
 
 const identitySx = {
@@ -135,12 +134,28 @@ const BookDetailPage = () => {
   // Sugerencias a partir de los libros que ya hay cargados: el contrato no
   // tiene un endpoint de etiquetas.
   const { data: library } = useGetBooksQuery();
-  const [isEditingBook, setIsEditingBook] = useState(false);
+  const location = useLocation();
+  // Desde la contraportada del libro abierto («Añádela desde la ficha») se
+  // llega con la señal `addSynopsis`: el editor nace abierto en la sinopsis.
+  const [wantsToAddSynopsis] = useState(
+    (location.state as { addSynopsis?: boolean } | null)?.addSynopsis === true,
+  );
+  const [isEditingBook, setIsEditingBook] = useState(wantsToAddSynopsis);
   // Desde «Añadir datos» el editor se abre ya en los datos del ejemplar.
   const [editsEjemplar, setEditsEjemplar] = useState(false);
 
-  const openEditor = (atEjemplar: boolean) => {
+  const [editsSynopsis, setEditsSynopsis] = useState(wantsToAddSynopsis);
+
+  // Limpia la señal para que no se repita al volver a esta ficha.
+  useEffect(() => {
+    if (wantsToAddSynopsis) {
+      void navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [wantsToAddSynopsis, navigate, location.pathname]);
+
+  const openEditor = (atEjemplar: boolean, atSynopsis = false) => {
     setEditsEjemplar(atEjemplar);
+    setEditsSynopsis(atSynopsis);
     setIsEditingBook(true);
   };
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -229,12 +244,19 @@ const BookDetailPage = () => {
             No se pudo eliminar el libro. Inténtalo de nuevo.
           </Alert>
         )}
-        <Pill
-          tone="danger"
-          label="Eliminar libro de mi biblioteca"
-          fullWidth
+        <Button
+          variant="text"
           onClick={() => setIsConfirmingDelete(true)}
-        />
+          sx={{
+            justifySelf: "center",
+            color: "error.main",
+            fontSize: "0.875rem",
+            textDecoration: "underline",
+            textUnderlineOffset: "0.2em",
+          }}
+        >
+          Eliminar libro de mi biblioteca
+        </Button>
         <ConfirmDialog
           open={isConfirmingDelete}
           title="¿Eliminar este libro?"
@@ -253,15 +275,22 @@ const BookDetailPage = () => {
         <Box sx={sideSx}>
           <Box sx={identitySx}>
             <Box sx={{ width: 160 }}>
-              <BookCover title={book.title} coverUrl={book.coverUrl} />
+              <BookCover
+                title={book.title}
+                coverUrl={book.coverUrl}
+                author={book.authors.join(", ")}
+                spineColor={book.spineColor}
+              />
             </Box>
             <Box sx={{ textAlign: "center" }}>
-              <Typography variant="h6" component="h1">
+              <Typography
+                variant="h6"
+                component="h1"
+                sx={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.25 }}
+              >
                 {book.title}
               </Typography>
-              <Typography color="text.secondary" sx={{ fontSize: "1rem" }}>
-                {book.authors.join(", ")}
-              </Typography>
+              <AuthorsLine authors={book.authors} />
               <Typography
                 color="text.secondary"
                 sx={{ mt: 1, fontSize: "0.875rem" }}
@@ -277,51 +306,32 @@ const BookDetailPage = () => {
                 </Typography>
               )}
             </Box>
-            <StatusSelector
-              status={book.status}
-              disabled={isUpdating}
-              onChange={(status) =>
-                void updateEjemplar({ bookId: book.id, changes: { status } })
-              }
-            />
-            <LoanSection
-              loan={book.loan}
-              isPending={isUpdating}
-              hasFailed={hasUpdateFailed}
-              onSave={(borrowerName) => changeLoan({ borrowerName })}
-              onReturn={() => changeLoan(null)}
-            />
+            <Box sx={{ width: "100%", display: "grid", gap: 3 }}>
+              <StatusSelector
+                status={book.status}
+                disabled={isUpdating}
+                onChange={(status) =>
+                  void updateEjemplar({ bookId: book.id, changes: { status } })
+                }
+              />
+              <LoanSection
+                loan={book.loan}
+                isPending={isUpdating}
+                hasFailed={hasUpdateFailed}
+                onSave={(borrowerName) => changeLoan({ borrowerName })}
+                onReturn={() => changeLoan(null)}
+              />
+            </Box>
             {book.tags && book.tags.length > 0 && (
-              <Box
-                component="ul"
-                aria-label="Etiquetas"
-                sx={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  justifyContent: "center",
-                  gap: 2,
-                  m: 0,
-                  p: 0,
-                  listStyle: "none",
-                }}
-              >
-                {book.tags.map((tag) => (
-                  <Typography
-                    key={tag}
-                    component="li"
-                    sx={{
-                      px: 3,
-                      py: 1,
-                      fontSize: "0.875rem",
-                      borderRadius: "999px",
-                      border: 1,
-                      borderColor: "primary.main",
-                      color: "secondary.contrastText",
-                    }}
-                  >
-                    {capitalizeWords(tag)}
-                  </Typography>
-                ))}
+              <Box sx={{ width: "100%", textAlign: "left" }}>
+                <Typography
+                  component="h2"
+                  color="text.secondary"
+                  sx={{ mb: 2, fontSize: "0.875rem" }}
+                >
+                  Etiquetas
+                </Typography>
+                <TagList tags={book.tags} />
               </Box>
             )}
             {isEditingBook && (
@@ -329,6 +339,7 @@ const BookDetailPage = () => {
                 book={book}
                 tagSuggestions={getTagSuggestions(library?.items ?? [])}
                 scrollToEjemplar={editsEjemplar}
+                focusSynopsis={editsSynopsis}
                 onClose={() => setIsEditingBook(false)}
               />
             )}
@@ -339,12 +350,19 @@ const BookDetailPage = () => {
             </Box>
           )}
         </Box>
-        {book.synopsis && (
-          <Box sx={{ gridArea: "synopsis", minWidth: 0 }}>
+        <Box sx={{ gridArea: "synopsis", minWidth: 0 }}>
+          <Box
+            component="section"
+            aria-labelledby="synopsis-title"
+            sx={{ width: "100%" }}
+          >
             <Box
-              component="section"
-              aria-labelledby="synopsis-title"
-              sx={{ width: "100%" }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                minHeight: 44,
+              }}
             >
               <Typography
                 id="synopsis-title"
@@ -354,19 +372,40 @@ const BookDetailPage = () => {
               >
                 Sinopsis
               </Typography>
-              <Box
-                sx={{
-                  mt: 1,
-                  bgcolor: "background.paper",
-                  borderRadius: 1.5,
-                  p: 4,
-                }}
-              >
+              {!book.synopsis && (
+                <Link
+                  component="button"
+                  type="button"
+                  underline="none"
+                  onClick={() => openEditor(false, true)}
+                  sx={{
+                    font: "inherit",
+                    fontSize: "0.875rem",
+                    color: "primary.main",
+                    minHeight: 44,
+                  }}
+                >
+                  Añadir sinopsis
+                </Link>
+              )}
+            </Box>
+            <Box
+              sx={{
+                bgcolor: "background.paper",
+                borderRadius: 1.5,
+                p: 4,
+              }}
+            >
+              {book.synopsis ? (
                 <ExpandableText text={book.synopsis} />
-              </Box>
+              ) : (
+                <Typography color="text.secondary" sx={{ fontSize: "1rem" }}>
+                  Este libro todavía no tiene sinopsis.
+                </Typography>
+              )}
             </Box>
           </Box>
-        )}
+        </Box>
         <Box sx={{ gridArea: "ejemplar", minWidth: 0 }}>
           <EjemplarDataSection book={book} onEdit={() => openEditor(true)} />
         </Box>

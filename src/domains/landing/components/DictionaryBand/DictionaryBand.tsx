@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { dictionaryContent } from "../../content/landingContent";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 import LandingSection from "../LandingSection/LandingSection";
 
 // Banda oscura a todo el ancho: la entrada de diccionario «glosa» y su origen.

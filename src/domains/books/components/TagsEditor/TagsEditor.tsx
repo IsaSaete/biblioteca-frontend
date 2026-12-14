@@ -6,7 +6,8 @@ import Typography from "@mui/material/Typography";
 import Button from "../../../../components/ui/Button/Button";
 import FloatingLabelInput from "../../../../components/ui/FloatingLabelInput/FloatingLabelInput";
 import { capitalizeWords } from "../../utils/capitalizeFirst";
-import Pill from "../../../../components/ui/Pill/Pill";
+import ButtonBase from "@mui/material/ButtonBase";
+import { TAG_CLIP_PATH } from "../TagList/TagList";
 
 export const MAX_TAGS = 5;
 const MAX_SUGGESTIONS = 6;
@@ -78,7 +79,13 @@ const TagsEditor = ({
         <Box
           component="ul"
           aria-label="Etiquetas del libro"
-          sx={{ display: "flex", flexWrap: "wrap", gap: 2, m: 0, p: 0 }}
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "8px 10px",
+            m: 0,
+            p: 0,
+          }}
         >
           {tags.map((tag) => (
             <Box
@@ -88,14 +95,15 @@ const TagsEditor = ({
                 listStyle: "none",
                 display: "flex",
                 alignItems: "center",
-                borderRadius: "999px",
-                border: 1,
-                borderColor: "primary.main",
-                color: "secondary.contrastText",
-                pl: 3,
+                pl: "11px",
+                pr: "14px",
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                borderRadius: "3px 0 0 3px",
+                clipPath: TAG_CLIP_PATH,
               }}
             >
-              <Typography sx={{ fontSize: "0.875rem" }}>
+              <Typography sx={{ fontSize: "0.8125rem", fontWeight: 600 }}>
                 {capitalizeWords(tag)}
               </Typography>
               <IconButton
@@ -104,7 +112,7 @@ const TagsEditor = ({
                 onClick={() =>
                   onChange(tags.filter((existing) => existing !== tag))
                 }
-                sx={{ width: 44, height: 44 }}
+                sx={{ width: 44, height: 44, color: "inherit" }}
               >
                 <svg
                   width="16"
@@ -150,15 +158,35 @@ const TagsEditor = ({
             <Box
               role="group"
               aria-label="Etiquetas sugeridas"
-              sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}
+              sx={{ display: "flex", flexWrap: "wrap", gap: "8px 10px" }}
             >
               {visibleSuggestions.map((suggestion) => (
-                <Pill
+                <ButtonBase
                   key={suggestion}
-                  label={capitalizeWords(suggestion)}
                   disabled={disabled}
                   onClick={() => addTag(suggestion)}
-                />
+                  sx={{
+                    minHeight: 44,
+                    py: "6px",
+                    pl: "11px",
+                    pr: "24px",
+                    fontSize: "0.8125rem",
+                    fontWeight: 600,
+                    gap: 1.5,
+                    bgcolor: "secondary.main",
+                    color: "secondary.contrastText",
+                    borderRadius: "3px 0 0 3px",
+                    clipPath: TAG_CLIP_PATH,
+                    "&.Mui-focusVisible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: -2,
+                    },
+                  }}
+                >
+                  <span aria-hidden="true">+</span>
+                  {capitalizeWords(suggestion)}
+                </ButtonBase>
               ))}
             </Box>
           )}

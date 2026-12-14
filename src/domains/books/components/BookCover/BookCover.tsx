@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import { COVER_SHADOW } from "../../../../theme/coverShadow";
-import { coverImageUrl, isGoogleNotAvailable } from "../../utils/coverImageUrl";
+import { useSpineColors } from "../../hooks/useSpineColors";
+import {
+  coverCandidates,
+  isGoogleNotAvailable,
+} from "../../utils/coverImageUrl";
+import GeneratedCover from "../GeneratedCover/GeneratedCover";
 
 interface BookCoverProps {
   title: string;
   coverUrl?: string;
+  // Para la portada generada si no hay ninguna imagen (D-082).
+  author?: string;
+  spineColor?: string;
   // Las miniaturas (listas, buscadores) llevan una sombra más corta.
   size?: "regular" | "small";
   // Dentro de un enlace o botón que ya lleva el título al lado, la portada no
@@ -14,36 +22,62 @@ interface BookCoverProps {
   // Las primeras portadas visibles de una pantalla (la más grande suele ser la
   // que mide el LCP) se descargan ya, sin esperar a que el navegador decida.
   priority?: boolean;
+  // Pide primero la medida mayor del proveedor (libro abierto en la estantería).
+  large?: boolean;
+  // Avisa del ancho real de la imagen que se muestra (para no ampliarla de más).
+  onImageLoad?: (naturalWidth: number) => void;
+  // Esquinas rectas, como un libro de verdad (libro abierto en la estantería).
+  square?: boolean;
+  // Avisa cuando ya se sabe qué se muestra: la imagen cargada o, si no hay
+  // ninguna que sirva, la portada generada.
+  onSettled?: () => void;
 }
 
 // Portada 2:3 desde la URL del proveedor (nunca se descarga ni se guarda), en
 // una medida mayor que la miniatura por defecto para que no se vea pixelada.
-// Si esa medida falla, o es el «image not available» de Google, se prueba con
-// la URL original; y sin `coverUrl`, o si también falla o es otro «image not
-// available» (p. ej. la CSP o un enlace roto), se muestra el marcapáginas de
-// Glosa: no hay portada. Nunca se enseña el «image not available» de Google.
+// Se prueban las URL de mejor a peor (`coverCandidates`) y se pasa a la
+// siguiente si falla o si es el «image not available» de Google o un GIF vacío.
+// Solo si no queda ninguna imagen real se muestra una portada generada con el
+// color del lomo, el título y el autor (D-082). Nunca se enseña el «image not
+// available» de Google.
 const BookCover = ({
   title,
   coverUrl,
+  author,
+  spineColor,
   size = "regular",
   decorative = false,
   priority = false,
+  large = false,
+  onImageLoad,
+  square = false,
+  onSettled,
 }: BookCoverProps) => {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
-  const enlargedUrl =
-    coverUrl === undefined ? undefined : coverImageUrl(coverUrl);
-  const imageUrl = [enlargedUrl, coverUrl].find(
-    (url) => url !== undefined && !failedUrls.includes(url),
-  );
+  const colors = useSpineColors(spineColor, title);
+  const imageUrl =
+    coverUrl === undefined
+      ? undefined
+      : coverCandidates(coverUrl, { large }).find(
+          (url) => !failedUrls.includes(url),
+        );
   const markAsFailed = (url: string) =>
     setFailedUrls((urls) => (urls.includes(url) ? urls : [...urls, url]));
+
+  const hasNoImage = imageUrl === undefined;
+
+  useEffect(() => {
+    if (hasNoImage) {
+      onSettled?.();
+    }
+  }, [hasNoImage, onSettled]);
 
   return (
     <Box
       sx={(theme) => ({
         width: "100%",
         aspectRatio: "2 / 3",
-        borderRadius: 1.5,
+        borderRadius: square ? 0 : 1.5,
         overflow: "hidden",
         bgcolor: "secondary.main",
         color: "secondary.contrastText",
@@ -63,25 +97,32 @@ const BookCover = ({
           onError={() => markAsFailed(imageUrl)}
           onLoad={(event) => {
             const { naturalWidth, naturalHeight } = event.currentTarget;
-            const isEnlarged =
-              imageUrl === enlargedUrl && enlargedUrl !== coverUrl;
+            const isEnlarged = imageUrl !== coverUrl;
 
-            if (isGoogleNotAvailable(naturalWidth, naturalHeight, isEnlarged)) {
+            if (
+              naturalWidth <= 1 ||
+              isGoogleNotAvailable(naturalWidth, naturalHeight, isEnlarged)
+            ) {
               markAsFailed(imageUrl);
+              return;
             }
+
+            onImageLoad?.(naturalWidth);
+            onSettled?.();
           }}
           sx={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : (
-        <svg
-          viewBox="152 126 208 260"
-          fill="currentColor"
-          aria-hidden="true"
-          data-testid="cover-placeholder"
-          style={{ width: "26%", height: "auto" }}
+        <Box
+          role={decorative ? undefined : "img"}
+          aria-label={
+            decorative ? undefined : `Portada no disponible de ${title}`
+          }
+          aria-hidden={decorative || undefined}
+          sx={{ width: "100%", height: "100%" }}
         >
-          <polygon points="152,126 360,126 360,386 256,334 152,386" />
-        </svg>
+          <GeneratedCover title={title} author={author} colors={colors} />
+        </Box>
       )}
     </Box>
   );

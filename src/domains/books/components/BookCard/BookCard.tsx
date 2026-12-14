@@ -11,7 +11,10 @@ import BookCover from "../BookCover/BookCover";
 import LentBadge from "../LentBadge/LentBadge";
 
 interface BookCardProps {
-  book: Pick<SavedBook, "id" | "title" | "authors" | "coverUrl"> & {
+  book: Pick<
+    SavedBook,
+    "id" | "title" | "authors" | "coverUrl" | "spineColor"
+  > & {
     loan?: Loan;
   };
   // Si se informa, la tarjeta es un botón que llama a esto en lugar de llevar a
@@ -57,6 +60,8 @@ const BookCard = ({ book, onSelect, priorityCover }: BookCardProps) => {
           <BookCover
             title={book.title}
             coverUrl={book.coverUrl}
+            author={authors}
+            spineColor={book.spineColor}
             decorative
             priority={priorityCover}
           />

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import { SECTION_PADDING } from "../../layout";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 
 const background = (theme: Theme, tone: "surface" | "band") =>
   tone === "band"

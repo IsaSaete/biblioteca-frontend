@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { dataContent } from "../../content/landingContent";
-import { themeVars } from "../../themeVars";
+import { themeVars } from "../../../../utils/themeVars";
 import LandingSection from "../LandingSection/LandingSection";
 import SectionTitle from "../SectionTitle/SectionTitle";
 

@@ -1,4 +1,5 @@
-import ToolbarButton from "../../../../components/ui/ToolbarButton/ToolbarButton";
+import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
 import type { LibraryView } from "../../dto/LibraryView";
 
 interface ViewToggleProps {
@@ -38,14 +39,56 @@ const ListIcon = () => (
   </Icon>
 );
 
-// Alterna la Biblioteca entre cuadrícula y lista (HU-10). Muestra el icono de
-// la vista a la que se cambiaría, como el botón de vista de Spotify o Apple Books.
+// Tres lomos de distinta altura sobre una balda.
+const ShelfIcon = () => (
+  <Icon>
+    <rect x="5" y="5" width="4" height="12" rx="0.5" />
+    <rect x="10.5" y="8" width="4" height="9" rx="0.5" />
+    <rect x="16" y="4" width="3.5" height="13" rx="0.5" />
+    <path d="M3 20h18" />
+  </Icon>
+);
+
+const options: { value: LibraryView; label: string; icon: React.ReactNode }[] =
+  [
+    { value: "grid", label: "Cuadrícula", icon: <GridIcon /> },
+    { value: "list", label: "Lista", icon: <ListIcon /> },
+    { value: "shelf", label: "Estantería", icon: <ShelfIcon /> },
+  ];
+
+// Elige cómo se ve la Biblioteca (HU-10, D-082): tres botones de solo icono
+// juntos, con el de la vista actual marcado. Con tres vistas, un solo botón que
+// alterna ya no dice a dónde lleva.
 const ViewToggle = ({ view, onChange }: ViewToggleProps) => (
-  <ToolbarButton
-    icon={view === "grid" ? <ListIcon /> : <GridIcon />}
-    ariaLabel={view === "grid" ? "Ver en lista" : "Ver en cuadrícula"}
-    onClick={() => onChange(view === "grid" ? "list" : "grid")}
-  />
+  <Box role="group" aria-label="Vista de biblioteca" sx={{ display: "flex" }}>
+    {options.map((option) => {
+      const isCurrent = option.value === view;
+
+      return (
+        <ButtonBase
+          key={option.value}
+          aria-label={option.label}
+          aria-pressed={isCurrent}
+          onClick={() => onChange(option.value)}
+          sx={{
+            minWidth: 44,
+            minHeight: 44,
+            borderRadius: 2,
+            color: isCurrent ? "primary.main" : "text.secondary",
+            bgcolor: isCurrent ? "background.paper" : "transparent",
+            "&:hover": { bgcolor: "background.paper" },
+            "&.Mui-focusVisible": {
+              outline: "2px solid",
+              outlineColor: "primary.main",
+              outlineOffset: 2,
+            },
+          }}
+        >
+          {option.icon}
+        </ButtonBase>
+      );
+    })}
+  </Box>
 );
 
 export default ViewToggle;

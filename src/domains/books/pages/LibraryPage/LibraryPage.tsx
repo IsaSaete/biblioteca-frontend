@@ -22,6 +22,7 @@ import BookCard from "../../components/BookCard/BookCard";
 import BookRow from "../../components/BookRow/BookRow";
 import BooksGrid from "../../components/BooksGrid/BooksGrid";
 import BooksList from "../../components/BooksList/BooksList";
+import ShelfLibrary from "../../components/ShelfLibrary/ShelfLibrary";
 import ViewToggle from "../../components/ViewToggle/ViewToggle";
 import ActiveFilters from "../../components/ActiveFilters/ActiveFilters";
 import FiltersButton from "../../components/FiltersButton/FiltersButton";
@@ -192,6 +193,10 @@ const LibraryGrid = ({
           action={<Button onClick={openAddBook}>Añadir tu primer libro</Button>}
         />
       );
+    }
+
+    if (view === "shelf") {
+      return <ShelfLibrary params={params} firstPage={data} />;
     }
 
     return (

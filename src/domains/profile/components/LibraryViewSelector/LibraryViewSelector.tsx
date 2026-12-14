@@ -5,6 +5,7 @@ import PreferenceSelector from "../PreferenceSelector/PreferenceSelector";
 const options: { value: LibraryView; label: string }[] = [
   { value: "grid", label: "Cuadrícula" },
   { value: "list", label: "Lista" },
+  { value: "shelf", label: "Estantería" },
 ];
 
 // Misma preferencia que el botón de la barra de Biblioteca (D-029): viaja con la
