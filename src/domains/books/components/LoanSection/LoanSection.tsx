@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
+import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import Button from "../../../../components/ui/Button/Button";
 import type { Loan } from "../../dto/Ejemplar";
@@ -17,26 +17,23 @@ interface LoanSectionProps {
   onReturn: () => Promise<boolean>;
 }
 
-const PencilIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-  </svg>
-);
+// La tarjeta de préstamo mide lo mismo con o sin préstamo, para que la ficha no
+// salte al prestar o devolver.
+const cardSx = {
+  width: "100%",
+  minHeight: 60,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  px: 3.5,
+  borderRadius: 2,
+  bgcolor: "background.paper",
+  textAlign: "left",
+} as const;
 
-// Préstamo en la ficha (D-049). Sin prestar: un botón pequeño de contorno. Prestado: un
-// aviso pequeño, como una notificación, con quién lo tiene y desde cuándo, el
-// lápiz para corregir el nombre en la esquina y «Ya me lo devolvió».
+// Préstamo en la ficha (D-049). Es una función ocasional: sin prestar, una
+// tarjeta «Prestar este libro»; prestado, la misma tarjeta con quién lo tiene y
+// desde cuándo (tocar el nombre lo corrige) y «Ya me lo devolvió».
 const LoanSection = ({
   loan,
   isPending,
@@ -57,80 +54,56 @@ const LoanSection = ({
       {loan ? (
         <Box
           sx={{
-            position: "relative",
-            width: "100%",
-            px: 3,
-            pt: 3,
-            pb: 2,
-            borderRadius: 1.5,
-            bgcolor: "background.paper",
-            textAlign: "left",
+            ...cardSx,
+            flexWrap: "wrap",
+            gap: "0 12px",
+            py: 1,
           }}
         >
-          <IconButton
-            aria-label="Cambiar nombre"
+          <ButtonBase
+            aria-label={`Cambiar nombre (${capitalizeName(loan.borrowerName)})`}
             disabled={isPending}
             onClick={() => setIsEditing(true)}
             sx={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              width: 44,
-              height: 44,
-              color: "text.secondary",
+              display: "block",
+              minHeight: 44,
+              py: 1,
+              textAlign: "left",
+              overflowWrap: "anywhere",
             }}
           >
-            <PencilIcon />
-          </IconButton>
-          <Box sx={{ minWidth: 0, pr: 7 }}>
-            <Typography sx={{ fontSize: "0.875rem", overflowWrap: "anywhere" }}>
+            <Typography sx={{ fontSize: "0.875rem" }}>
               Prestado a <strong>{capitalizeName(loan.borrowerName)}</strong>
             </Typography>
-            <Typography color="text.secondary" sx={{ fontSize: "0.8125rem" }}>
+            <Typography color="text.secondary" sx={{ fontSize: "0.75rem" }}>
               Desde el {formatLoanDate(loan.lentAt)}
             </Typography>
-          </Box>
-          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
-            <Button
-              variant="text"
-              disabled={isPending}
-              onClick={() => void onReturn()}
-              // El fondo al pasar el ratón es bajo (32 px) para no pegarse al
-              // texto; la zona de toque sigue siendo de 44 px.
-              sx={{
-                position: "relative",
-                minHeight: 32,
-                py: 0,
-                px: 2,
-                fontSize: "0.875rem",
-                "&::after": {
-                  content: '""',
-                  position: "absolute",
-                  inset: "-6px 0",
-                },
-              }}
-            >
-              Ya me lo devolvió
-            </Button>
-          </Box>
+          </ButtonBase>
+          <Button
+            variant="text"
+            disabled={isPending}
+            onClick={() => void onReturn()}
+            sx={{ px: 1, fontSize: "0.875rem", fontWeight: 600 }}
+          >
+            Ya me lo devolvió
+          </Button>
         </Box>
       ) : (
-        <Button
-          variant="text"
+        <ButtonBase
           aria-haspopup="dialog"
           onClick={() => setIsEditing(true)}
           sx={{
-            border: "1px solid",
-            borderColor: "primary.main",
-            borderRadius: "999px",
+            ...cardSx,
+            justifyContent: "center",
+            gap: 2.5,
             color: "text.primary",
-            minHeight: 40,
-            px: 4,
             fontSize: "0.875rem",
+            fontWeight: 600,
           }}
         >
+          <LendIcon />
           Prestar este libro
-        </Button>
+        </ButtonBase>
       )}
       <LoanDialog
         open={isEditing}
@@ -144,5 +117,22 @@ const LoanSection = ({
     </Box>
   );
 };
+
+// Dos flechas en sentidos opuestos: algo que va y vuelve.
+const LendIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />
+  </svg>
+);
 
 export default LoanSection;

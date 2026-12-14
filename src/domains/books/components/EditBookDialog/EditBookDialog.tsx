@@ -24,6 +24,8 @@ interface EditBookDialogProps {
   tagSuggestions: string[];
   // Abre el editor ya desplazado a «Datos de tu ejemplar».
   scrollToEjemplar?: boolean;
+  // Abre el editor con el cursor en la sinopsis (desde «Añadir sinopsis»).
+  focusSynopsis?: boolean;
   onClose: () => void;
 }
 
@@ -82,6 +84,7 @@ const EditBookDialog = ({
   book,
   tagSuggestions,
   scrollToEjemplar = false,
+  focusSynopsis = false,
   onClose,
 }: EditBookDialogProps) => {
   const form = useForm<EditBookFormValues>({
@@ -107,6 +110,16 @@ const EditBookDialog = ({
       }
     },
     [scrollToEjemplar],
+  );
+
+  const synopsisRef = useCallback(
+    (wrapper: HTMLElement | null) => {
+      if (wrapper && focusSynopsis) {
+        wrapper.scrollIntoView({ block: "center" });
+        wrapper.querySelector("textarea")?.focus({ preventScroll: true });
+      }
+    },
+    [focusSynopsis],
   );
 
   const onSubmit = async (values: EditBookFormValues) => {
@@ -213,12 +226,14 @@ const EditBookDialog = ({
               />
             )}
           />
-          <FloatingLabelInput
-            label="Sinopsis"
-            multiline
-            minRows={4}
-            {...field("synopsis")}
-          />
+          <Box ref={synopsisRef}>
+            <FloatingLabelInput
+              label="Sinopsis"
+              multiline
+              minRows={4}
+              {...field("synopsis")}
+            />
+          </Box>
         </Box>
         <Box component="fieldset" ref={ejemplarRef} sx={fieldsetSx}>
           <Typography component="legend" sx={legendSx}>
@@ -240,7 +255,7 @@ const EditBookDialog = ({
               ))}
             </FloatingLabelInput>
             <FloatingLabelInput
-              label="Procedencia"
+              label="Cómo lo conseguí"
               slotProps={selectProps}
               select
               {...field("provenance")}
