@@ -23,7 +23,9 @@ interface SelectedBook {
   element: HTMLButtonElement;
 }
 
-const SHELF_HEIGHT = 252;
+// Cada balda mide lo que su libro más alto, más el hueco para que un lomo
+// sobresalga al pasar el ratón.
+const SHELF_HEADROOM = 14;
 // Aire a cada lado de la balda, y lo que sobresale la tabla por los lados.
 const SHELF_PADDING = 8;
 
@@ -123,7 +125,10 @@ const ShelfView = ({ books, children }: ShelfViewProps) => {
               m: 0,
               p: 0,
               px: `${SHELF_PADDING}px`,
-              height: SHELF_HEIGHT,
+              height:
+                Math.max(
+                  ...shelf.map((index) => spines[index]?.layout.height ?? 0),
+                ) + SHELF_HEADROOM,
               display: "flex",
               alignItems: "flex-end",
               gap: "3px",
