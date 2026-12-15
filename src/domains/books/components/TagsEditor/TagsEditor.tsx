@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { KeyboardEvent } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -17,6 +16,10 @@ interface TagsEditorProps {
   // Etiquetas que el usuario ya usa en otros libros, de más a menos usadas.
   suggestions: string[];
   onChange: (tags: string[]) => void;
+  // Lo escrito en «Añadir etiqueta», que vive en el formulario: así, al guardar,
+  // se puede añadir lo que se dejó sin añadir.
+  text: string;
+  onTextChange: (text: string) => void;
   disabled?: boolean;
 }
 
@@ -31,9 +34,10 @@ const TagsEditor = ({
   tags,
   suggestions,
   onChange,
+  text,
+  onTextChange,
   disabled = false,
 }: TagsEditorProps) => {
-  const [text, setText] = useState("");
   const isFull = tags.length >= MAX_TAGS;
   const query = text.trim().toLocaleLowerCase("es");
   const visibleSuggestions = suggestions
@@ -51,7 +55,7 @@ const TagsEditor = ({
     ) {
       onChange([...tags, clean]);
     }
-    setText("");
+    onTextChange("");
   };
 
   // Enter añade la etiqueta en vez de enviar todo el formulario.
@@ -142,7 +146,7 @@ const TagsEditor = ({
               label="Añadir etiqueta"
               value={text}
               disabled={disabled}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => onTextChange(event.target.value)}
               onKeyDown={handleKeyDown}
             />
             <Button

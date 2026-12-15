@@ -15,6 +15,7 @@ import type { LibraryBook } from "../../dto/LibraryBook";
 import { buildEditBookRequest } from "../../utils/buildEditBookRequest";
 import { formatLabels, provenanceLabels } from "../../utils/ejemplarOptions";
 import GenresEditor from "../GenresEditor/GenresEditor";
+import { mergePendingTag } from "../../utils/mergePendingTag";
 import TagsEditor from "../TagsEditor/TagsEditor";
 import { editBookSchema } from "../../utils/editBookSchema";
 import type { EditBookFormValues } from "../../utils/editBookSchema";
@@ -100,6 +101,8 @@ const EditBookDialog = ({
   } = form;
   const validationHandlers = useFieldValidation(form);
   const [formError, setFormError] = useState<string | null>(null);
+  // Lo escrito en «Añadir etiqueta» y no añadido: al guardar cuenta como etiqueta.
+  const [pendingTag, setPendingTag] = useState("");
   const [updateEjemplar, { isLoading }] = useUpdateEjemplarMutation();
   // Ref con callback y estable: el contenido del modal llega después del primer
   // renderizado, y así se desplaza una sola vez, no en cada pulsación.
@@ -124,7 +127,10 @@ const EditBookDialog = ({
 
   const onSubmit = async (values: EditBookFormValues) => {
     setFormError(null);
-    const changes = buildEditBookRequest(book, values);
+    const changes = buildEditBookRequest(book, {
+      ...values,
+      tags: mergePendingTag(values.tags, pendingTag),
+    });
 
     if (!changes) {
       onClose();
@@ -273,12 +279,6 @@ const EditBookDialog = ({
             type="date"
             {...field("acquisitionDate")}
           />
-          <FloatingLabelInput
-            label="Notas"
-            multiline
-            minRows={3}
-            {...field("notes")}
-          />
           <Controller
             control={control}
             name="tags"
@@ -287,9 +287,17 @@ const EditBookDialog = ({
                 tags={value}
                 suggestions={tagSuggestions}
                 onChange={onChange}
+                text={pendingTag}
+                onTextChange={setPendingTag}
                 disabled={isLoading}
               />
             )}
+          />
+          <FloatingLabelInput
+            label="Notas"
+            multiline
+            minRows={3}
+            {...field("notes")}
           />
         </Box>
         <Box sx={{ display: "grid", gap: 2 }}>
