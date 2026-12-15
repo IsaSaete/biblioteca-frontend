@@ -345,6 +345,36 @@ describe("Given the book detail page", () => {
     });
   });
 
+  describe("When the user types a tag but saves without adding it", () => {
+    it("Then the typed text is saved as a tag, so it is not lost", async () => {
+      let body: unknown;
+      const base = entry();
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () =>
+          HttpResponse.json({
+            ...base,
+            ejemplar: { ...base.ejemplar, tags: ["clásicos"] },
+          }),
+        ),
+        http.patch(`${baseUrl}/books/book-1/ejemplar`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ ejemplar: base.ejemplar });
+        }),
+      );
+
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await user.click(
+        await screen.findByRole("button", { name: "Editar datos" }),
+      );
+      await user.type(screen.getByLabelText("Añadir etiqueta"), "regalos");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() =>
+        expect(body).toMatchObject({ tags: ["clásicos", "regalos"] }),
+      );
+    });
+  });
+
   describe("When the user removes a tag", () => {
     it("Then it sends the list without it", async () => {
       let body: unknown;

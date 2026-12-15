@@ -11,8 +11,9 @@ export interface GetBooksParams {
   favorite?: boolean;
   // Solo los libros prestados; `false` o ausente es no filtrar.
   lent?: boolean;
-  // Una sola etiqueta, sin distinguir mayúsculas.
-  tag?: string;
+  // Hasta 5 etiquetas, sin distinguir mayúsculas: el libro debe tener todas
+  // (D-084). Se envían como `tag=a&tag=b`.
+  tags?: string[];
   // Libros sin ninguna etiqueta («Sin catalogar»).
   untagged?: boolean;
   cursor?: string;

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { createStore } from "../../store/store";
 import { server } from "../../test/server";
-import { booksApi } from "./booksApi";
+import { booksApi, toBooksQueryString } from "./booksApi";
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 
@@ -190,3 +190,36 @@ function createStoreCreate() {
     }),
   );
 }
+
+describe("Given the query string of GET /books", () => {
+  describe("When there are no params", () => {
+    it("Then it is empty", () => {
+      expect(toBooksQueryString(undefined)).toBe("");
+      expect(toBooksQueryString({})).toBe("");
+    });
+  });
+
+  describe("When there are several tags", () => {
+    it("Then each one goes in its own tag parameter, as the contract says", () => {
+      const search = new URLSearchParams(
+        toBooksQueryString({
+          sort: "alpha",
+          favorite: true,
+          tags: ["Ciencia ficción", "Ensayo"],
+        }),
+      );
+
+      expect(search.getAll("tag")).toEqual(["Ciencia ficción", "Ensayo"]);
+      expect(search.get("sort")).toBe("alpha");
+      expect(search.get("favorite")).toBe("true");
+    });
+  });
+
+  describe("When a value is undefined", () => {
+    it("Then it is left out", () => {
+      expect(toBooksQueryString({ search: undefined, lent: true })).toBe(
+        "?lent=true",
+      );
+    });
+  });
+});

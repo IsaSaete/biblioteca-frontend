@@ -8,9 +8,12 @@ export interface LibraryFilters {
   sort: BooksSort;
   favorite: boolean;
   lent: boolean;
-  tag?: string;
+  // Hasta `MAX_TAG_FILTERS`: el libro debe tener todas (D-084).
+  tags: string[];
   untagged: boolean;
 }
+
+export const MAX_TAG_FILTERS = 5;
 
 export const DEFAULT_SORT: BooksSort = "recent";
 
@@ -31,15 +34,15 @@ export const sortOptions: SortOption<BooksSort>[] = [
 // Lo que se puede cambiar desde la pantalla Filtros (el orden va aparte).
 export type LibraryFilterSelection = Pick<
   LibraryFilters,
-  "favorite" | "lent" | "tag" | "untagged"
+  "favorite" | "lent" | "tags" | "untagged"
 >;
 
-// `tag` va explícito para que, al mezclarlo con los filtros actuales, también
-// quite la etiqueta.
+// `tags` va explícito para que, al mezclarlo con los filtros actuales, también
+// quite las etiquetas.
 export const NO_FILTERS: LibraryFilterSelection = {
   favorite: false,
   lent: false,
-  tag: undefined,
+  tags: [],
   untagged: false,
 };
 
@@ -47,7 +50,20 @@ export const parseLibraryFilters = (
   params: URLSearchParams,
 ): LibraryFilters => {
   const untagged = params.get("untagged") === "true";
-  const tag = params.get("tag")?.trim();
+  // Repetidas en la URL (`?tag=a&tag=b`), sin vacías ni repetidas (ignorando
+  // mayúsculas).
+  const tags = params
+    .getAll("tag")
+    .map((tag) => tag.trim())
+    .filter(
+      (tag, index, all) =>
+        tag !== "" &&
+        all.findIndex(
+          (other) =>
+            other.toLocaleLowerCase("es") === tag.toLocaleLowerCase("es"),
+        ) === index,
+    )
+    .slice(0, MAX_TAG_FILTERS);
 
   return {
     sort:
@@ -57,7 +73,7 @@ export const parseLibraryFilters = (
     lent: params.get("lent") === "true",
     untagged,
     // El contrato no combina «Sin catalogar» con una etiqueta.
-    tag: !untagged && tag ? tag : undefined,
+    tags: untagged ? [] : tags,
   };
 };
 
@@ -75,8 +91,8 @@ export const toSearchParams = (filters: LibraryFilters): URLSearchParams => {
   }
   if (filters.untagged) {
     params.set("untagged", "true");
-  } else if (filters.tag) {
-    params.set("tag", filters.tag);
+  } else {
+    filters.tags.forEach((tag) => params.append("tag", tag));
   }
 
   return params;
@@ -85,10 +101,10 @@ export const toSearchParams = (filters: LibraryFilters): URLSearchParams => {
 export const hasActiveFilters = ({
   favorite,
   lent,
-  tag,
+  tags,
   untagged,
 }: LibraryFilterSelection): boolean =>
-  favorite || lent || untagged || Boolean(tag);
+  favorite || lent || untagged || tags.length > 0;
 
 // Sin nada que enviar devuelve `undefined`: así la consulta comparte caché con
 // la de Inicio (`useGetBooksQuery()`).
@@ -108,8 +124,8 @@ export const toBooksParams = (
   }
   if (filters.untagged) {
     params.untagged = true;
-  } else if (filters.tag) {
-    params.tag = filters.tag;
+  } else if (filters.tags.length > 0) {
+    params.tags = filters.tags;
   }
 
   return Object.keys(params).length > 0 ? params : undefined;

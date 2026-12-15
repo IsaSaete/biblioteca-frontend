@@ -5,7 +5,6 @@ import Skeleton from "@mui/material/Skeleton";
 import { LibraryIcon } from "../../../../components/navigation/NavIcons";
 import { useOpenAddBookModal } from "../../../../components/navigation/useOpenAddBookModal";
 import Button from "../../../../components/ui/Button/Button";
-import ListToolbar from "../../../../components/ui/ListToolbar/ListToolbar";
 import PageHeader from "../../../../components/ui/PageHeader/PageHeader";
 import SortSelector from "../../../../components/ui/SortSelector/SortSelector";
 import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
@@ -23,7 +22,7 @@ import BookRow from "../../components/BookRow/BookRow";
 import BooksGrid from "../../components/BooksGrid/BooksGrid";
 import BooksList from "../../components/BooksList/BooksList";
 import ShelfLibrary from "../../components/ShelfLibrary/ShelfLibrary";
-import ViewToggle from "../../components/ViewToggle/ViewToggle";
+import ViewSelector from "../../components/ViewSelector/ViewSelector";
 import ActiveFilters from "../../components/ActiveFilters/ActiveFilters";
 import FiltersButton from "../../components/FiltersButton/FiltersButton";
 import FiltersSheet from "../../components/FiltersSheet/FiltersSheet";
@@ -248,7 +247,7 @@ const LibraryPage = () => {
   const activeCount =
     Number(filters.favorite) +
     Number(filters.lent) +
-    Number(filters.untagged || Boolean(filters.tag));
+    (filters.untagged ? 1 : filters.tags.length);
 
   const update = (next: Partial<LibraryFilters>) =>
     setSearchParams(toSearchParams({ ...filters, ...next }), { replace: true });
@@ -262,30 +261,26 @@ const LibraryPage = () => {
             ? undefined
             : formatCount(total, "libro", "libros")
         }
-      />
-      <WishlistLink />
-      {hasToolbar && (
-        <ListToolbar
-          start={
-            <FiltersButton
-              activeCount={activeCount}
-              isExpanded={filtersPanel.isOpen}
-              onClick={filtersPanel.open}
-            />
-          }
-          end={
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        action={
+          hasToolbar && (
+            <Box sx={{ display: "flex", alignItems: "center", mr: -2 }}>
+              <FiltersButton
+                activeCount={activeCount}
+                isExpanded={filtersPanel.isOpen}
+                onClick={filtersPanel.open}
+              />
               <SortSelector
                 options={sortOptions}
                 value={filters.sort}
                 defaultValue={DEFAULT_SORT}
                 onChange={(sort) => update({ sort })}
               />
-              <ViewToggle view={view} onChange={setView} />
+              <ViewSelector view={view} onChange={setView} />
             </Box>
-          }
-        />
-      )}
+          )
+        }
+      />
+      <WishlistLink />
       {isFiltered && <ActiveFilters selection={filters} onChange={update} />}
       <LibraryGrid
         key={toSearchParams(filters).toString()}

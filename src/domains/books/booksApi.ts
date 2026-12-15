@@ -20,6 +20,28 @@ export interface BooksPage {
   total: number;
 }
 
+// Los parámetros de `GET /books` como cadena de consulta. Las etiquetas van
+// repetidas (`tag=a&tag=b`), que es lo que espera el contrato: el objeto
+// `params` de RTK Query las uniría con comas.
+export const toBooksQueryString = (params: GetBooksParams | void): string => {
+  const search = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (key === "tags" || value === undefined) {
+      continue;
+    }
+
+    search.set(key, String(value));
+  }
+  for (const tag of params?.tags ?? []) {
+    search.append("tag", tag);
+  }
+
+  const text = search.toString();
+
+  return text ? `?${text}` : "";
+};
+
 export const booksApi = createApi({
   reducerPath: "booksApi",
   baseQuery: baseQueryWithReauth,
@@ -27,7 +49,7 @@ export const booksApi = createApi({
   endpoints: (builder) => ({
     // Tandas fijas de 24; `nextCursor` es opaco y `null` indica que no hay más.
     getBooks: builder.query<BooksPage, GetBooksParams | void>({
-      query: (params) => ({ url: "/books", params: params ?? undefined }),
+      query: (params) => ({ url: `/books${toBooksQueryString(params)}` }),
       transformResponse: (response: GetBooksResponse): BooksPage => ({
         items: response.items.map(mapBookEntryToLibraryBook),
         nextCursor: response.nextCursor,
