@@ -1,9 +1,17 @@
 import { screen, waitFor } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { vi } from "vitest";
 import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
 import LibraryPage from "./LibraryPage";
+
+// La vista se elige en un menú: el botón de la cabecera abre una hoja con las
+// tres vistas.
+const chooseView = async (user: UserEvent, label: string) => {
+  await user.click(await screen.findByRole("button", { name: /^Vista:/ }));
+  await user.click(await screen.findByRole("radio", { name: label }));
+};
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [{ path: "/library", element: <LibraryPage /> }];
@@ -77,10 +85,7 @@ describe("Given the view of the library", () => {
       renderRoutes(routes, ["/library"]);
 
       expect(
-        await screen.findByRole("button", {
-          name: "Cuadrícula",
-          pressed: true,
-        }),
+        await screen.findByRole("button", { name: "Vista: Cuadrícula" }),
       ).toBeInTheDocument();
       expect(
         await screen.findByRole("link", { name: /^Libro 1\s+Autora/ }),
@@ -96,10 +101,10 @@ describe("Given the view of the library", () => {
       const saved = mockSavePreferences();
 
       const { user } = renderRoutes(routes, ["/library"]);
-      await user.click(await screen.findByRole("button", { name: "Lista" }));
+      await chooseView(user, "Lista");
 
       expect(
-        await screen.findByRole("button", { name: "Lista", pressed: true }),
+        await screen.findByRole("button", { name: "Vista: Lista" }),
       ).toBeInTheDocument();
       expect(
         await screen.findByRole("link", {
@@ -128,7 +133,7 @@ describe("Given the view of the library", () => {
         }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Lista", pressed: true }),
+        screen.getByRole("button", { name: "Vista: Lista" }),
       ).toBeInTheDocument();
     });
   });
@@ -140,15 +145,11 @@ describe("Given the view of the library", () => {
       mockSavePreferences(500);
 
       const { user } = renderRoutes(routes, ["/library"]);
-      await user.click(await screen.findByRole("button", { name: "Lista" }));
+      await chooseView(user, "Lista");
 
-      // Primero se ve la lista (cambio al instante) y, al fallar, se revierte.
-      await screen.findByRole("button", { name: "Lista", pressed: true });
+      // El cambio es al instante y, al fallar el guardado, se revierte.
       expect(
-        await screen.findByRole("button", {
-          name: "Cuadrícula",
-          pressed: true,
-        }),
+        await screen.findByRole("button", { name: "Vista: Cuadrícula" }),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("link", { name: /Leído$/ }),
@@ -166,9 +167,7 @@ describe("Given the view of the library", () => {
       const saved = mockSavePreferences();
 
       const { user } = renderRoutes(routes, ["/library"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Estantería" }),
-      );
+      await chooseView(user, "Estantería");
 
       expect(
         await screen.findByRole("list", { name: /^Balda 1 de/ }),
@@ -177,7 +176,7 @@ describe("Given the view of the library", () => {
         screen.getByRole("button", { name: /^Libro 1, Autora Uno/ }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Estantería", pressed: true }),
+        screen.getByRole("button", { name: "Vista: Estantería" }),
       ).toBeInTheDocument();
       await waitFor(() => expect(saved).toEqual([{ libraryView: "shelf" }]));
       vi.restoreAllMocks();

@@ -1,8 +1,13 @@
-import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
+import type { ChangeEvent } from "react";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import OptionsPanel from "../../../../components/ui/OptionsPanel/OptionsPanel";
+import ToolbarButton from "../../../../components/ui/ToolbarButton/ToolbarButton";
+import { useAnchoredPanel } from "../../../../hooks/useAnchoredPanel";
 import type { LibraryView } from "../../dto/LibraryView";
 
-interface ViewToggleProps {
+interface ViewSelectorProps {
   view: LibraryView;
   onChange: (view: LibraryView) => void;
 }
@@ -56,39 +61,56 @@ const options: { value: LibraryView; label: string; icon: React.ReactNode }[] =
     { value: "shelf", label: "Estantería", icon: <ShelfIcon /> },
   ];
 
-// Elige cómo se ve la Biblioteca (HU-10, D-082): tres botones de solo icono
-// juntos, con el de la vista actual marcado. Con tres vistas, un solo botón que
-// alterna ya no dice a dónde lleva.
-const ViewToggle = ({ view, onChange }: ViewToggleProps) => (
-  <Box role="group" aria-label="Vista de biblioteca" sx={{ display: "flex" }}>
-    {options.map((option) => {
-      const isCurrent = option.value === view;
+const isLibraryView = (value: string): value is LibraryView =>
+  options.some((option) => option.value === value);
 
-      return (
-        <ButtonBase
-          key={option.value}
-          aria-label={option.label}
-          aria-pressed={isCurrent}
-          onClick={() => onChange(option.value)}
-          sx={{
-            minWidth: 44,
-            minHeight: 44,
-            borderRadius: 2,
-            color: isCurrent ? "primary.main" : "text.secondary",
-            bgcolor: isCurrent ? "background.paper" : "transparent",
-            "&:hover": { bgcolor: "background.paper" },
-            "&.Mui-focusVisible": {
-              outline: "2px solid",
-              outlineColor: "primary.main",
-              outlineOffset: 2,
-            },
-          }}
+// Elige cómo se ve la Biblioteca (HU-10, D-082): un solo botón con el icono de
+// la vista actual, junto al título, que abre una hoja con las tres vistas. Con
+// tres vistas, tres iconos seguidos ocupaban media cabecera en un móvil.
+const ViewSelector = ({ view, onChange }: ViewSelectorProps) => {
+  const panel = useAnchoredPanel();
+  const current = options.find((option) => option.value === view);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (isLibraryView(event.target.value)) {
+      onChange(event.target.value);
+      panel.close();
+    }
+  };
+
+  return (
+    <>
+      <ToolbarButton
+        icon={current?.icon}
+        ariaLabel={`Vista: ${current?.label ?? ""}`}
+        isExpanded={panel.isOpen}
+        onClick={panel.open}
+      />
+      <OptionsPanel
+        open={panel.isOpen}
+        title="Vista de biblioteca"
+        anchorEl={panel.anchorEl}
+        align="end"
+        onClose={panel.close}
+      >
+        <RadioGroup
+          aria-label="Vista de biblioteca"
+          value={view}
+          onChange={handleChange}
         >
-          {option.icon}
-        </ButtonBase>
-      );
-    })}
-  </Box>
-);
+          {options.map((option) => (
+            <FormControlLabel
+              key={option.value}
+              value={option.value}
+              label={option.label}
+              control={<Radio />}
+              sx={{ minHeight: 44 }}
+            />
+          ))}
+        </RadioGroup>
+      </OptionsPanel>
+    </>
+  );
+};
 
-export default ViewToggle;
+export default ViewSelector;

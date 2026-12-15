@@ -58,6 +58,16 @@ const mockLibrary = (tags: Record<string, unknown> = tagsResponse) => {
   return requests;
 };
 
+// «Etiquetas» empieza plegada: se abre para ver sus opciones.
+const openTags = async (
+  user: ReturnType<typeof renderRoutes>["user"],
+  sheet: HTMLElement,
+) => {
+  await user.click(
+    await within(sheet).findByRole("button", { name: /^Etiquetas/ }),
+  );
+};
+
 const openFilters = async (user: ReturnType<typeof renderRoutes>["user"]) => {
   await user.click(await screen.findByRole("button", { name: /^Filtros/ }));
   return screen.findByRole("dialog", { name: "Filtros" });
@@ -187,6 +197,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       expect(
         within(sheet).getByRole("switch", { name: "Favoritos" }),
@@ -209,6 +220,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user, router } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       await user.click(
         await within(sheet).findByRole("button", { name: "Poesía 2" }),
@@ -236,6 +248,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user, router } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       await user.click(
         await within(sheet).findByRole("button", {
@@ -258,23 +271,64 @@ describe("Given the library page with order and filters", () => {
   });
 
   describe("When the user taps a second tag", () => {
-    it("Then it replaces the first one, as the API takes a single tag", async () => {
+    it("Then both are kept, and the books must have all of them", async () => {
       mockLibrary();
 
       const { user, router } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       await user.click(
         await within(sheet).findByRole("button", { name: "Poesía 2" }),
       );
       await user.click(within(sheet).getByRole("button", { name: "Ensayo 1" }));
 
-      expect(new URLSearchParams(router.state.location.search).get("tag")).toBe(
-        "Ensayo",
-      );
+      expect(
+        new URLSearchParams(router.state.location.search).getAll("tag"),
+      ).toEqual(["Poesía", "Ensayo"]);
       expect(
         within(sheet).getByRole("button", { name: "Poesía 2" }),
-      ).toHaveAttribute("aria-pressed", "false");
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("Then tapping a chosen tag again takes it out and keeps the other", async () => {
+      mockLibrary();
+
+      const { user, router } = renderRoutes(routes, [
+        "/library?tag=Poes%C3%ADa&tag=Ensayo",
+      ]);
+      const sheet = await openFilters(user);
+      await openTags(user, sheet);
+
+      await user.click(
+        await within(sheet).findByRole("button", { name: "Poesía 2" }),
+      );
+
+      expect(
+        new URLSearchParams(router.state.location.search).getAll("tag"),
+      ).toEqual(["Ensayo"]);
+    });
+  });
+
+  describe("When the user has chosen five tags", () => {
+    it("Then the rest cannot be chosen and the sheet says why", async () => {
+      mockLibrary({
+        items: ["a", "b", "c", "d", "e", "f"].map((tag) => ({ tag, count: 1 })),
+        untaggedCount: 0,
+      });
+
+      const { user } = renderRoutes(routes, [
+        "/library?tag=a&tag=b&tag=c&tag=d&tag=e",
+      ]);
+      const sheet = await openFilters(user);
+      await openTags(user, sheet);
+
+      expect(
+        await within(sheet).findByRole("button", { name: "F 1" }),
+      ).toBeDisabled();
+      expect(
+        within(sheet).getByText("Puedes elegir hasta 5 etiquetas."),
+      ).toBeInTheDocument();
     });
   });
 
@@ -284,6 +338,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user, router } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       await user.click(
         within(sheet).getByRole("switch", { name: "Favoritos" }),
@@ -294,7 +349,7 @@ describe("Given the library page with order and filters", () => {
 
       const params = new URLSearchParams(router.state.location.search);
       expect(params.get("favorite")).toBe("true");
-      expect(params.get("tag")).toBe("Poesía");
+      expect(params.getAll("tag")).toEqual(["Poesía"]);
       expect(
         screen.getByRole("button", {
           name: "Filtros, 2 activos",
@@ -310,6 +365,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user, router } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       await user.click(
         await within(sheet).findByRole("button", { name: "Sin catalogar 1" }),
@@ -414,7 +470,7 @@ describe("Given the library page with order and filters", () => {
 
       const params = new URLSearchParams(router.state.location.search);
       expect(params.get("favorite")).toBeNull();
-      expect(params.get("tag")).toBe("Poesía");
+      expect(params.getAll("tag")).toEqual(["Poesía"]);
     });
   });
 
@@ -432,6 +488,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       expect(
         await within(sheet).findByText("No hemos podido cargar tus etiquetas."),
@@ -451,6 +508,7 @@ describe("Given the library page with order and filters", () => {
 
       const { user } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
+      await openTags(user, sheet);
 
       expect(
         await within(sheet).findByText(/Aún no tienes etiquetas/),
@@ -471,6 +529,10 @@ describe("Given the library page with order and filters", () => {
       const { user } = renderRoutes(routes, ["/library"]);
       const sheet = await openFilters(user);
 
+      // Con tantas etiquetas la sección empieza plegada.
+      await user.click(
+        await within(sheet).findByRole("button", { name: "Etiquetas" }),
+      );
       await user.type(
         await within(sheet).findByLabelText("Buscar una etiqueta"),
         "13",
@@ -482,6 +544,36 @@ describe("Given the library page with order and filters", () => {
       expect(
         within(sheet).queryByRole("button", { name: "Etiqueta 1 1" }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("When the user has more than a few tags", () => {
+    it("Then the tags section starts folded and opens on demand", async () => {
+      mockLibrary({
+        items: Array.from({ length: 8 }, (_, i) => ({
+          tag: `Etiqueta ${i + 1}`,
+          count: 1,
+        })),
+        untaggedCount: 0,
+      });
+
+      const { user } = renderRoutes(routes, ["/library"]);
+      const sheet = await openFilters(user);
+      const toggle = await within(sheet).findByRole("button", {
+        name: "Etiquetas",
+      });
+
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        within(sheet).queryByRole("button", { name: "Etiqueta 1 1" }),
+      ).not.toBeInTheDocument();
+
+      await user.click(toggle);
+
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        await within(sheet).findByRole("button", { name: "Etiqueta 1 1" }),
+      ).toBeInTheDocument();
     });
   });
 

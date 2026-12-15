@@ -15,7 +15,7 @@ describe("Given the library filters in the URL", () => {
         favorite: false,
         lent: false,
         untagged: false,
-        tag: undefined,
+        tags: [],
       });
       expect(hasActiveFilters(filters)).toBe(false);
       expect(toBooksParams(filters)).toBeUndefined();
@@ -32,17 +32,17 @@ describe("Given the library filters in the URL", () => {
       expect(filters).toMatchObject({
         sort: "alpha",
         favorite: true,
-        tag: "Poesía",
+        tags: ["Poesía"],
       });
       expect(hasActiveFilters(filters)).toBe(true);
       expect(toBooksParams(filters)).toEqual({
         sort: "alpha",
         favorite: true,
-        tag: "Poesía",
+        tags: ["Poesía"],
       });
-      expect(new URLSearchParams(toSearchParams(filters)).get("tag")).toBe(
-        "Poesía",
-      );
+      expect(
+        new URLSearchParams(toSearchParams(filters)).getAll("tag"),
+      ).toEqual(["Poesía"]);
     });
   });
 
@@ -74,8 +74,38 @@ describe("Given the library filters in the URL", () => {
       );
 
       expect(filters.untagged).toBe(true);
-      expect(filters.tag).toBeUndefined();
+      expect(filters.tags).toEqual([]);
       expect(toBooksParams(filters)).toEqual({ untagged: true });
+    });
+  });
+});
+
+describe("Given several tags in the URL", () => {
+  describe("When the URL repeats the tag parameter", () => {
+    it("Then all of them are read, sent to the API and written back, in order", () => {
+      const filters = parseLibraryFilters(
+        new URLSearchParams("tag=Poesía&tag=Ensayo"),
+      );
+
+      expect(filters.tags).toEqual(["Poesía", "Ensayo"]);
+      expect(hasActiveFilters(filters)).toBe(true);
+      expect(toBooksParams(filters)).toEqual({ tags: ["Poesía", "Ensayo"] });
+      expect(toSearchParams(filters).getAll("tag")).toEqual([
+        "Poesía",
+        "Ensayo",
+      ]);
+    });
+  });
+
+  describe("When the URL has empty, repeated or too many tags", () => {
+    it("Then the empty and the repeated ones (ignoring case) are dropped, and only five are kept", () => {
+      const filters = parseLibraryFilters(
+        new URLSearchParams(
+          "tag=&tag=a&tag=A&tag=b&tag=c&tag=d&tag=e&tag=f&tag=g",
+        ),
+      );
+
+      expect(filters.tags).toEqual(["a", "b", "c", "d", "e"]);
     });
   });
 });

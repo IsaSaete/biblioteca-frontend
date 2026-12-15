@@ -26,8 +26,8 @@ const SlidersIcon = () => (
   </svg>
 );
 
-// Botón «Filtros» de la barra de Biblioteca, con la cuenta de filtros activos
-// en una insignia.
+// Botón «Filtros» de la cabecera de Biblioteca: solo el icono, con la cuenta de
+// filtros activos en una insignia.
 const FiltersButton = ({
   activeCount,
   isExpanded,
@@ -39,9 +39,7 @@ const FiltersButton = ({
     ariaLabel={activeCount > 0 ? `Filtros, ${activeCount} activos` : "Filtros"}
     isExpanded={isExpanded}
     onClick={onClick}
-  >
-    Filtros
-  </ToolbarButton>
+  />
 );
 
 export default FiltersButton;

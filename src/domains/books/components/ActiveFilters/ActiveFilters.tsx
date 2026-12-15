@@ -36,14 +36,20 @@ const ActiveFilters = ({ selection, onChange }: ActiveFiltersProps) => (
           onClick={() => onChange({ ...selection, untagged: false })}
         />
       )}
-      {!selection.untagged && selection.tag && (
+      {selection.tags.map((tag) => (
         <FilterChip
-          label={capitalizeWords(selection.tag)}
+          key={tag}
+          label={capitalizeWords(tag)}
           selected
           removable
-          onClick={() => onChange({ ...selection, tag: undefined })}
+          onClick={() =>
+            onChange({
+              ...selection,
+              tags: selection.tags.filter((other) => other !== tag),
+            })
+          }
         />
-      )}
+      ))}
     </Box>
   </Box>
 );
