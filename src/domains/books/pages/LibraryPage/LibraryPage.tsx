@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
@@ -11,6 +12,7 @@ import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import LoadingCovers from "../../../../components/ui/LoadingCovers/LoadingCovers";
 import LoadMoreSentinel from "../../../../components/ui/LoadMoreSentinel/LoadMoreSentinel";
+import CollectionsLink from "../../../collections/components/CollectionsLink/CollectionsLink";
 import WishlistLink from "../../../wishlist/components/WishlistLink/WishlistLink";
 import { formatCount } from "../../../../utils/formatCount";
 import { useGetBooksQuery } from "../../booksApi";
@@ -126,16 +128,20 @@ interface LibraryGridProps {
   view: LibraryView;
   isFiltered: boolean;
   onClearFilters: () => void;
+  // Lo que se muestra si no hay ningún libro (y no hay filtros). Por defecto, el
+  // de una biblioteca vacía; una colección vacía pone el suyo.
+  emptyState?: ReactNode;
 }
 
 // El grid de una combinación de orden y filtros. Se vuelve a montar cuando
 // cambian (`key`), así que las tandas ya cargadas de otra combinación no se
 // mezclan con las nuevas.
-const LibraryGrid = ({
+export const LibraryGrid = ({
   params,
   view,
   isFiltered,
   onClearFilters,
+  emptyState,
 }: LibraryGridProps) => {
   const [moreCursors, setMoreCursors] = useState<string[]>([]);
   const openAddBook = useOpenAddBookModal();
@@ -186,11 +192,15 @@ const LibraryGrid = ({
 
     if (data.items.length === 0) {
       return (
-        <EmptyState
-          icon={<LibraryIcon />}
-          title="Tu estantería está vacía, de momento"
-          action={<Button onClick={openAddBook}>Añadir tu primer libro</Button>}
-        />
+        emptyState ?? (
+          <EmptyState
+            icon={<LibraryIcon />}
+            title="Tu estantería está vacía, de momento"
+            action={
+              <Button onClick={openAddBook}>Añadir tu primer libro</Button>
+            }
+          />
+        )
       );
     }
 
@@ -281,6 +291,7 @@ const LibraryPage = () => {
         }
       />
       <WishlistLink />
+      <CollectionsLink />
       {isFiltered && <ActiveFilters selection={filters} onChange={update} />}
       <LibraryGrid
         key={toSearchParams(filters).toString()}

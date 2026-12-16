@@ -31,6 +31,9 @@ export const buildEditBookRequest = (
   if (provenance !== (book.provenance ?? null)) {
     changes.provenance = provenance;
   }
+  if (values.collectionId !== (book.collectionId ?? "")) {
+    changes.collectionId = values.collectionId || null;
+  }
   if (values.acquisitionDate !== (book.acquisitionDate ?? "")) {
     changes.acquisitionDate = values.acquisitionDate || null;
   }

@@ -14,6 +14,8 @@ export interface UpdateEjemplarRequest {
   acquisitionDate?: string | null;
   notes?: string | null;
   tags?: string[];
+  // El id de una colección del usuario, o `null` para sacarlo de ella.
+  collectionId?: string | null;
   // `{ borrowerName }` presta o cambia el nombre; `null` lo marca devuelto.
   loan?: { borrowerName: string } | null;
   overrides?: {
