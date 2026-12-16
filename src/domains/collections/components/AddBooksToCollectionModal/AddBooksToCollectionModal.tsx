@@ -31,7 +31,7 @@ interface PickerRowProps {
   // El nombre de la colección en la que está ahora, si está en otra.
   currentCollection?: string;
   isSelected: boolean;
-  onToggle: (bookId: string) => void;
+  onToggle: (bookId: string, isSelected: boolean) => void;
 }
 
 const CheckIcon = () => (
@@ -60,7 +60,7 @@ const PickerRow = ({
   <Box component="li" sx={{ listStyle: "none" }}>
     <ButtonBase
       aria-pressed={isSelected}
-      onClick={() => onToggle(book.id)}
+      onClick={() => onToggle(book.id, isSelected)}
       sx={{
         width: "100%",
         minHeight: 64,
@@ -100,7 +100,7 @@ const PickerRow = ({
           color="text.secondary"
           sx={{ display: "block", fontSize: "0.8125rem" }}
         >
-          {currentCollection
+          {currentCollection && !isSelected
             ? `Ahora en ${currentCollection}`
             : book.authors.join(", ")}
         </Typography>
@@ -137,13 +137,15 @@ interface PickerPageProps extends Omit<PickerListProps, "search"> {
 interface PickerListProps {
   collectionId: string;
   collectionNames: Map<string, string>;
-  selected: Set<string>;
-  onToggle: (bookId: string) => void;
+  // Lo que el usuario acaba de cambiar y aún no se ha refrescado: manda sobre lo
+  // que dice el libro.
+  changes: Record<string, boolean>;
+  onToggle: (bookId: string, isSelected: boolean) => void;
   search: string;
 }
 
 // Una tanda de libros (la primera, sin cursor; las demás, con el de la anterior).
-// Los que ya están en esta colección no salen: no hay nada que añadir.
+// Los que ya están en esta colección salen marcados.
 const PickerPage = ({
   search,
   cursor,
@@ -151,7 +153,7 @@ const PickerPage = ({
   onLoadMore,
   collectionId,
   collectionNames,
-  selected,
+  changes,
   onToggle,
 }: PickerPageProps) => {
   const { data, isLoading, isError, refetch } = useGetBooksQuery({
@@ -187,21 +189,19 @@ const PickerPage = ({
 
   return (
     <>
-      {data.items
-        .filter((book) => book.collectionId !== collectionId)
-        .map((book) => (
-          <PickerRow
-            key={book.ejemplarId}
-            book={book}
-            currentCollection={
-              book.collectionId
-                ? collectionNames.get(book.collectionId)
-                : undefined
-            }
-            isSelected={selected.has(book.id)}
-            onToggle={onToggle}
-          />
-        ))}
+      {data.items.map((book) => (
+        <PickerRow
+          key={book.ejemplarId}
+          book={book}
+          currentCollection={
+            book.collectionId
+              ? collectionNames.get(book.collectionId)
+              : undefined
+          }
+          isSelected={changes[book.id] ?? book.collectionId === collectionId}
+          onToggle={onToggle}
+        />
+      ))}
       {isLast && nextCursor && (
         <LoadMoreSentinel onVisible={() => onLoadMore(nextCursor)} />
       )}
@@ -209,11 +209,12 @@ const PickerPage = ({
   );
 };
 
-// Añadir libros a una colección desde la propia colección (D-086): una lista de
-// los libros de la biblioteca, con buscador, donde se marcan varios y se añaden de
-// una vez. Un libro está en una sola colección: los que ya están en otra salen
-// con «Ahora en …» y se mueven a esta. No hay endpoint para asignar varios a la
-// vez, así que se envía un cambio por libro.
+// Editar una colección desde ella misma (D-086): añadir y quitar libros: una lista de
+// los libros de la biblioteca, con buscador, donde cada toque se guarda al
+// momento (no hay botón de guardar, que con muchos libros quedaría lejos). Los de
+// la colección salen marcados y se quitan con otro toque. Un libro está en una
+// sola colección: los que están en otra salen con «Ahora en …» y se mueven a esta.
+// «Listo» cierra y siempre está a la vista.
 const AddBooksToCollectionModal = ({
   collection,
   collections,
@@ -222,9 +223,8 @@ const AddBooksToCollectionModal = ({
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [moreCursors, setMoreCursors] = useState<string[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [failedCount, setFailedCount] = useState(0);
-  const [isAdding, setIsAdding] = useState(false);
+  const [changes, setChanges] = useState<Record<string, boolean>>({});
+  const [hasFailed, setHasFailed] = useState(false);
   const [updateEjemplar] = useUpdateEjemplarMutation();
   const collectionNames = new Map(
     collections.map((item) => [item.id, item.name]),
@@ -248,56 +248,49 @@ const AddBooksToCollectionModal = ({
     [],
   );
 
-  const toggle = (bookId: string) =>
-    setSelected((current) => {
-      const next = new Set(current);
-
-      if (!next.delete(bookId)) {
-        next.add(bookId);
-      }
-
-      return next;
+  // El cambio se ve al instante y se deshace si el servidor lo rechaza.
+  const toggle = async (bookId: string, isSelected: boolean) => {
+    setHasFailed(false);
+    setChanges((current) => ({ ...current, [bookId]: !isSelected }));
+    const result = await updateEjemplar({
+      bookId,
+      changes: { collectionId: isSelected ? null : collection.id },
     });
 
-  const add = async () => {
-    setIsAdding(true);
-    setFailedCount(0);
-    const results = await Promise.all(
-      [...selected].map((bookId) =>
-        updateEjemplar({ bookId, changes: { collectionId: collection.id } }),
-      ),
-    );
-    const failed = results.filter((result) => "error" in result).length;
-
-    setIsAdding(false);
-
-    if (failed === 0) {
-      onClose();
-      return;
+    if ("error" in result) {
+      setHasFailed(true);
+      setChanges((current) => ({ ...current, [bookId]: isSelected }));
     }
-
-    setFailedCount(failed);
   };
 
   const listProps = {
     collectionId: collection.id,
     collectionNames,
-    selected,
-    onToggle: toggle,
+    changes,
+    onToggle: (bookId: string, isSelected: boolean) =>
+      void toggle(bookId, isSelected),
     search,
   };
 
   return (
     <FullScreenModal titleId={TITLE_ID} onClose={onClose}>
       <Box sx={{ display: "grid", gap: 4 }}>
-        <Typography
-          id={TITLE_ID}
-          component="h2"
-          variant="h6"
-          sx={{ overflowWrap: "anywhere" }}
-        >
-          Añadir a «{collection.name}»
-        </Typography>
+        <Box>
+          <Typography
+            id={TITLE_ID}
+            component="h2"
+            variant="h6"
+            sx={{ overflowWrap: "anywhere" }}
+          >
+            Editar «{collection.name}»
+          </Typography>
+          <Typography
+            color="text.secondary"
+            sx={{ mt: 1, fontSize: "0.875rem" }}
+          >
+            Toca un libro para añadirlo o quitarlo. Se guarda al momento.
+          </Typography>
+        </Box>
         <FloatingLabelInput
           label="Buscar en tu biblioteca"
           value={text}
@@ -323,25 +316,28 @@ const AddBooksToCollectionModal = ({
             />
           ))}
         </Box>
-        {failedCount > 0 && (
+        {hasFailed && (
           <Typography role="alert" color="error">
-            No se pudieron añadir {failedCount}{" "}
-            {failedCount === 1 ? "libro" : "libros"}. Inténtalo de nuevo.
+            No se pudo guardar el último cambio. Inténtalo de nuevo.
           </Typography>
         )}
-        <Box sx={{ display: "grid", gap: 2 }}>
-          <Button
-            disabled={selected.size === 0 || isAdding}
-            onClick={() => void add()}
-          >
-            {isAdding
-              ? "Añadiendo…"
-              : selected.size === 0
-                ? "Añadir libros"
-                : `Añadir ${selected.size} ${selected.size === 1 ? "libro" : "libros"}`}
-          </Button>
-          <Button variant="text" disabled={isAdding} onClick={onClose}>
-            Cancelar
+        {/* Siempre a la vista, aunque haya muchos libros: no hay que bajar hasta
+            el final para cerrar. */}
+        <Box
+          sx={{
+            position: "sticky",
+            bottom: 0,
+            mx: -4,
+            mb: -6,
+            px: 4,
+            py: 3,
+            bgcolor: "background.paper",
+            borderTop: 1,
+            borderColor: "divider",
+          }}
+        >
+          <Button fullWidth onClick={onClose}>
+            Listo
           </Button>
         </Box>
       </Box>

@@ -44,44 +44,51 @@ describe("Given the collections page", () => {
       const list = await screen.findByRole("list", { name: "Tus colecciones" });
       const cards = within(list).getAllByRole("link");
 
-      expect(cards).toHaveLength(3);
+      expect(cards).toHaveLength(2);
       expect(
         within(list).getByRole("link", { name: /Política\s+2 libros/ }),
       ).toHaveAttribute("href", "/collections/col-1");
       expect(
         within(list).getByRole("link", { name: /Música\s+1 libro/ }),
       ).toBeInTheDocument();
-      expect(
-        within(list).getByRole("link", { name: /Sin colección\s+3 libros/ }),
-      ).toHaveAttribute("href", "/collections/none");
     });
   });
 
-  describe("When every book is in a collection", () => {
-    it("Then there is no «Sin colección» card", async () => {
-      mockCollections([politics], 0);
+  describe("When the user has no collections", () => {
+    it("Then it explains what they are and the first folder invites to create the first one", async () => {
+      mockCollections([], 5);
 
       renderRoutes(routes, ["/collections"]);
 
-      await screen.findByRole("link", { name: /Política/ });
+      expect(
+        await screen.findByText(/Una colección es una carpeta con nombre/),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /Crea tu primera colección/ }),
+      ).toBeInTheDocument();
       expect(
         screen.queryByRole("link", { name: /Sin colección/ }),
       ).not.toBeInTheDocument();
     });
   });
 
-  describe("When the user has no collections", () => {
-    it("Then it explains what they are and offers to create the first one", async () => {
-      mockCollections([], 5);
+  describe("When the user has collections", () => {
+    it("Then the first folder is always the empty one to create a new collection", async () => {
+      mockCollections();
 
       renderRoutes(routes, ["/collections"]);
 
+      const list = await screen.findByRole("list", { name: "Tus colecciones" });
+      const [first] = within(list).getAllByRole("listitem");
+
       expect(
-        await screen.findByText("Aún no tienes colecciones"),
+        within(first as HTMLElement).getByRole("button", {
+          name: /Nueva colección/,
+        }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Crear una colección" }),
-      ).toBeInTheDocument();
+        screen.queryByRole("button", { name: "Nueva" }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -120,7 +127,9 @@ describe("Given the collections page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/collections"]);
-      await user.click(await screen.findByRole("button", { name: "Nueva" }));
+      await user.click(
+        await screen.findByRole("button", { name: /Nueva colección/ }),
+      );
       await user.type(await screen.findByLabelText("Nombre"), "  novela ");
       await user.click(screen.getByRole("button", { name: "Crear" }));
 
@@ -147,7 +156,9 @@ describe("Given the collections page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/collections"]);
-      await user.click(await screen.findByRole("button", { name: "Nueva" }));
+      await user.click(
+        await screen.findByRole("button", { name: /Nueva colección/ }),
+      );
       await user.type(await screen.findByLabelText("Nombre"), "Política");
       await user.click(screen.getByRole("button", { name: "Crear" }));
 
@@ -237,17 +248,6 @@ describe("Given the collections page", () => {
       await user.click(screen.getByRole("button", { name: "Sí, eliminar" }));
 
       await waitFor(() => expect(deleted).toBe(true));
-    });
-
-    it("Then «Sin colección» has no menu", async () => {
-      mockCollections([politics], 2);
-
-      renderRoutes(routes, ["/collections"]);
-
-      await screen.findByRole("link", { name: /Sin colección/ });
-      expect(
-        screen.queryByRole("button", { name: /Opciones de Sin colección/ }),
-      ).not.toBeInTheDocument();
     });
   });
 

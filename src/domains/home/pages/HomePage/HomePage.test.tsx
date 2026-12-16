@@ -69,6 +69,15 @@ const failWith500 = (path: string) =>
     ),
   );
 
+// Las colecciones se piden siempre; salvo que un test diga otra cosa, no hay.
+beforeEach(() =>
+  server.use(
+    http.get(`${baseUrl}/collections`, () =>
+      HttpResponse.json({ items: [], uncollectedCount: 0 }),
+    ),
+  ),
+);
+
 describe("Given the home page", () => {
   describe("When the user has books, quotes and stats", () => {
     it("Then it shows the recent books, the latest quotes and the three figures", async () => {
@@ -176,6 +185,35 @@ describe("Given the home page", () => {
     });
   });
 
+  describe("When the user has collections", () => {
+    it("Then Home shows the folders between the recent books and the quotes", async () => {
+      mockBooks(1);
+      mockQuotes(1);
+      mockStats();
+      server.use(
+        http.get(`${baseUrl}/collections`, () =>
+          HttpResponse.json({
+            items: [{ id: "col-1", name: "Política", count: 2, coverUrls: [] }],
+            uncollectedCount: 0,
+          }),
+        ),
+      );
+
+      renderRoutes(routes, ["/home"]);
+
+      expect(
+        await screen.findByRole("link", { name: /Política\s+2 libros/ }),
+      ).toBeInTheDocument();
+      const headings = (
+        await screen.findAllByRole("heading", { level: 2 })
+      ).map((heading) => heading.textContent);
+
+      expect(headings.indexOf("Colecciones")).toBe(
+        headings.indexOf("Añadidos recientemente") + 1,
+      );
+    });
+  });
+
   describe("When the user follows a «Ver todos» link", () => {
     it("Then it goes to the library or to the quotes", async () => {
       mockBooks(1);
@@ -188,7 +226,11 @@ describe("Given the home page", () => {
       expect(router.state.location.pathname).toBe("/library");
 
       await router.navigate("/home");
-      await user.click(await screen.findByRole("link", { name: /Ver todas/ }));
+      const seeAll = await screen.findAllByRole("link", { name: /Ver todas/ });
+      await user.click(
+        seeAll.find((link) => link.getAttribute("href") === "/quotes") ??
+          seeAll[0]!,
+      );
       expect(router.state.location.pathname).toBe("/quotes");
     });
   });

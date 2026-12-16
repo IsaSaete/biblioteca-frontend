@@ -17,39 +17,20 @@ import { LibraryGrid } from "../../../books/pages/LibraryPage/LibraryPage";
 import AddBooksToCollectionModal from "../../components/AddBooksToCollectionModal/AddBooksToCollectionModal";
 import CollectionIcon from "../../components/CollectionIcon/CollectionIcon";
 
-// La ruta `/collections/none` son los libros que no están en ninguna colección.
-export const UNCOLLECTED_ID = "none";
-
 const noop = () => undefined;
 
-const PlusIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-
-// Los libros de una colección (D-084), o de «Sin colección»: la misma biblioteca
-// filtrada, con sus vistas. Desde aquí se le añaden libros; renombrarla o
-// eliminarla se hace en la pantalla de colecciones.
+// Los libros de una colección (D-084): la misma biblioteca filtrada, con sus
+// vistas. «Editar colección» abre el selector donde se añaden y se quitan libros;
+// renombrarla o eliminarla se hace en la pantalla de colecciones.
 const CollectionPage = () => {
   const { collectionId = "" } = useParams();
   const navigate = useNavigate();
-  const isUncollected = collectionId === UNCOLLECTED_ID;
   const { data, isLoading, isError, refetch } = useGetCollectionsQuery();
   const collection = data?.items.find((item) => item.id === collectionId);
   const { view, setView } = useLibraryView();
   const [isAdding, setIsAdding] = useState(false);
-  const title = isUncollected ? "Sin colección" : (collection?.name ?? "");
-  const count = isUncollected ? data?.uncollectedCount : collection?.count;
+  const title = collection?.name ?? "";
+  const count = collection?.count;
   useDocumentTitle(title || "Colecciones");
 
   const renderContent = () => {
@@ -66,7 +47,7 @@ const CollectionPage = () => {
       );
     }
 
-    if (!isUncollected && !collection) {
+    if (!collection) {
       return (
         <EmptyState
           icon={<CollectionIcon size={48} />}
@@ -83,7 +64,7 @@ const CollectionPage = () => {
 
     return (
       <>
-        {collection && collection.count > 0 && (
+        {collection.count > 0 && (
           <ButtonBase
             onClick={() => setIsAdding(true)}
             sx={{
@@ -99,36 +80,21 @@ const CollectionPage = () => {
               fontSize: "0.875rem",
             }}
           >
-            <PlusIcon />
-            Añadir libros a esta colección
+            Editar colección
           </ButtonBase>
         )}
         <LibraryGrid
-          params={
-            isUncollected ? { uncollected: true } : { collection: collectionId }
-          }
+          params={{ collection: collectionId }}
           view={view}
           isFiltered={false}
           onClearFilters={noop}
           emptyState={
             <EmptyState
               icon={<CollectionIcon size={48} />}
-              title={
-                isUncollected
-                  ? "Todos tus libros están en una colección"
-                  : "Esta colección está vacía"
-              }
-              description={
-                isUncollected
-                  ? undefined
-                  : "Elige los libros que quieres guardar en ella."
-              }
+              title="Esta colección está vacía"
+              description="Elige los libros que quieres guardar en ella."
               action={
-                isUncollected ? undefined : (
-                  <Button onClick={() => setIsAdding(true)}>
-                    Añadir libros
-                  </Button>
-                )
+                <Button onClick={() => setIsAdding(true)}>Añadir libros</Button>
               }
             />
           }
@@ -150,7 +116,7 @@ const CollectionPage = () => {
             : formatCount(count, "libro", "libros")
         }
         action={
-          (isUncollected || collection) && (
+          collection && (
             <Box sx={{ mr: -2 }}>
               <ViewSelector view={view} onChange={setView} />
             </Box>

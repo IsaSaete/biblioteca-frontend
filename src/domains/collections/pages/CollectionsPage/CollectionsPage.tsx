@@ -1,11 +1,10 @@
 import { useState } from "react";
-import type { Collection } from "../../dto/Collection";
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
+import Typography from "@mui/material/Typography";
 import BackButton from "../../../../components/ui/BackButton/BackButton";
 import Button from "../../../../components/ui/Button/Button";
 import ConfirmDialog from "../../../../components/ui/ConfirmDialog/ConfirmDialog";
-import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import OptionsPanel from "../../../../components/ui/OptionsPanel/OptionsPanel";
 import PageHeader from "../../../../components/ui/PageHeader/PageHeader";
@@ -13,19 +12,16 @@ import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { formatCount } from "../../../../utils/formatCount";
 import { parseApiError } from "../../../auth/utils/parseApiError";
 import {
-  useCreateCollectionMutation,
   useDeleteCollectionMutation,
-  useGetBooksQuery,
   useGetCollectionsQuery,
   useRenameCollectionMutation,
 } from "../../../books/booksApi";
 import AddBooksToCollectionModal from "../../components/AddBooksToCollectionModal/AddBooksToCollectionModal";
 import CollectionCard from "../../components/CollectionCard/CollectionCard";
-import CollectionIcon from "../../components/CollectionIcon/CollectionIcon";
 import CollectionNameDialog from "../../components/CollectionNameDialog/CollectionNameDialog";
+import NewCollectionCard from "../../components/NewCollectionCard/NewCollectionCard";
+import type { Collection } from "../../dto/Collection";
 
-// Cuántas portadas enseña la carpeta «Sin colección».
-const UNCOLLECTED_COVERS = 3;
 const SKELETON_COUNT = 4;
 
 const gridSx = {
@@ -41,18 +37,14 @@ const gridSx = {
   },
 } as const;
 
-// Colecciones (D-084): carpetas con nombre para ordenar la biblioteca. Cada una
-// es una tarjeta con la pila de sus portadas, y al final «Sin colección» con los
-// libros que aún no están en ninguna. «Nueva» pide solo el nombre.
+// Colecciones (D-084): carpetas con nombre para ordenar la biblioteca. La
+// primera carpeta siempre es la vacía para crear una nueva; después, una tarjeta
+// por colección con la mosaico de sus portadas. Cada tarjeta tiene su menú ⋯ para
+// renombrar o eliminar. No hay una carpeta «Sin colección»: los libros se ven en
+// Biblioteca.
 const CollectionsPage = () => {
   useDocumentTitle("Colecciones");
-  const [isCreating, setIsCreating] = useState(false);
   const { data, isLoading, isError, refetch } = useGetCollectionsQuery();
-  // Las portadas de «Sin colección» son las de los últimos libros añadidos que
-  // no están en ninguna colección.
-  const { data: uncollected } = useGetBooksQuery({ uncollected: true });
-  const [createCollection, { isLoading: isSaving, error }] =
-    useCreateCollectionMutation();
   const [
     renameCollection,
     { isLoading: isRenamingPending, error: renameError },
@@ -67,14 +59,6 @@ const CollectionsPage = () => {
   const [renaming, setRenaming] = useState<Collection | null>(null);
   const [deleting, setDeleting] = useState<Collection | null>(null);
   const [adding, setAdding] = useState<Collection | null>(null);
-
-  const save = async (name: string) => {
-    const result = await createCollection(name);
-
-    if (!("error" in result)) {
-      setIsCreating(false);
-    }
-  };
 
   const rename = async (name: string) => {
     if (!renaming) {
@@ -109,7 +93,7 @@ const CollectionsPage = () => {
               <Box component="li" key={index} sx={{ listStyle: "none" }}>
                 <Skeleton
                   variant="rounded"
-                  sx={{ height: 200, borderRadius: 2 }}
+                  sx={{ height: 250, borderRadius: 2 }}
                 />
               </Box>
             ))}
@@ -127,49 +111,32 @@ const CollectionsPage = () => {
       );
     }
 
-    if (data.items.length === 0) {
-      return (
-        <EmptyState
-          icon={<CollectionIcon size={48} />}
-          title="Aún no tienes colecciones"
-          description="Una colección es una carpeta con nombre para ordenar tus libros, como «Política» o «Novela negra». Cada libro está en una sola."
-          action={
-            <Button onClick={() => setIsCreating(true)}>
-              Crear una colección
-            </Button>
-          }
-        />
-      );
-    }
-
     return (
-      <Box component="ul" aria-label="Tus colecciones" sx={gridSx}>
-        {data.items.map((collection) => (
-          <Box component="li" key={collection.id} sx={{ listStyle: "none" }}>
-            <CollectionCard
-              to={`/collections/${collection.id}`}
-              name={collection.name}
-              count={collection.count}
-              coverUrls={collection.coverUrls}
-              onMenu={(anchor) => setMenu({ collection, anchor })}
-              onAddBooks={() => setAdding(collection)}
-            />
-          </Box>
-        ))}
-        {data.uncollectedCount > 0 && (
-          <Box component="li" sx={{ listStyle: "none" }}>
-            <CollectionCard
-              to="/collections/none"
-              name="Sin colección"
-              count={data.uncollectedCount}
-              coverUrls={(uncollected?.items ?? [])
-                .flatMap((book) => (book.coverUrl ? [book.coverUrl] : []))
-                .slice(0, UNCOLLECTED_COVERS)}
-              isDashed
-            />
-          </Box>
+      <>
+        {data.items.length === 0 && (
+          <Typography color="text.secondary" sx={{ mb: 4 }}>
+            Una colección es una carpeta con nombre para ordenar tus libros,
+            como «Política» o «Novela negra». Cada libro está en una sola.
+          </Typography>
         )}
-      </Box>
+        <Box component="ul" aria-label="Tus colecciones" sx={gridSx}>
+          <Box component="li" sx={{ listStyle: "none" }}>
+            <NewCollectionCard hasCollections={data.items.length > 0} />
+          </Box>
+          {data.items.map((collection) => (
+            <Box component="li" key={collection.id} sx={{ listStyle: "none" }}>
+              <CollectionCard
+                to={`/collections/${collection.id}`}
+                name={collection.name}
+                count={collection.count}
+                coverUrls={collection.coverUrls}
+                onMenu={(anchor) => setMenu({ collection, anchor })}
+                onAddBooks={() => setAdding(collection)}
+              />
+            </Box>
+          ))}
+        </Box>
+      </>
     );
   };
 
@@ -184,17 +151,6 @@ const CollectionsPage = () => {
           data
             ? formatCount(data.items.length, "colección", "colecciones")
             : undefined
-        }
-        action={
-          data &&
-          data.items.length > 0 && (
-            <Button
-              onClick={() => setIsCreating(true)}
-              sx={{ px: 4, borderRadius: "999px" }}
-            >
-              Nueva
-            </Button>
-          )
         }
       />
       {renderContent()}
@@ -270,21 +226,6 @@ const CollectionsPage = () => {
           onClose={() => setAdding(null)}
         />
       )}
-      <CollectionNameDialog
-        open={isCreating}
-        title="Nueva colección"
-        submitLabel="Crear"
-        pendingLabel="Creando…"
-        isPending={isSaving}
-        errorMessage={
-          error
-            ? (parseApiError(error)?.message ??
-              "No se pudo crear. Inténtalo de nuevo.")
-            : undefined
-        }
-        onSave={(name) => void save(name)}
-        onCancel={() => setIsCreating(false)}
-      />
     </Box>
   );
 };

@@ -1,13 +1,14 @@
 import Box from "@mui/material/Box";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { visuallyHidden } from "../../../../utils/visuallyHidden";
+import CollectionsSection from "../../components/CollectionsSection/CollectionsSection";
 import LatestQuotesSection from "../../components/LatestQuotesSection/LatestQuotesSection";
 import RecentBooksSection from "../../components/RecentBooksSection/RecentBooksSection";
 import ShakeSuggestion from "../../components/ShakeSuggestion/ShakeSuggestion";
 import StatsSection from "../../components/StatsSection/StatsSection";
 
-// Inicio (HU-32, 34 y 35): libros recientes, últimas citas y tres cifras, en
-// una sola columna. Cada sección carga y falla por su cuenta.
+// Inicio (HU-32, 34 y 35): libros recientes, colecciones (si hay), últimas citas
+// y tres cifras, en una sola columna. Cada sección carga y falla por su cuenta.
 const HomePage = () => {
   useDocumentTitle("Inicio");
 
@@ -28,6 +29,7 @@ const HomePage = () => {
         Inicio
       </Box>
       <RecentBooksSection />
+      <CollectionsSection />
       <LatestQuotesSection />
       <StatsSection />
       <ShakeSuggestion />
