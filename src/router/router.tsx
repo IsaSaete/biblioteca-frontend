@@ -96,6 +96,24 @@ export const routes = [
           ).default,
         }),
       },
+      // Colecciones y los libros de una colección (D-084): pantallas de detalle,
+      // sin barra de navegación inferior.
+      {
+        path: "/collections",
+        lazy: async () => ({
+          Component: (
+            await import("../domains/collections/pages/CollectionsPage/CollectionsPage")
+          ).default,
+        }),
+      },
+      {
+        path: "/collections/:collectionId",
+        lazy: async () => ({
+          Component: (
+            await import("../domains/collections/pages/CollectionPage/CollectionPage")
+          ).default,
+        }),
+      },
       // Editar perfil y sus pasos: pantallas de detalle, sin barra inferior.
       {
         path: "/profile/edit",
