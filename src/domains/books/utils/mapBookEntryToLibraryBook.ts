@@ -24,6 +24,7 @@ export const mapBookEntryToLibraryBook = ({
     acquisitionDate: ejemplar.acquisitionDate,
     notes: ejemplar.notes,
     tags: ejemplar.tags,
+    collectionId: ejemplar.collectionId,
     loan: ejemplar.loan,
   };
 };

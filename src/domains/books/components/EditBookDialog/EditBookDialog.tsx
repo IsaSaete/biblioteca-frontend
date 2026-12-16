@@ -10,12 +10,17 @@ import FullScreenModal from "../../../../components/ui/FullScreenModal/FullScree
 import { getFormErrorMessage } from "../../../auth/utils/getFormErrorMessage";
 import { parseApiError } from "../../../auth/utils/parseApiError";
 import { useFieldValidation } from "../../../auth/hooks/useFieldValidation";
-import { useUpdateEjemplarMutation } from "../../booksApi";
+import {
+  useCreateCollectionMutation,
+  useGetCollectionsQuery,
+  useUpdateEjemplarMutation,
+} from "../../booksApi";
 import type { LibraryBook } from "../../dto/LibraryBook";
 import { buildEditBookRequest } from "../../utils/buildEditBookRequest";
 import { formatLabels, provenanceLabels } from "../../utils/ejemplarOptions";
 import GenresEditor from "../GenresEditor/GenresEditor";
 import { mergePendingTag } from "../../utils/mergePendingTag";
+import CollectionNameDialog from "../../../collections/components/CollectionNameDialog/CollectionNameDialog";
 import TagsEditor from "../TagsEditor/TagsEditor";
 import { editBookSchema } from "../../utils/editBookSchema";
 import type { EditBookFormValues } from "../../utils/editBookSchema";
@@ -44,10 +49,14 @@ const fieldNames: (keyof EditBookFormValues)[] = [
   "location",
   "format",
   "provenance",
+  "collectionId",
   "acquisitionDate",
   "notes",
   "tags",
 ];
+
+// Valor de la opción «Nueva colección…» del desplegable: no es una colección.
+const NEW_COLLECTION = "__new__";
 
 const selectProps = {
   select: { native: true },
@@ -72,6 +81,7 @@ const getDefaultValues = (book: LibraryBook): EditBookFormValues => ({
   location: book.location ?? "",
   format: book.format ?? "",
   provenance: book.provenance ?? "",
+  collectionId: book.collectionId ?? "",
   acquisitionDate: book.acquisitionDate ?? "",
   notes: book.notes ?? "",
   tags: book.tags ?? [],
@@ -104,6 +114,12 @@ const EditBookDialog = ({
   // Lo escrito en «Añadir etiqueta» y no añadido: al guardar cuenta como etiqueta.
   const [pendingTag, setPendingTag] = useState("");
   const [updateEjemplar, { isLoading }] = useUpdateEjemplarMutation();
+  const { data: collections } = useGetCollectionsQuery();
+  const [
+    createCollection,
+    { isLoading: isCreatingCollection, error: collectionError },
+  ] = useCreateCollectionMutation();
+  const [isNamingCollection, setIsNamingCollection] = useState(false);
   // Ref con callback y estable: el contenido del modal llega después del primer
   // renderizado, y así se desplaza una sola vez, no en cada pulsación.
   const ejemplarRef = useCallback(
@@ -246,6 +262,62 @@ const EditBookDialog = ({
             Datos de tu ejemplar
           </Typography>
           <FloatingLabelInput label="Ubicación" {...field("location")} />
+          <Controller
+            control={control}
+            name="collectionId"
+            render={({ field: { value, onChange, onBlur, name, ref } }) => (
+              <>
+                <FloatingLabelInput
+                  label="Colección"
+                  slotProps={selectProps}
+                  select
+                  name={name}
+                  inputRef={ref}
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={(event) => {
+                    // «Nueva colección…» no es un valor: abre la hoja del nombre
+                    // y la elegida es la que se cree.
+                    if (event.target.value === NEW_COLLECTION) {
+                      setIsNamingCollection(true);
+                      return;
+                    }
+                    onChange(event);
+                  }}
+                >
+                  <option value="">Ninguna</option>
+                  {collections?.items.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.name}
+                    </option>
+                  ))}
+                  <option value={NEW_COLLECTION}>＋ Nueva colección…</option>
+                </FloatingLabelInput>
+                <CollectionNameDialog
+                  open={isNamingCollection}
+                  title="Nueva colección"
+                  submitLabel="Crear y elegirla"
+                  pendingLabel="Creando…"
+                  isPending={isCreatingCollection}
+                  errorMessage={
+                    collectionError
+                      ? (parseApiError(collectionError)?.message ??
+                        "No se pudo crear. Inténtalo de nuevo.")
+                      : undefined
+                  }
+                  onSave={(collectionName) =>
+                    void createCollection(collectionName).then((result) => {
+                      if ("data" in result && result.data) {
+                        onChange(result.data.id);
+                        setIsNamingCollection(false);
+                      }
+                    })
+                  }
+                  onCancel={() => setIsNamingCollection(false)}
+                />
+              </>
+            )}
+          />
           <Box sx={pairSx}>
             <FloatingLabelInput
               label="Formato"
