@@ -4,7 +4,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { formatCount } from "../../../../utils/formatCount";
-import CollectionStack from "../CollectionStack/CollectionStack";
+import CollectionMosaic from "../CollectionMosaic/CollectionMosaic";
 
 interface CollectionCardProps {
   to: string;
@@ -49,7 +49,7 @@ const PlusIcon = () => (
   </svg>
 );
 
-// Una colección en la pantalla de colecciones: su pila de portadas, el nombre y
+// Una colección en la pantalla de colecciones: su mosaico de portadas, el nombre y
 // cuántos libros tiene, en su propia tarjeta para que dos colecciones no se
 // toquen. Lleva a los libros de esa colección. El menú ⋯ y el «＋ Añadir libros»
 // son botones hermanos de la tarjeta, no hijos: un botón dentro de un enlace no
@@ -71,7 +71,7 @@ const CollectionCard = ({
         display: "block",
         width: "100%",
         px: 2.5,
-        pt: 3.5,
+        pt: 3,
         pb: 3,
         borderRadius: 2,
         textAlign: "left",
@@ -86,7 +86,7 @@ const CollectionCard = ({
         },
       }}
     >
-      <CollectionStack coverUrls={coverUrls} />
+      <CollectionMosaic coverUrls={coverUrls} />
       <Box sx={{ mt: 2.5, px: 0.5 }}>
         <Typography
           component="span"
@@ -133,10 +133,10 @@ const CollectionCard = ({
         onClick={onAddBooks}
         sx={{
           position: "absolute",
-          top: 14,
+          top: 12,
           left: 10,
           right: 10,
-          height: 118,
+          aspectRatio: "3 / 4",
           flexDirection: "column",
           gap: 1,
           borderRadius: 1.5,
