@@ -16,15 +16,18 @@ export const shareColors: Record<ShareTemplate, ShareColors> = {
     background: light.palette.background.paper,
     text: light.palette.text.primary,
     muted: light.palette.text.secondary,
+    accent: light.palette.primary.main,
   },
   terracotta: {
     background: light.palette.primary.main,
     text: light.palette.primary.contrastText,
     muted: light.palette.primary.contrastText,
+    accent: light.palette.secondary.main,
   },
   night: {
     background: dark.palette.background.default,
     text: dark.palette.text.primary,
     muted: dark.palette.text.secondary,
+    accent: dark.palette.primary.main,
   },
 };
