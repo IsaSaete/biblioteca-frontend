@@ -4,11 +4,12 @@ import { visuallyHidden } from "../../../../utils/visuallyHidden";
 import CollectionsSection from "../../components/CollectionsSection/CollectionsSection";
 import LatestQuotesSection from "../../components/LatestQuotesSection/LatestQuotesSection";
 import RecentBooksSection from "../../components/RecentBooksSection/RecentBooksSection";
+import WishlistSection from "../../components/WishlistSection/WishlistSection";
 import ShakeSuggestion from "../../components/ShakeSuggestion/ShakeSuggestion";
-import StatsSection from "../../components/StatsSection/StatsSection";
 
-// Inicio (HU-32, 34 y 35): libros recientes, colecciones (si hay), últimas citas
-// y tres cifras, en una sola columna. Cada sección carga y falla por su cuenta.
+// Inicio (HU-32 y 34, D-089): libros recientes, últimas citas, colecciones y la
+// lista de deseos (si tiene algo), en una sola columna. Las cifras están ahora en
+// Perfil. Cada sección carga y falla por su cuenta.
 const HomePage = () => {
   useDocumentTitle("Inicio");
 
@@ -29,9 +30,9 @@ const HomePage = () => {
         Inicio
       </Box>
       <RecentBooksSection />
-      <CollectionsSection />
       <LatestQuotesSection />
-      <StatsSection />
+      <CollectionsSection />
+      <WishlistSection />
       <ShakeSuggestion />
     </Box>
   );

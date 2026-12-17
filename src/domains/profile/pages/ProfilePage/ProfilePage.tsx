@@ -1,23 +1,18 @@
-import { useState } from "react";
 import { useNavigate } from "react-router";
-import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import { useLogoutMutation, useMeQuery } from "../../../auth/authApi";
+import { useMeQuery } from "../../../auth/authApi";
 import EmailVerificationNotice from "../../components/EmailVerificationNotice/EmailVerificationNotice";
-import ExportDataRow from "../../components/ExportDataRow/ExportDataRow";
-import ProfileAvatar from "../../components/ProfileAvatar/ProfileAvatar";
-import SettingsGroup from "../../components/SettingsGroup/SettingsGroup";
-import SettingsRow from "../../components/SettingsRow/SettingsRow";
-import LibraryViewSelector from "../../components/LibraryViewSelector/LibraryViewSelector";
-import ThemeSelector from "../../components/ThemeSelector/ThemeSelector";
+import ChangeableAvatar from "../../components/ChangeableAvatar/ChangeableAvatar";
+import ProfileShelf from "../../components/ProfileShelf/ProfileShelf";
+import ProfileStats from "../../components/ProfileStats/ProfileStats";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 
-const PencilIcon = () => (
+const GearIcon = () => (
   <svg
-    width="20"
-    height="20"
+    width="22"
+    height="22"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -26,31 +21,19 @@ const PencilIcon = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
   </svg>
 );
 
-// Índice de cuenta y ajustes (D-032). Solo lo que ya está implementado: las
-// demás filas (Cuenta, descargar datos, eliminar cuenta) se añaden con su
-// función.
+// Perfil (D-089): quién eres (con la foto, que se cambia desde aquí) y tu
+// biblioteca: una balda con los lomos de tus libros y sus cifras. Los ajustes —editar el
+// perfil, tema, privacidad, cuenta— están detrás de la rueda de arriba, en su
+// propia pantalla (`ProfileSettingsPage`).
 const ProfilePage = () => {
   useDocumentTitle("Perfil");
   const navigate = useNavigate();
   const { data } = useMeQuery();
-  const [logout, { isLoading }] = useLogoutMutation();
-  const [hasFailed, setHasFailed] = useState(false);
-  const handleLogout = async () => {
-    setHasFailed(false);
-
-    try {
-      await logout().unwrap();
-      // La marca avisa a la landing de que la sesión ya terminó: ella vacía la
-      // caché cuando esta pantalla ya no está montada.
-      await navigate("/", { replace: true, state: { signedOut: true } });
-    } catch {
-      setHasFailed(true);
-    }
-  };
 
   return (
     <Box
@@ -66,10 +49,10 @@ const ProfilePage = () => {
       }}
     >
       <Box sx={{ display: "grid", justifyItems: "center", gap: 3 }}>
-        {/* El lápiz comparte fila con la foto: su trazo queda a la altura del
+        {/* La rueda comparte fila con la foto: su trazo queda a la altura del
             borde superior de la foto y alineado con el borde derecho de las
-            tarjetas (la caja táctil de 44 px sobresale 14 px por arriba y 12
-            por la derecha, donde el trazo de 20 px deja ese margen vacío). */}
+            tarjetas (la caja táctil de 44 px sobresale por arriba y por la
+            derecha, donde el trazo deja ese margen vacío). */}
         <Box
           sx={{
             position: "relative",
@@ -78,28 +61,26 @@ const ProfilePage = () => {
             width: "100%",
           }}
         >
-          <ProfileAvatar
+          <ChangeableAvatar
             name={data?.user.name ?? ""}
             avatarUrl={data?.user.avatarUrl}
-            size={80}
+            size={104}
           />
-          {data && (
-            <IconButton
-              aria-label="Editar perfil"
-              title="Editar perfil"
-              onClick={() => void navigate("/profile/edit")}
-              sx={{
-                position: "absolute",
-                top: -14,
-                right: -12,
-                width: 44,
-                height: 44,
-                color: "text.secondary",
-              }}
-            >
-              <PencilIcon />
-            </IconButton>
-          )}
+          <IconButton
+            aria-label="Ajustes"
+            title="Ajustes"
+            onClick={() => void navigate("/profile/settings")}
+            sx={{
+              position: "absolute",
+              top: -14,
+              right: -12,
+              width: 44,
+              height: 44,
+              color: "text.secondary",
+            }}
+          >
+            <GearIcon />
+          </IconButton>
         </Box>
         <Box sx={{ minWidth: 0, maxWidth: "100%", textAlign: "center" }}>
           <Typography variant="h6" component="h1" noWrap>
@@ -117,37 +98,10 @@ const ProfilePage = () => {
 
       <EmailVerificationNotice />
 
-      <SettingsGroup title="Preferencias">
-        <LibraryViewSelector />
-        <ThemeSelector />
-      </SettingsGroup>
-
-      <SettingsGroup title="Privacidad y datos">
-        <SettingsRow label="Política de privacidad" to="/privacy" />
-        <SettingsRow label="Términos de uso" to="/terms" />
-        <ExportDataRow />
-      </SettingsGroup>
-
-      <SettingsGroup title="Cuenta">
-        <SettingsRow
-          label={isLoading ? "Cerrando sesión…" : "Cerrar sesión"}
-          isAction
-          onClick={handleLogout}
-          disabled={isLoading}
-        />
-        <SettingsRow
-          label="Eliminar cuenta"
-          isAction
-          isDanger
-          onClick={() => void navigate("/profile/delete-account")}
-        />
-      </SettingsGroup>
-
-      {hasFailed && (
-        <Alert severity="error">
-          No se pudo cerrar la sesión. Inténtalo de nuevo.
-        </Alert>
-      )}
+      <Box sx={{ display: "grid", gap: 1 }}>
+        <ProfileShelf />
+        <ProfileStats />
+      </Box>
     </Box>
   );
 };
