@@ -7,8 +7,6 @@ import Typography from "@mui/material/Typography";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import { parseApiError } from "../../../auth/utils/parseApiError";
 import QuoteActionsMenu from "../../components/QuoteActionsMenu/QuoteActionsMenu";
-import BookCover from "../../../books/components/BookCover/BookCover";
-import { useGetBookQuery } from "../../../books/booksApi";
 import { useGetQuoteQuery } from "../../quotesApi";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { visuallyHidden } from "../../../../utils/visuallyHidden";
@@ -65,11 +63,6 @@ const QuoteDetailPage = () => {
     ? `Cita${quote.book ? ` de ${quote.book.title}` : ""}`
     : undefined;
   useDocumentTitle(pageTitle);
-  // La cita no trae portada (api-contract.md): se toma del libro, que suele
-  // estar ya en caché por la ficha.
-  const { data: book } = useGetBookQuery(quote?.book?.id ?? "", {
-    skip: !quote?.book,
-  });
   // Dónde queda el usuario al salir: la ficha del libro de la cita o, si es una
   // cita sin libro, la pestaña Citas.
   const homePath = quote?.book ? `/library/${quote.book.id}` : "/quotes";
@@ -114,113 +107,98 @@ const QuoteDetailPage = () => {
       );
     }
 
-    return (
-      <Box sx={{ display: "grid", gap: 5 }}>
-        <Box>
-          <Box
-            component="article"
-            sx={{ bgcolor: "background.paper", borderRadius: 1.5, p: 4 }}
-          >
-            <Typography
-              variant="quote"
-              sx={{
-                fontSize: "1.125rem",
-                whiteSpace: "pre-line",
-                overflowWrap: "anywhere",
-              }}
-            >
-              {quote.text}
-            </Typography>
-            {formatQuotePages(quote) && (
-              <Typography
-                color="text.secondary"
-                sx={{ mt: 2, fontSize: "0.875rem" }}
-              >
-                {formatQuotePages(quote)}
-              </Typography>
-            )}
-            {quote.book ? (
-              <Link
-                component={RouterLink}
-                to={`/library/${quote.book.id}`}
-                underline="none"
-                color="inherit"
-                sx={{
-                  mt: 4,
-                  pt: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 3,
-                  borderTop: 1,
-                  borderColor: "divider",
-                }}
-              >
-                <Box sx={{ width: 40, flexShrink: 0 }}>
-                  <BookCover
-                    title={quote.book.title}
-                    coverUrl={book?.coverUrl}
-                    size="small"
-                  />
-                </Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography
-                    sx={{ fontWeight: 700, overflowWrap: "anywhere" }}
-                  >
-                    {quote.book.title}
-                  </Typography>
-                  <Typography
-                    color="text.secondary"
-                    sx={{ fontSize: "0.875rem", overflowWrap: "anywhere" }}
-                  >
-                    {quote.book.authors.join(", ")}
-                  </Typography>
-                </Box>
-                <Box
-                  component="span"
-                  sx={{
-                    flex: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.5,
-                    color: "primary.main",
-                    fontSize: "0.875rem",
-                    fontWeight: 500,
-                  }}
-                >
-                  Ir al libro
-                  <ChevronIcon />
-                </Box>
-              </Link>
-            ) : (
-              quote.source && (
-                <Box
-                  sx={{
-                    mt: 4,
-                    pt: 4,
-                    borderTop: 1,
-                    borderColor: "divider",
-                  }}
-                >
-                  <Typography
-                    color="text.secondary"
-                    sx={{ fontSize: "0.875rem" }}
-                  >
-                    Fuente
-                  </Typography>
-                  <Typography sx={{ overflowWrap: "anywhere" }}>
-                    {quote.source}
-                  </Typography>
-                </Box>
-              )
-            )}
-          </Box>
+    const pages = formatQuotePages(quote);
+    // El recuadro de abajo: el libro (autor y «título · página») o, si la cita
+    // no tiene libro, su fuente y la página.
+    const origin = quote.book
+      ? {
+          top: quote.book.authors.join(", "),
+          bottom: [quote.book.title, pages].filter(Boolean).join(" · "),
+        }
+      : { top: quote.source ?? "", bottom: quote.source ? (pages ?? "") : "" };
+    const originBoxSx = {
+      display: "flex",
+      alignItems: "center",
+      gap: 3,
+      bgcolor: "background.paper",
+      borderRadius: 1.5,
+      px: 3.5,
+      py: 3,
+    } as const;
+    const originText = (
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography
+          sx={{
+            fontSize: "0.8125rem",
+            fontWeight: 500,
+            overflowWrap: "anywhere",
+          }}
+        >
+          {origin.top || (pages ?? "")}
+        </Typography>
+        {origin.bottom && (
           <Typography
             color="text.secondary"
-            sx={{ mt: 2, fontSize: "0.875rem", textAlign: "center" }}
+            sx={{
+              fontSize: "0.8125rem",
+              fontStyle: quote.book ? "italic" : "normal",
+              overflowWrap: "anywhere",
+            }}
           >
-            Guardada el {formatSavedDate(quote.createdAt)}
+            {origin.bottom}
           </Typography>
-        </Box>
+        )}
+      </Box>
+    );
+
+    return (
+      <Box sx={{ display: "grid", gap: 4 }}>
+        <Typography
+          component="article"
+          variant="quote"
+          sx={{
+            fontSize: "1.25rem",
+            lineHeight: 1.55,
+            whiteSpace: "pre-line",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {quote.text}
+        </Typography>
+        {quote.book ? (
+          <Link
+            component={RouterLink}
+            to={`/library/${quote.book.id}`}
+            underline="none"
+            color="inherit"
+            sx={originBoxSx}
+          >
+            {originText}
+            <Box
+              component="span"
+              sx={{
+                flex: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                color: "primary.main",
+                fontSize: "0.8125rem",
+                fontWeight: 500,
+              }}
+            >
+              Ir al libro
+              <ChevronIcon />
+            </Box>
+          </Link>
+        ) : (
+          (quote.source || pages) && <Box sx={originBoxSx}>{originText}</Box>
+        )}
+        <Typography
+          color="text.secondary"
+          sx={{ fontSize: "0.875rem", textAlign: "center" }}
+        >
+          Guardada el {formatSavedDate(quote.createdAt)}
+        </Typography>
       </Box>
     );
   };

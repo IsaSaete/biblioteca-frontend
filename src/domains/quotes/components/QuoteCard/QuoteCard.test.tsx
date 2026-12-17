@@ -35,7 +35,7 @@ describe("Given a quote card", () => {
       const card = screen.getByRole("link");
       expect(screen.getByText("Gabriel García Márquez")).toBeInTheDocument();
       expect(screen.getByText("Cien años de soledad").tagName).toBe("EM");
-      expect(card).toHaveTextContent("Pág. 9");
+      expect(card).toHaveTextContent("p. 9");
     });
   });
 
@@ -70,7 +70,7 @@ describe("Given a quote card", () => {
       expect(screen.getByRole("link")).not.toHaveTextContent(
         "Gabriel García Márquez",
       );
-      expect(screen.getByRole("link")).toHaveTextContent("Pág. 9");
+      expect(screen.getByRole("link")).toHaveTextContent("p. 9");
     });
   });
 });

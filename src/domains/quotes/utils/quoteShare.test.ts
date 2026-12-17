@@ -20,7 +20,7 @@ describe("Given the text to share a quote", () => {
   describe("When the quote has a book and a page", () => {
     it("Then it is quoted with author, title and page", () => {
       expect(buildQuoteShareText(quote)).toBe(
-        "«Muchos años después.»\n\n— Gabriel García Márquez, Cien años de soledad · Pág. 9",
+        "«Muchos años después.»\n\n— Gabriel García Márquez, Cien años de soledad · p. 9",
       );
     });
   });
