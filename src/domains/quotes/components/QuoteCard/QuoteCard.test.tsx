@@ -127,3 +127,19 @@ describe("Given a quote card for a search", () => {
     });
   });
 });
+
+describe("Given a long quote whose match is beyond the visible lines", () => {
+  describe("When it is shown for a search", () => {
+    it("Then the card starts near the match, with an ellipsis, and marks it", () => {
+      const long: Quote = {
+        ...quote,
+        text: `${"palabra ".repeat(40)}y entonces el amor llegó sin avisar.`,
+      };
+
+      renderCard(long, true, "amor");
+
+      expect(screen.getByText("amor").tagName).toBe("MARK");
+      expect(screen.getByRole("link")).toHaveTextContent(/^…/);
+    });
+  });
+});

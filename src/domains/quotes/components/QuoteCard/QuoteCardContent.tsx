@@ -2,10 +2,14 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Highlighted from "../../../../components/ui/Highlighted/Highlighted";
 import type { Quote } from "../../dto/Quote";
+import { excerptAroundMatch } from "../../../../utils/excerptAroundMatch";
 import { formatQuoteDate } from "../../utils/formatQuoteDate";
 import { formatQuotePages } from "../../utils/formatQuotePages";
 import BookReference from "../BookReference/BookReference";
 import { referenceLineSx } from "../BookReference/referenceLineSx";
+
+// Cuánto texto cabe a la vista en la tarjeta (tres líneas), aproximadamente.
+const CARD_VISIBLE_CHARS = 120;
 
 interface QuoteCardContentProps {
   quote: Quote;
@@ -83,7 +87,14 @@ const QuoteCardContent = ({
           mb: hasFooter ? 3 : 0,
         }}
       >
-        <Highlighted text={quote.text} query={highlight} />
+        <Highlighted
+          text={
+            highlight
+              ? excerptAroundMatch(quote.text, highlight, CARD_VISIBLE_CHARS)
+              : quote.text
+          }
+          query={highlight}
+        />
       </Typography>
       {hasFooter && (
         <Box

@@ -14,6 +14,7 @@ import { useDebouncedValue } from "../../../domains/books/hooks/useDebouncedValu
 import { useHasCamera } from "../../../domains/books/hooks/useHasCamera";
 import type { Quote } from "../../../domains/quotes/dto/Quote";
 import { useGetQuotesQuery } from "../../../domains/quotes/quotesApi";
+import { excerptAroundMatch } from "../../../utils/excerptAroundMatch";
 import { normalizeText } from "../../../utils/normalizeText";
 import { useOpenAddBookModal } from "../useOpenAddBookModal";
 import Highlighted from "../../ui/Highlighted/Highlighted";
@@ -24,6 +25,8 @@ const SEARCH_DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
 const MAX_SUGGESTIONS = 5;
 const MAX_QUOTE_SUGGESTIONS = 3;
+// Lo que cabe a la vista de una cita sugerida (dos líneas), aproximadamente.
+const SUGGESTION_VISIBLE_CHARS = 70;
 const SEARCH_LABEL = "Buscar en tu biblioteca";
 // Buscador y botón de escaneo miden lo mismo.
 const BAR_HEIGHT = 48;
@@ -110,7 +113,10 @@ const QuoteSuggestion = ({ quote, query }: { quote: Quote; query: string }) => {
           fontSize: "0.9375rem",
         }}
       >
-        <Highlighted text={quote.text} query={query} />
+        <Highlighted
+          text={excerptAroundMatch(quote.text, query, SUGGESTION_VISIBLE_CHARS)}
+          query={query}
+        />
       </Typography>
       {origin && (
         <Typography
