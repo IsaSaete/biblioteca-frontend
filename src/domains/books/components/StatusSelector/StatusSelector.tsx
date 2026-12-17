@@ -54,7 +54,9 @@ const StatusSelector = ({
         display: "grid",
         gridTemplateColumns: `repeat(${options.length}, 1fr)`,
         p: "3px",
-        borderRadius: 3,
+        // 12 px, como las tarjetas de la ficha; el segmento de dentro, 9 px (12 menos
+        // los 3 del margen) para que sean concéntricos.
+        borderRadius: 1.5,
         bgcolor: "action.selected",
         opacity: disabled ? 0.6 : 1,
       }}
@@ -122,7 +124,7 @@ const StatusSelector = ({
               },
               minHeight: 44,
               px: 1,
-              borderRadius: 2.5,
+              borderRadius: "9px",
               fontSize: "0.875rem",
               fontWeight: 600,
               color: "text.secondary",

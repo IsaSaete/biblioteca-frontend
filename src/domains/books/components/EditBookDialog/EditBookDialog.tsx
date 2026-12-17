@@ -195,6 +195,121 @@ const EditBookDialog = ({
           </Typography>
         </Box>
         {formError && <Alert severity="error">{formError}</Alert>}
+        <Box component="fieldset" ref={ejemplarRef} sx={fieldsetSx}>
+          <Typography component="legend" sx={legendSx}>
+            Datos de tu ejemplar
+          </Typography>
+          <Controller
+            control={control}
+            name="collectionId"
+            render={({ field: { value, onChange, onBlur, name, ref } }) => (
+              <>
+                <FloatingLabelInput
+                  label="Colección"
+                  slotProps={selectProps}
+                  select
+                  name={name}
+                  inputRef={ref}
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={(event) => {
+                    // «Nueva colección…» no es un valor: abre la hoja del nombre
+                    // y la elegida es la que se cree.
+                    if (event.target.value === NEW_COLLECTION) {
+                      setIsNamingCollection(true);
+                      return;
+                    }
+                    onChange(event);
+                  }}
+                >
+                  <option value="">Ninguna</option>
+                  {collections?.items.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.name}
+                    </option>
+                  ))}
+                  <option value={NEW_COLLECTION}>＋ Nueva colección…</option>
+                </FloatingLabelInput>
+                <CollectionNameDialog
+                  open={isNamingCollection}
+                  title="Nueva colección"
+                  submitLabel="Crear y elegirla"
+                  pendingLabel="Creando…"
+                  isPending={isCreatingCollection}
+                  errorMessage={
+                    collectionError
+                      ? (parseApiError(collectionError)?.message ??
+                        "No se pudo crear. Inténtalo de nuevo.")
+                      : undefined
+                  }
+                  onSave={(collectionName) =>
+                    void createCollection(collectionName).then((result) => {
+                      if ("data" in result && result.data) {
+                        onChange(result.data.id);
+                        setIsNamingCollection(false);
+                      }
+                    })
+                  }
+                  onCancel={() => setIsNamingCollection(false)}
+                />
+              </>
+            )}
+          />
+          <Controller
+            control={control}
+            name="tags"
+            render={({ field: { value, onChange } }) => (
+              <TagsEditor
+                tags={value}
+                suggestions={tagSuggestions}
+                onChange={onChange}
+                text={pendingTag}
+                onTextChange={setPendingTag}
+                disabled={isLoading}
+              />
+            )}
+          />
+          <FloatingLabelInput label="Ubicación" {...field("location")} />
+          <Box sx={pairSx}>
+            <FloatingLabelInput
+              label="Formato"
+              slotProps={selectProps}
+              select
+              {...field("format")}
+            >
+              <option value="" />
+              {Object.entries(formatLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </FloatingLabelInput>
+            <FloatingLabelInput
+              label="Cómo lo conseguí"
+              slotProps={selectProps}
+              select
+              {...field("provenance")}
+            >
+              <option value="" />
+              {Object.entries(provenanceLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </FloatingLabelInput>
+          </Box>
+          <FloatingLabelInput
+            label="Fecha de adquisición"
+            type="date"
+            {...field("acquisitionDate")}
+          />
+          <FloatingLabelInput
+            label="Notas"
+            multiline
+            minRows={3}
+            {...field("notes")}
+          />
+        </Box>
         <Box component="fieldset" sx={fieldsetSx}>
           <Typography component="legend" sx={legendSx}>
             Datos del libro
@@ -256,121 +371,6 @@ const EditBookDialog = ({
               {...field("synopsis")}
             />
           </Box>
-        </Box>
-        <Box component="fieldset" ref={ejemplarRef} sx={fieldsetSx}>
-          <Typography component="legend" sx={legendSx}>
-            Datos de tu ejemplar
-          </Typography>
-          <FloatingLabelInput label="Ubicación" {...field("location")} />
-          <Controller
-            control={control}
-            name="collectionId"
-            render={({ field: { value, onChange, onBlur, name, ref } }) => (
-              <>
-                <FloatingLabelInput
-                  label="Colección"
-                  slotProps={selectProps}
-                  select
-                  name={name}
-                  inputRef={ref}
-                  value={value}
-                  onBlur={onBlur}
-                  onChange={(event) => {
-                    // «Nueva colección…» no es un valor: abre la hoja del nombre
-                    // y la elegida es la que se cree.
-                    if (event.target.value === NEW_COLLECTION) {
-                      setIsNamingCollection(true);
-                      return;
-                    }
-                    onChange(event);
-                  }}
-                >
-                  <option value="">Ninguna</option>
-                  {collections?.items.map((collection) => (
-                    <option key={collection.id} value={collection.id}>
-                      {collection.name}
-                    </option>
-                  ))}
-                  <option value={NEW_COLLECTION}>＋ Nueva colección…</option>
-                </FloatingLabelInput>
-                <CollectionNameDialog
-                  open={isNamingCollection}
-                  title="Nueva colección"
-                  submitLabel="Crear y elegirla"
-                  pendingLabel="Creando…"
-                  isPending={isCreatingCollection}
-                  errorMessage={
-                    collectionError
-                      ? (parseApiError(collectionError)?.message ??
-                        "No se pudo crear. Inténtalo de nuevo.")
-                      : undefined
-                  }
-                  onSave={(collectionName) =>
-                    void createCollection(collectionName).then((result) => {
-                      if ("data" in result && result.data) {
-                        onChange(result.data.id);
-                        setIsNamingCollection(false);
-                      }
-                    })
-                  }
-                  onCancel={() => setIsNamingCollection(false)}
-                />
-              </>
-            )}
-          />
-          <Box sx={pairSx}>
-            <FloatingLabelInput
-              label="Formato"
-              slotProps={selectProps}
-              select
-              {...field("format")}
-            >
-              <option value="" />
-              {Object.entries(formatLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </FloatingLabelInput>
-            <FloatingLabelInput
-              label="Cómo lo conseguí"
-              slotProps={selectProps}
-              select
-              {...field("provenance")}
-            >
-              <option value="" />
-              {Object.entries(provenanceLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </FloatingLabelInput>
-          </Box>
-          <FloatingLabelInput
-            label="Fecha de adquisición"
-            type="date"
-            {...field("acquisitionDate")}
-          />
-          <Controller
-            control={control}
-            name="tags"
-            render={({ field: { value, onChange } }) => (
-              <TagsEditor
-                tags={value}
-                suggestions={tagSuggestions}
-                onChange={onChange}
-                text={pendingTag}
-                onTextChange={setPendingTag}
-                disabled={isLoading}
-              />
-            )}
-          />
-          <FloatingLabelInput
-            label="Notas"
-            multiline
-            minRows={3}
-            {...field("notes")}
-          />
         </Box>
         <Box sx={{ display: "grid", gap: 2 }}>
           <Button type="submit" fullWidth disabled={isLoading}>
