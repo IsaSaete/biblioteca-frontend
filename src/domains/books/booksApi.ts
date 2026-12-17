@@ -5,6 +5,7 @@ import type { Collection } from "../collections/dto/Collection";
 import type { GetCollectionsResponse } from "../collections/dto/GetCollectionsResponse";
 import type { CreateBookRequest } from "./dto/CreateBookRequest";
 import type { ExternalBook } from "./dto/ExternalBook";
+import type { GetBookGenresResponse } from "./dto/GetBookGenresResponse";
 import type { GetBookTagsResponse } from "./dto/GetBookTagsResponse";
 import type { GetBooksParams } from "./dto/GetBooksParams";
 import type { GetBooksResponse } from "./dto/GetBooksResponse";
@@ -23,13 +24,14 @@ export interface BooksPage {
 }
 
 // Los parámetros de `GET /books` como cadena de consulta. Las etiquetas van
-// repetidas (`tag=a&tag=b`), que es lo que espera el contrato: el objeto
+// repetidas (`tag=a&tag=b`) y los géneros también (`genre=a&genre=b`), que es lo
+// que espera el contrato: el objeto
 // `params` de RTK Query las uniría con comas.
 export const toBooksQueryString = (params: GetBooksParams | void): string => {
   const search = new URLSearchParams();
 
   for (const [key, value] of Object.entries(params ?? {})) {
-    if (key === "tags" || value === undefined) {
+    if (key === "tags" || key === "genres" || value === undefined) {
       continue;
     }
 
@@ -37,6 +39,10 @@ export const toBooksQueryString = (params: GetBooksParams | void): string => {
   }
   for (const tag of params?.tags ?? []) {
     search.append("tag", tag);
+  }
+
+  for (const genre of params?.genres ?? []) {
+    search.append("genre", genre);
   }
 
   const text = search.toString();
@@ -97,6 +103,10 @@ export const booksApi = createApi({
       invalidatesTags: ["Collection", "Book"],
     }),
     // Alimenta el selector de etiquetas del filtro: solo las que están en uso.
+    getBookGenres: builder.query<GetBookGenresResponse, void>({
+      query: () => "/books/genres",
+      providesTags: ["Book"],
+    }),
     getBookTags: builder.query<GetBookTagsResponse, void>({
       query: () => "/books/tags",
       providesTags: ["Book"],
@@ -187,6 +197,7 @@ export const {
   useCreateCollectionMutation,
   useRenameCollectionMutation,
   useDeleteCollectionMutation,
+  useGetBookGenresQuery,
   useGetBookTagsQuery,
   useGetBookQuery,
   useLazyGetRandomBookQuery,

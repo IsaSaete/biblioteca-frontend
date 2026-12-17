@@ -16,6 +16,7 @@ describe("Given the library filters in the URL", () => {
         lent: false,
         untagged: false,
         tags: [],
+        genres: [],
       });
       expect(hasActiveFilters(filters)).toBe(false);
       expect(toBooksParams(filters)).toBeUndefined();
@@ -128,6 +129,46 @@ describe("Given the lent filter in the URL", () => {
 
       expect(filters.lent).toBe(false);
       expect(toBooksParams(filters)).toBeUndefined();
+    });
+  });
+});
+
+describe("Given the genre filters in the URL", () => {
+  describe("When the URL has repeated genres", () => {
+    it("Then they are read, sent to the API and written back, in the same order", () => {
+      const filters = parseLibraryFilters(
+        new URLSearchParams("genre=Poes%C3%ADa&genre=Terror"),
+      );
+
+      expect(filters.genres).toEqual(["Poesía", "Terror"]);
+      expect(hasActiveFilters(filters)).toBe(true);
+      expect(toBooksParams(filters)).toEqual({ genres: ["Poesía", "Terror"] });
+      expect(toSearchParams(filters).getAll("genre")).toEqual([
+        "Poesía",
+        "Terror",
+      ]);
+    });
+  });
+
+  describe("When the URL has empty, repeated or too many genres", () => {
+    it("Then empty ones and repeats (ignoring case) are dropped and only three are kept", () => {
+      const filters = parseLibraryFilters(
+        new URLSearchParams(
+          "genre=&genre=Terror&genre=terror&genre=Humor&genre=Poesía&genre=Teatro",
+        ),
+      );
+
+      expect(filters.genres).toEqual(["Terror", "Humor", "Poesía"]);
+    });
+  });
+
+  describe("When genres are combined with «Sin catalogar»", () => {
+    it("Then both are kept, because the contract only separates untagged from tags", () => {
+      const filters = parseLibraryFilters(
+        new URLSearchParams("untagged=true&genre=Terror"),
+      );
+
+      expect(filters).toMatchObject({ untagged: true, genres: ["Terror"] });
     });
   });
 });
