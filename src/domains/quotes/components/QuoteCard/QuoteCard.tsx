@@ -13,6 +13,8 @@ interface QuoteCardProps {
   showBook?: boolean;
   // Sin fondo ni esquinas propias, para vivir dentro de otra tarjeta.
   embedded?: boolean;
+  // Lo buscado, para marcarlo (D-088).
+  highlight?: string;
 }
 
 // Tarjeta de cita: el contenido (ver QuoteCardContent) dentro de un enlace a
@@ -22,6 +24,7 @@ const QuoteCard = ({
   quote,
   showBook = true,
   embedded = false,
+  highlight,
 }: QuoteCardProps) => (
   <Box sx={{ position: "relative", height: "100%" }}>
     <Link
@@ -31,7 +34,12 @@ const QuoteCard = ({
       color="inherit"
       sx={quoteCardSx(embedded)}
     >
-      <QuoteCardContent quote={quote} showBook={showBook} reserveMenuSpace />
+      <QuoteCardContent
+        quote={quote}
+        showBook={showBook}
+        reserveMenuSpace
+        highlight={highlight}
+      />
     </Link>
     <QuoteActionsMenu
       quote={quote}

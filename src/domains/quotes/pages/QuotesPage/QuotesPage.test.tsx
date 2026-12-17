@@ -644,9 +644,14 @@ describe("Given the quotes page with a search in the URL", () => {
 
       renderRoutes(routes, ["/quotes?search=guerra"]);
 
-      expect(
-        await screen.findByText("La guerra es la paz"),
-      ).toBeInTheDocument();
+      // La palabra buscada va marcada, así que el texto se parte en trozos.
+      expect(await screen.findByText("guerra")).toHaveProperty(
+        "tagName",
+        "MARK",
+      );
+      expect(screen.getByRole("list", { name: "Citas" })).toHaveTextContent(
+        "La guerra es la paz",
+      );
       expect(searches).toContain("guerra");
       expect(searches).not.toContain(null);
     });
