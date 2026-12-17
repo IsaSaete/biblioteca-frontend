@@ -82,7 +82,7 @@ Trunk Based Development. Ramas: `feature/`, `refactor/`, `bugfix/` + kebab-case,
 
 Una historia se considera terminada cuando, y solo cuando:
 
-- [ ] Los tests pasan (`npm run test`) y cubren la lógica propia del cambio (no se exige test para código puramente presentacional).
+- [ ] Los tests que afectan al cambio pasan en local y cubren su lógica propia (no se exige test para código puramente presentacional); la batería completa pasa en GitHub Actions.
 - [ ] `npm run lint` y `npm run typecheck` sin errores.
 - [ ] Sin ningún `any` nuevo.
 - [ ] Las llamadas a la API (rutas, parámetros, tipos de request/response) coinciden exactamente con `api-contract.md`; si algo no está contemplado, se detiene y se solicita confirmación humana.
