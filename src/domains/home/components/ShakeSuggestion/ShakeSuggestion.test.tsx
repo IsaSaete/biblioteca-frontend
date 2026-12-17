@@ -86,7 +86,7 @@ describe("Given the shake suggestion on the home screen", () => {
       expect(dialog).toHaveTextContent("Cien años de soledad");
       expect(dialog).toHaveTextContent("Gabriel García Márquez");
       expect(dialog).toHaveTextContent(quote.text);
-      expect(dialog).toHaveTextContent("Pág. 9");
+      expect(dialog).toHaveTextContent("p. 9");
     });
 
     it("Then a book without quotes is suggested without a quote", async () => {
@@ -102,7 +102,7 @@ describe("Given the shake suggestion on the home screen", () => {
       await shakeThePhone();
 
       await screen.findByText("Cien años de soledad");
-      expect(screen.queryByText(/Pág\./)).not.toBeInTheDocument();
+      expect(screen.queryByText(/\bpp?\. \d/)).not.toBeInTheDocument();
     });
 
     it("Then Otro asks for another one, excluding the last", async () => {

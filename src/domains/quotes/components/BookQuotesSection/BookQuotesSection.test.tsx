@@ -51,7 +51,7 @@ describe("Given the quotes section of a book", () => {
         await screen.findByRole("heading", { name: "Citas (2)" }),
       ).toBeInTheDocument();
       expect(screen.getByText("La guerra es la paz.")).toBeInTheDocument();
-      expect(screen.getByText("Pág. 9")).toBeInTheDocument();
+      expect(screen.getByText("p. 9")).toBeInTheDocument();
       expect(
         screen.queryByText("Otra cita más antigua."),
       ).not.toBeInTheDocument();
