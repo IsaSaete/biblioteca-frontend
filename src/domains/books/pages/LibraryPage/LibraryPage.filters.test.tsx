@@ -32,22 +32,33 @@ const tagsResponse = {
   untaggedCount: 1,
 };
 
+const genresResponse = {
+  items: [
+    { genre: "Poesía", count: 2 },
+    { genre: "Ciencia ficción", count: 1 },
+  ],
+};
+
 // El servidor simulado responde según el filtro: 3 libros sin filtrar, 2 con
-// una etiqueta, 1 con favoritos o sin catalogar.
+// una etiqueta o un género, 1 con favoritos o sin catalogar.
 const mockLibrary = (tags: Record<string, unknown> = tagsResponse) => {
   const requests: URLSearchParams[] = [];
   server.use(
     http.get(`${baseUrl}/books/tags`, () => HttpResponse.json(tags)),
+    http.get(`${baseUrl}/books/genres`, () =>
+      HttpResponse.json(genresResponse),
+    ),
     http.get(`${baseUrl}/books`, ({ request }) => {
       const params = new URL(request.url).searchParams;
       requests.push(params);
-      const total = params.get("tag")
-        ? 2
-        : params.get("favorite") === "true" ||
-            params.get("untagged") === "true" ||
-            params.get("lent") === "true"
-          ? 1
-          : 3;
+      const total =
+        params.get("tag") || params.get("genre")
+          ? 2
+          : params.get("favorite") === "true" ||
+              params.get("untagged") === "true" ||
+              params.get("lent") === "true"
+            ? 1
+            : 3;
       return HttpResponse.json({
         items: Array.from({ length: total }, (_, i) => entry(i + 1)),
         nextCursor: null,
@@ -629,6 +640,185 @@ describe("Given the lent filter of the library", () => {
       );
 
       expect(router.state.location.search).toBe("");
+    });
+  });
+});
+
+const openGenres = async (
+  user: ReturnType<typeof renderRoutes>["user"],
+  sheet: HTMLElement,
+) => {
+  await user.click(
+    await within(sheet).findByRole("button", { name: /^Géneros/ }),
+  );
+};
+
+describe("Given the genre filter of the library", () => {
+  describe("When the user opens the filters", () => {
+    it("Then «Géneros» starts folded and lists the genres in use with their count when opened", async () => {
+      mockLibrary();
+
+      const { user } = renderRoutes(routes, ["/library"]);
+      const sheet = await openFilters(user);
+
+      expect(
+        within(sheet).queryByRole("button", { name: "Poesía 2" }),
+      ).not.toBeInTheDocument();
+
+      await openGenres(user, sheet);
+
+      expect(
+        await within(sheet).findByRole("button", { name: "Poesía 2" }),
+      ).toBeInTheDocument();
+      expect(
+        within(sheet).getByRole("button", { name: "Ciencia ficción 1" }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When the user taps a genre", () => {
+    it("Then it goes to the URL and the request, shows in the summary and in a chip, and tapping it again removes it", async () => {
+      const requests = mockLibrary();
+
+      const { user, router } = renderRoutes(routes, ["/library"]);
+      const sheet = await openFilters(user);
+      await openGenres(user, sheet);
+      await user.click(
+        await within(sheet).findByRole("button", { name: "Poesía 2" }),
+      );
+
+      expect(
+        new URLSearchParams(router.state.location.search).getAll("genre"),
+      ).toEqual(["Poesía"]);
+      await waitFor(() =>
+        expect(requests.some((p) => p.get("genre") === "Poesía")).toBe(true),
+      );
+      expect(
+        within(sheet).getByRole("button", { name: /^Géneros.*Poesía/ }),
+      ).toBeInTheDocument();
+
+      await user.click(
+        await within(sheet).findByRole("button", { name: "Ver 2 libros" }),
+      );
+      await user.click(
+        await screen.findByRole("button", { name: "Quitar el filtro Poesía" }),
+      );
+
+      expect(router.state.location.search).toBe("");
+    });
+  });
+
+  describe("When the user chooses two genres", () => {
+    it("Then both are sent and the summary counts them", async () => {
+      const requests = mockLibrary();
+
+      const { user, router } = renderRoutes(routes, ["/library"]);
+      const sheet = await openFilters(user);
+      await openGenres(user, sheet);
+      await user.click(
+        await within(sheet).findByRole("button", { name: "Poesía 2" }),
+      );
+      await user.click(
+        within(sheet).getByRole("button", { name: "Ciencia ficción 1" }),
+      );
+
+      expect(
+        new URLSearchParams(router.state.location.search).getAll("genre"),
+      ).toEqual(["Poesía", "Ciencia ficción"]);
+      await waitFor(() =>
+        expect(requests.some((p) => p.getAll("genre").length === 2)).toBe(true),
+      );
+      expect(
+        within(sheet).getByRole("button", { name: /^Géneros.*2 elegidos/ }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When the user has chosen three genres", () => {
+    it("Then the rest cannot be chosen and the sheet says why", async () => {
+      mockLibrary();
+      server.use(
+        http.get(`${baseUrl}/books/genres`, () =>
+          HttpResponse.json({
+            items: ["Terror", "Humor", "Poesía", "Teatro"].map((genre) => ({
+              genre,
+              count: 1,
+            })),
+          }),
+        ),
+      );
+
+      const { user } = renderRoutes(routes, [
+        "/library?genre=Terror&genre=Humor&genre=Poesía",
+      ]);
+      const sheet = await openFilters(user);
+      await openGenres(user, sheet);
+
+      expect(
+        await within(sheet).findByRole("button", { name: "Teatro 1" }),
+      ).toBeDisabled();
+      expect(
+        within(sheet).getByText("Puedes elegir hasta 3 géneros."),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When the library is opened already filtered by a genre", () => {
+    it("Then it asks for that genre and the button counts one filter", async () => {
+      const requests = mockLibrary();
+
+      renderRoutes(routes, ["/library?genre=Poes%C3%ADa"]);
+
+      expect(
+        await screen.findByRole("button", { name: /^Filtros.*1/ }),
+      ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(requests.some((p) => p.get("genre") === "Poesía")).toBe(true),
+      );
+    });
+  });
+
+  describe("When the user has no genres yet", () => {
+    it("Then the sheet explains where they come from", async () => {
+      mockLibrary();
+      server.use(
+        http.get(`${baseUrl}/books/genres`, () =>
+          HttpResponse.json({ items: [] }),
+        ),
+      );
+
+      const { user } = renderRoutes(routes, ["/library"]);
+      const sheet = await openFilters(user);
+      await openGenres(user, sheet);
+
+      expect(
+        await within(sheet).findByText(/Aún no tienes géneros/),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When the genres fail to load", () => {
+    it("Then the sheet shows an error with a retry", async () => {
+      mockLibrary();
+      server.use(
+        http.get(`${baseUrl}/books/genres`, () =>
+          HttpResponse.json(
+            { error: { code: "INTERNAL", message: "Error" } },
+            { status: 500 },
+          ),
+        ),
+      );
+
+      const { user } = renderRoutes(routes, ["/library"]);
+      const sheet = await openFilters(user);
+      await openGenres(user, sheet);
+
+      expect(
+        await within(sheet).findByText("No hemos podido cargar tus géneros."),
+      ).toBeInTheDocument();
+      expect(
+        within(sheet).getByRole("button", { name: "Reintentar" }),
+      ).toBeInTheDocument();
     });
   });
 });

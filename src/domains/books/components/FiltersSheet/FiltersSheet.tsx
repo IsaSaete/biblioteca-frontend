@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
@@ -10,15 +9,17 @@ import FloatingLabelInput from "../../../../components/ui/FloatingLabelInput/Flo
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import SheetOption from "../../../../components/ui/SheetOption/SheetOption";
 import { normalizeText } from "../../../../utils/normalizeText";
-import { useGetBookTagsQuery } from "../../booksApi";
+import { useGetBookGenresQuery, useGetBookTagsQuery } from "../../booksApi";
 import { capitalizeWords } from "../../utils/capitalizeFirst";
 import { getShowLabel } from "../../utils/getShowLabel";
 import {
   hasActiveFilters,
+  MAX_GENRE_FILTERS,
   MAX_TAG_FILTERS,
   NO_FILTERS,
 } from "../../utils/libraryFilters";
 import type { LibraryFilterSelection } from "../../utils/libraryFilters";
+import CollapsibleFilterSection from "./CollapsibleFilterSection";
 
 // Con más etiquetas que estas, aparece un buscador para no depender del scroll.
 const SEARCH_THRESHOLD = 12;
@@ -34,12 +35,12 @@ interface FiltersSheetProps {
   onClose: () => void;
 }
 
-// Hoja «Filtros» de Biblioteca (HU-12): Favoritos (un interruptor), todas las
-// etiquetas en uso (en lista, con su número) y «Sin catalogar», juntos en una
-// sola hoja. Los filtros se
-// aplican al tocar cada fila; «Ver X libros» solo cierra la hoja. Se pueden elegir hasta
-// 5 etiquetas (el libro debe tener todas) y «Sin catalogar» no se combina con
-// ellas. Favoritos se combina con cualquiera.
+// Hoja «Filtros» de Biblioteca (HU-12): Favoritos y Prestados (interruptores),
+// los géneros en uso y todas las etiquetas en uso (en lista, con su número) y
+// «Sin catalogar», juntos en una sola hoja. Los filtros se aplican al tocar cada
+// fila; «Ver X libros» solo cierra la hoja. Se pueden elegir hasta 5 etiquetas
+// y hasta 3 géneros (el libro debe tener todos) y «Sin catalogar» no se combina
+// con las etiquetas. Favoritos y Prestados se combinan con cualquiera.
 const FiltersSheet = ({
   open,
   anchorEl,
@@ -52,9 +53,12 @@ const FiltersSheet = ({
   // La sección «Etiquetas» se abre plegada siempre: con muchas etiquetas
   // ocuparía la hoja entera y escondería el resto de filtros.
   const [isTagsOpen, setIsTagsOpen] = useState(false);
+  const [isGenresOpen, setIsGenresOpen] = useState(false);
   const { data, isLoading, isError, refetch } = useGetBookTagsQuery(undefined, {
     skip: !open,
   });
+  const genresQuery = useGetBookGenresQuery(undefined, { skip: !open });
+  const genres = genresQuery.data?.items ?? [];
   const tags = data?.items ?? [];
   const untaggedCount = data?.untaggedCount ?? 0;
   const isSearching = query.trim() !== "";
@@ -65,6 +69,15 @@ const FiltersSheet = ({
   const isTagSelected = (tag: string) =>
     selection.tags.some((other) => normalizeText(other) === normalizeText(tag));
   const isTagLimitReached = selection.tags.length >= MAX_TAG_FILTERS;
+  const isGenreSelected = (genre: string) =>
+    selection.genres.some(
+      (other) => normalizeText(other) === normalizeText(genre),
+    );
+  const isGenreLimitReached = selection.genres.length >= MAX_GENRE_FILTERS;
+  const genresSummary =
+    selection.genres.length > 1
+      ? `${selection.genres.length} elegidos`
+      : (selection.genres[0] ?? "");
   const tagsSummary = selection.untagged
     ? "Sin catalogar"
     : selection.tags.length > 0
@@ -76,6 +89,7 @@ const FiltersSheet = ({
   const close = () => {
     setQuery("");
     setIsTagsOpen(false);
+    setIsGenresOpen(false);
     onClose();
   };
 
@@ -90,6 +104,69 @@ const FiltersSheet = ({
         : [...selection.tags, tag],
       untagged: false,
     });
+
+  // Se pueden elegir varios: el libro debe tenerlos todos.
+  const toggleGenre = (genre: string, isSelected: boolean) =>
+    onChange({
+      ...selection,
+      genres: isSelected
+        ? selection.genres.filter(
+            (other) => normalizeText(other) !== normalizeText(genre),
+          )
+        : [...selection.genres, genre],
+    });
+
+  const renderGenres = () => {
+    if (genresQuery.isLoading) {
+      return (
+        <Typography color="text.secondary">Cargando tus géneros…</Typography>
+      );
+    }
+
+    if (genresQuery.isError || !genresQuery.data) {
+      return (
+        <InlineError
+          message="No hemos podido cargar tus géneros."
+          onRetry={() => void genresQuery.refetch()}
+        />
+      );
+    }
+
+    if (genres.length === 0) {
+      return (
+        <Typography color="text.secondary">
+          Aún no tienes géneros. Se añaden al guardar un libro o desde su
+          editor.
+        </Typography>
+      );
+    }
+
+    return (
+      <Box sx={{ display: "grid", gap: 3 }}>
+        <Box sx={{ display: "grid" }}>
+          {genres.map((item) => {
+            const isSelected = isGenreSelected(item.genre);
+
+            return (
+              <SheetOption
+                key={item.genre}
+                label={item.genre}
+                count={item.count}
+                selected={isSelected}
+                disabled={!isSelected && isGenreLimitReached}
+                onClick={() => toggleGenre(item.genre, isSelected)}
+              />
+            );
+          })}
+        </Box>
+        {isGenreLimitReached && (
+          <Typography color="text.secondary" sx={{ fontSize: "0.875rem" }}>
+            Puedes elegir hasta {MAX_GENRE_FILTERS} géneros.
+          </Typography>
+        )}
+      </Box>
+    );
+  };
 
   const renderTags = () => {
     if (isLoading) {
@@ -210,62 +287,22 @@ const FiltersSheet = ({
           control={<Switch />}
           sx={{ m: 0, px: 2, minHeight: 48, justifyContent: "space-between" }}
         />
-        <Box>
-          <ButtonBase
-            aria-expanded={isTagsOpen}
-            onClick={() => setIsTagsOpen(!isTagsOpen)}
-            sx={{
-              width: "100%",
-              minHeight: 48,
-              px: 2,
-              borderRadius: 1.5,
-              justifyContent: "space-between",
-              textAlign: "left",
-              "&.Mui-focusVisible": {
-                outline: "2px solid",
-                outlineColor: "primary.main",
-                outlineOffset: 2,
-              },
-            }}
-          >
-            <Typography component="span">
-              Etiquetas
-              {tagsSummary && (
-                <Box component="span" sx={{ ml: 2, color: "primary.main" }}>
-                  · {tagsSummary}
-                </Box>
-              )}
-            </Typography>
-            {/* Ocupa el ancho de un interruptor y la flecha va pegada a su
-                borde derecho: queda alineada con el final de los interruptores
-                de Favoritos y Prestados. */}
-            <Box
-              component="span"
-              sx={{
-                width: 58,
-                pr: "12px",
-                display: "flex",
-                justifyContent: "flex-end",
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ transform: isTagsOpen ? "rotate(180deg)" : "none" }}
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </Box>
-          </ButtonBase>
-          {isTagsOpen && renderTags()}
-        </Box>
+        <CollapsibleFilterSection
+          title="Géneros"
+          summary={genresSummary}
+          isOpen={isGenresOpen}
+          onToggle={() => setIsGenresOpen(!isGenresOpen)}
+        >
+          {renderGenres()}
+        </CollapsibleFilterSection>
+        <CollapsibleFilterSection
+          title="Etiquetas"
+          summary={tagsSummary}
+          isOpen={isTagsOpen}
+          onToggle={() => setIsTagsOpen(!isTagsOpen)}
+        >
+          {renderTags()}
+        </CollapsibleFilterSection>
       </Box>
       <Box sx={{ display: "grid", gap: 1, pt: 4 }}>
         <Button onClick={close} sx={{ minHeight: 48 }}>
