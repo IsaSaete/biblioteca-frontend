@@ -5,11 +5,13 @@ import { server } from "../../../../test/server";
 import ChangeEmailPage from "../ChangeEmailPage/ChangeEmailPage";
 import ChangePasswordPage from "../ChangePasswordPage/ChangePasswordPage";
 import ProfilePage from "../ProfilePage/ProfilePage";
+import ProfileSettingsPage from "../ProfileSettingsPage/ProfileSettingsPage";
 import EditProfilePage from "./EditProfilePage";
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [
   { path: "/profile", element: <ProfilePage /> },
+  { path: "/profile/settings", element: <ProfileSettingsPage /> },
   { path: "/profile/edit", element: <EditProfilePage /> },
   { path: "/profile/edit/email", element: <ChangeEmailPage /> },
   { path: "/profile/edit/password", element: <ChangePasswordPage /> },
@@ -34,13 +36,13 @@ const renderEditPage = async () => {
 };
 
 describe("Given the edit profile screen", () => {
-  describe("When the user opens it from the profile", () => {
+  describe("When the user opens it from the settings", () => {
     it("Then the name is shown, ready to edit", async () => {
       mockSession();
-      const { user: typist } = renderRoutes(routes, ["/profile"]);
+      const { user: typist } = renderRoutes(routes, ["/profile/settings"]);
 
       await typist.click(
-        await screen.findByRole("button", { name: "Editar perfil" }),
+        await screen.findByRole("link", { name: "Editar perfil" }),
       );
 
       expect(
