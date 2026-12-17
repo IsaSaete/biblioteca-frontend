@@ -74,3 +74,27 @@ describe("Given a quote card", () => {
     });
   });
 });
+
+describe("Given the options of a quote card", () => {
+  describe("When the user opens the ⋯ menu", () => {
+    it("Then it offers to share, edit and delete, outside the link to the detail", async () => {
+      const { user } = renderCard(quote);
+      const link = screen.getByRole("link");
+
+      await user.click(
+        screen.getByRole("button", { name: "Opciones de la cita" }),
+      );
+
+      expect(
+        screen.getByRole("button", { name: "Compartir" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Editar" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Eliminar cita" }),
+      ).toBeInTheDocument();
+      expect(link.querySelector("button")).not.toBeInTheDocument();
+    });
+  });
+});

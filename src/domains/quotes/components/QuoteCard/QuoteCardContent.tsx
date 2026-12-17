@@ -9,6 +9,8 @@ import { referenceLineSx } from "../BookReference/referenceLineSx";
 interface QuoteCardContentProps {
   quote: Quote;
   showBook?: boolean;
+  // Deja sitio arriba a la derecha al «⋯» de la tarjeta, para que no tape texto.
+  reserveMenuSpace?: boolean;
 }
 
 // Icono del pie: el del libro, o unas comillas si la cita no tiene libro. Los
@@ -85,6 +87,7 @@ const SourceReference = ({ quote }: { quote: Quote }) => {
 const QuoteCardContent = ({
   quote,
   showBook = true,
+  reserveMenuSpace = false,
 }: QuoteCardContentProps) => {
   const pages = formatQuotePages(quote);
   const hasReference = showBook || Boolean(pages);
@@ -100,6 +103,7 @@ const QuoteCardContent = ({
           overflow: "hidden",
           overflowWrap: "anywhere",
           mb: hasReference ? 3 : 0,
+          pr: reserveMenuSpace ? 5 : 0,
         }}
       >
         {quote.text}

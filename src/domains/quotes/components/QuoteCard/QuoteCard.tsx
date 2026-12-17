@@ -1,6 +1,8 @@
 import { Link as RouterLink } from "react-router";
+import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import type { Quote } from "../../dto/Quote";
+import QuoteActionsMenu from "../QuoteActionsMenu/QuoteActionsMenu";
 import QuoteCardContent from "./QuoteCardContent";
 import { quoteCardSx } from "./quoteCardSx";
 
@@ -14,21 +16,28 @@ interface QuoteCardProps {
 }
 
 // Tarjeta de cita: el contenido (ver QuoteCardContent) dentro de un enlace a
-// su detalle, donde está el texto completo.
+// su detalle, donde está el texto completo, y el «⋯» con Compartir, Editar y
+// Eliminar fuera del enlace (un botón dentro de un enlace no es válido).
 const QuoteCard = ({
   quote,
   showBook = true,
   embedded = false,
 }: QuoteCardProps) => (
-  <Link
-    component={RouterLink}
-    to={`/quotes/${quote.id}`}
-    underline="none"
-    color="inherit"
-    sx={quoteCardSx(embedded)}
-  >
-    <QuoteCardContent quote={quote} showBook={showBook} />
-  </Link>
+  <Box sx={{ position: "relative", height: "100%" }}>
+    <Link
+      component={RouterLink}
+      to={`/quotes/${quote.id}`}
+      underline="none"
+      color="inherit"
+      sx={quoteCardSx(embedded)}
+    >
+      <QuoteCardContent quote={quote} showBook={showBook} reserveMenuSpace />
+    </Link>
+    <QuoteActionsMenu
+      quote={quote}
+      sx={{ position: "absolute", top: 4, right: 4 }}
+    />
+  </Box>
 );
 
 export default QuoteCard;
