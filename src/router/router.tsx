@@ -60,93 +60,6 @@ export const routes = [
           ).default,
         }),
       },
-      // Ficha de libro: pantalla de detalle, sin barra de navegación inferior.
-      {
-        path: "/library/:bookId",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/books/pages/BookDetailPage/BookDetailPage")
-          ).default,
-        }),
-      },
-      // Citas del libro: pantalla de detalle, sin barra de navegación inferior.
-      {
-        path: "/library/:bookId/quotes",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/quotes/pages/BookQuotesPage/BookQuotesPage")
-          ).default,
-        }),
-      },
-      // Detalle de cita: pantalla de detalle, sin barra de navegación inferior.
-      {
-        path: "/quotes/:quoteId",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/quotes/pages/QuoteDetailPage/QuoteDetailPage")
-          ).default,
-        }),
-      },
-      // Deseados: pantalla de detalle, sin barra de navegación inferior.
-      {
-        path: "/wishlist",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/wishlist/pages/WishlistPage/WishlistPage")
-          ).default,
-        }),
-      },
-      // Colecciones y los libros de una colección (D-084): pantallas de detalle,
-      // sin barra de navegación inferior.
-      {
-        path: "/collections",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/collections/pages/CollectionsPage/CollectionsPage")
-          ).default,
-        }),
-      },
-      {
-        path: "/collections/:collectionId",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/collections/pages/CollectionPage/CollectionPage")
-          ).default,
-        }),
-      },
-      // Editar perfil y sus pasos: pantallas de detalle, sin barra inferior.
-      {
-        path: "/profile/edit",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/profile/pages/EditProfilePage/EditProfilePage")
-          ).default,
-        }),
-      },
-      {
-        path: "/profile/edit/email",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/profile/pages/ChangeEmailPage/ChangeEmailPage")
-          ).default,
-        }),
-      },
-      {
-        path: "/profile/edit/password",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/profile/pages/ChangePasswordPage/ChangePasswordPage")
-          ).default,
-        }),
-      },
-      {
-        path: "/profile/delete-account",
-        lazy: async () => ({
-          Component: (
-            await import("../domains/profile/pages/DeleteAccountPage/DeleteAccountPage")
-          ).default,
-        }),
-      },
       {
         element: <AppLayout />,
         children: [
@@ -156,6 +69,103 @@ export const routes = [
           {
             path: "/profile",
             element: <ProfilePage />,
+            handle: { topBar: false },
+          },
+          // Ficha de libro: pantalla de detalle, con la barra de navegación (D-087).
+          {
+            path: "/library/:bookId",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/books/pages/BookDetailPage/BookDetailPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          // Citas del libro: pantalla de detalle, con la barra de navegación (D-087).
+          {
+            path: "/library/:bookId/quotes",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/quotes/pages/BookQuotesPage/BookQuotesPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          // Detalle de cita: pantalla de detalle, con la barra de navegación (D-087).
+          {
+            path: "/quotes/:quoteId",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/quotes/pages/QuoteDetailPage/QuoteDetailPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          // Deseados: pantalla de detalle, con la barra de navegación (D-087).
+          {
+            path: "/wishlist",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/wishlist/pages/WishlistPage/WishlistPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          // Colecciones y los libros de una colección (D-084): pantallas de detalle,
+          // con la barra de navegación (D-087).
+          {
+            path: "/collections",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/collections/pages/CollectionsPage/CollectionsPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          {
+            path: "/collections/:collectionId",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/collections/pages/CollectionPage/CollectionPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          // Editar perfil y sus pasos: pantallas de detalle, con la barra de navegación (D-087).
+          {
+            path: "/profile/edit",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/profile/pages/EditProfilePage/EditProfilePage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          {
+            path: "/profile/edit/email",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/profile/pages/ChangeEmailPage/ChangeEmailPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          {
+            path: "/profile/edit/password",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/profile/pages/ChangePasswordPage/ChangePasswordPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
+          {
+            path: "/profile/delete-account",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/profile/pages/DeleteAccountPage/DeleteAccountPage")
+              ).default,
+            }),
             handle: { topBar: false },
           },
         ],
