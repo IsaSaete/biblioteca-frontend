@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
-import ProfilePage from "./ProfilePage";
+import ProfileSettingsPage from "./ProfileSettingsPage";
 
 const downloadBlob = vi.fn();
 
@@ -11,7 +11,9 @@ vi.mock("../../utils/downloadBlob", () => ({
 }));
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
-const routes = [{ path: "/profile", element: <ProfilePage /> }];
+const routes = [
+  { path: "/profile/settings", element: <ProfileSettingsPage /> },
+];
 
 const mockSession = () =>
   server.use(
@@ -24,13 +26,13 @@ const mockSession = () =>
 
 const renderProfile = async () => {
   mockSession();
-  const rendered = renderRoutes(routes, ["/profile"]);
-  await screen.findByRole("heading", { name: "Isa" });
+  const rendered = renderRoutes(routes, ["/profile/settings"]);
+  await screen.findByRole("heading", { name: "Ajustes" });
 
   return rendered.user;
 };
 
-describe("Given the download my data row of the profile", () => {
+describe("Given the download my data row of the settings", () => {
   beforeEach(() => {
     downloadBlob.mockReset();
   });

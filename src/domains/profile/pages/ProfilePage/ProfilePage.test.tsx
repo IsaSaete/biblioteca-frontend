@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
@@ -13,6 +13,10 @@ const LandingStub = () => {
 
 const routes = [
   { path: "/profile", element: <ProfilePage /> },
+  { path: "/profile/settings", element: <p>Pantalla de ajustes</p> },
+  { path: "/library", element: <p>Pantalla de biblioteca</p> },
+  { path: "/quotes", element: <p>Pantalla de citas</p> },
+  { path: "/collections", element: <p>Pantalla de colecciones</p> },
   { path: "/", element: <LandingStub /> },
   { path: "/login", element: <p>Pantalla de login</p> },
 ];
@@ -67,115 +71,88 @@ describe("Given the profile page of a user with a session", () => {
   });
 
   describe("When it is shown", () => {
-    it("Then it links to the privacy policy and the terms of use", async () => {
+    it("Then it has the settings gear and no settings rows of its own", async () => {
+      useSession();
+
+      const { user } = renderRoutes(routes, ["/profile"]);
+      await user.click(await screen.findByRole("button", { name: "Ajustes" }));
+
+      expect(
+        await screen.findByText("Pantalla de ajustes"),
+      ).toBeInTheDocument();
+    });
+
+    it("Then it does not show the account rows any more", async () => {
       useSession();
 
       renderRoutes(routes, ["/profile"]);
 
-      expect(
-        await screen.findByRole("link", { name: "Política de privacidad" }),
-      ).toHaveAttribute("href", "/privacy");
-      expect(
-        screen.getByRole("link", { name: "Términos de uso" }),
-      ).toHaveAttribute("href", "/terms");
-    });
-  });
-
-  describe("When the user logs out", () => {
-    it("Then the logout request carries the CSRF token and the user goes to the landing", async () => {
-      document.cookie = "csrfToken=csrf-123";
-      let header: string | null = null;
-      useSession();
-      server.use(
-        http.post(`${baseUrl}/auth/logout`, ({ request }) => {
-          header = request.headers.get("X-CSRF-Token");
-          return new HttpResponse(null, { status: 204 });
-        }),
-      );
-      const { user } = renderRoutes(routes, ["/profile"]);
       await screen.findByRole("heading", { name: "Isa" });
-
-      await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-
       expect(
-        await screen.findByText("Pantalla de landing"),
-      ).toBeInTheDocument();
-      expect(header).toBe("csrf-123");
+        screen.queryByRole("button", { name: "Cerrar sesión" }),
+      ).not.toBeInTheDocument();
     });
   });
 
-  describe("When the logout request has not answered yet", () => {
-    it("Then the row says it is closing the session and cannot be pressed again", async () => {
+  describe("When the stats and the collections load", () => {
+    it("Then it shows the four figures, each one leading to its place", async () => {
       useSession();
       server.use(
-        http.post(`${baseUrl}/auth/logout`, async () => {
-          await new Promise(() => undefined);
-        }),
+        http.get(`${baseUrl}/stats`, () =>
+          HttpResponse.json({ books: 12, quotes: 34, favorites: 3 }),
+        ),
+        http.get(`${baseUrl}/collections`, () =>
+          HttpResponse.json({
+            items: [
+              { id: "c1", name: "Política", count: 2, coverUrls: [] },
+              { id: "c2", name: "Música", count: 1, coverUrls: [] },
+            ],
+            uncollectedCount: 0,
+          }),
+        ),
       );
-      const { user } = renderRoutes(routes, ["/profile"]);
-      await screen.findByRole("heading", { name: "Isa" });
 
-      await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+      renderRoutes(routes, ["/profile"]);
+
+      const section = await screen.findByRole("region", {
+        name: "Tu biblioteca en cifras",
+      });
 
       expect(
-        await screen.findByRole("button", { name: "Cerrando sesión…" }),
-      ).toBeDisabled();
+        await within(section).findByRole("link", { name: /libros/ }),
+      ).toHaveTextContent("12");
+      expect(
+        within(section).getByRole("link", { name: /libros/ }),
+      ).toHaveAttribute("href", "/library");
+      expect(
+        within(section).getByRole("link", { name: /citas/ }),
+      ).toHaveTextContent("34");
+      expect(
+        await within(section).findByRole("link", { name: /colecciones/ }),
+      ).toHaveTextContent("2");
+      expect(
+        within(section).getByRole("link", { name: /favoritos/ }),
+      ).toHaveAttribute("href", "/library?favorite=true");
     });
   });
 
-  describe("When the logout request fails", () => {
-    it("Then an error is shown and the user stays on the page", async () => {
+  describe("When the stats fail to load", () => {
+    it("Then it shows an error with a retry, in the place of the figures", async () => {
       useSession();
       server.use(
-        http.post(`${baseUrl}/auth/logout`, () =>
+        http.get(`${baseUrl}/stats`, () =>
           HttpResponse.json(
             { error: { code: "X", message: "x" } },
             { status: 500 },
           ),
         ),
       );
-      const { user } = renderRoutes(routes, ["/profile"]);
-      await screen.findByRole("heading", { name: "Isa" });
 
-      await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+      renderRoutes(routes, ["/profile"]);
 
-      expect(await screen.findByRole("alert")).toHaveTextContent(
-        "No se pudo cerrar la sesión",
-      );
-    });
-  });
-
-  describe("When the user logs out", () => {
-    it("Then the landing is not sent back to Home by the session still cached", async () => {
-      document.cookie = "csrfToken=csrf-123";
-      let meRequests = 0;
-      server.use(
-        http.get(`${baseUrl}/auth/me`, () => {
-          meRequests += 1;
-          return HttpResponse.json({
-            user: { id: "1", name: "Isa", email: "isa@example.com" },
-          });
-        }),
-        http.post(
-          `${baseUrl}/auth/logout`,
-          () => new HttpResponse(null, { status: 204 }),
-        ),
-      );
-      const { user } = renderRoutes(
-        [
-          { path: "/profile", element: <ProfilePage /> },
-          { path: "/", element: <LandingStub /> },
-        ],
-        ["/profile"],
-      );
-      await screen.findByRole("heading", { name: "Isa" });
-
-      await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-      await screen.findByText("Pantalla de landing");
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      expect(screen.getByText("Pantalla de landing")).toBeInTheDocument();
-      expect(meRequests).toBeLessThanOrEqual(2);
+      expect(
+        await screen.findByText("No hemos podido cargar tus cifras."),
+      ).toBeInTheDocument();
     });
   });
 });

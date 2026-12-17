@@ -1,18 +1,11 @@
-import { useRef, useState } from "react";
-import type { ChangeEvent } from "react";
+import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import Typography from "@mui/material/Typography";
-import {
-  useRemoveAvatarMutation,
-  useUploadAvatarMutation,
-} from "../../../auth/authApi";
+import { useRemoveAvatarMutation } from "../../../auth/authApi";
 import { getFormErrorMessage } from "../../../auth/utils/getFormErrorMessage";
-import FullScreenModal from "../../../../components/ui/FullScreenModal/FullScreenModal";
-import { cropToAvatarJpeg, loadAvatarSource } from "../../utils/avatarImage";
-import type { AvatarSource, Framing } from "../../utils/avatarImage";
-import AvatarCropper from "../AvatarCropper/AvatarCropper";
+import { useAvatarChange } from "../../hooks/useAvatarChange";
+import AvatarCropperModal from "../AvatarCropperModal/AvatarCropperModal";
 import ProfileAvatar from "../ProfileAvatar/ProfileAvatar";
 
 interface ProfilePhotoProps {
@@ -32,71 +25,28 @@ const actionSx = {
 // el del sistema, que en el móvil ofrece cámara y galería. Tras elegirla se
 // encuadra como la persona quiera y se reduce en el dispositivo antes de subirla.
 const ProfilePhoto = ({ name, avatarUrl }: ProfilePhotoProps) => {
-  const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
+  const {
+    inputRef,
+    error: changeError,
+    setError: setChangeError,
+    source,
+    isUploading,
+    handleChoose,
+    closeCropper,
+    handleConfirm,
+  } = useAvatarChange();
   const [removeAvatar, { isLoading: isRemoving }] = useRemoveAvatarMutation();
-  const [error, setError] = useState<string | null>(null);
-  const [source, setSource] = useState<AvatarSource | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const error = changeError ?? removeError;
   const isBusy = isUploading || isRemoving;
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleChoose = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.target;
-    const file = input.files?.[0];
-    // Permite elegir la misma foto otra vez después de un fallo.
-    input.value = "";
-
-    if (!file) {
-      return;
-    }
-
-    setError(null);
-
-    try {
-      setSource(await loadAvatarSource(file));
-    } catch {
-      setError("No se pudo leer la foto. Prueba con otra.");
-    }
-  };
-
-  const closeCropper = () => {
-    source?.image.close();
-    setSource(null);
-  };
-
-  const handleConfirm = async (framing: Framing) => {
-    if (!source) {
-      return;
-    }
-
-    let photo: Blob;
-
-    try {
-      photo = await cropToAvatarJpeg(source, framing);
-    } catch {
-      closeCropper();
-      setError("No se pudo leer la foto. Prueba con otra.");
-      return;
-    }
-
-    const result = await uploadAvatar(photo);
-    closeCropper();
-
-    if (result.error) {
-      setError(
-        getFormErrorMessage(
-          result.error,
-          "No se pudo guardar la foto. Inténtalo de nuevo.",
-        ),
-      );
-    }
-  };
 
   const handleRemove = async () => {
-    setError(null);
+    setChangeError(null);
+    setRemoveError(null);
     const result = await removeAvatar();
 
     if (result.error) {
-      setError(
+      setRemoveError(
         getFormErrorMessage(
           result.error,
           "No se pudo quitar la foto. Inténtalo de nuevo.",
@@ -137,26 +87,12 @@ const ProfilePhoto = ({ name, avatarUrl }: ProfilePhotoProps) => {
         )}
       </Box>
       {source && (
-        <FullScreenModal
-          titleId="avatar-cropper-title"
-          onClose={isUploading ? undefined : closeCropper}
-          disableBackdropClose
-        >
-          <Typography
-            id="avatar-cropper-title"
-            variant="h6"
-            component="h2"
-            sx={{ mb: 3, textAlign: "center" }}
-          >
-            Encuadra tu foto
-          </Typography>
-          <AvatarCropper
-            source={source}
-            isSaving={isUploading}
-            onConfirm={(framing) => void handleConfirm(framing)}
-            onCancel={closeCropper}
-          />
-        </FullScreenModal>
+        <AvatarCropperModal
+          source={source}
+          isSaving={isUploading}
+          onConfirm={(framing) => void handleConfirm(framing)}
+          onClose={closeCropper}
+        />
       )}
       {error && (
         <Alert severity="error" sx={{ width: "100%" }}>

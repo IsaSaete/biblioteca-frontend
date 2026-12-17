@@ -4,11 +4,13 @@ import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
 import LoginPage from "../../../auth/pages/LoginPage/LoginPage";
 import ProfilePage from "../ProfilePage/ProfilePage";
+import ProfileSettingsPage from "../ProfileSettingsPage/ProfileSettingsPage";
 import DeleteAccountPage from "./DeleteAccountPage";
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [
   { path: "/profile", element: <ProfilePage /> },
+  { path: "/profile/settings", element: <ProfileSettingsPage /> },
   { path: "/profile/delete-account", element: <DeleteAccountPage /> },
   { path: "/login", element: <LoginPage /> },
 ];
@@ -41,10 +43,10 @@ describe("Given the delete account screen", () => {
     document.cookie = "csrfToken=csrf-123";
   });
 
-  describe("When the user opens it from the profile", () => {
+  describe("When the user opens it from the settings", () => {
     it("Then it explains what is deleted and offers to download the data first", async () => {
       mockSession();
-      const { user } = renderRoutes(routes, ["/profile"]);
+      const { user } = renderRoutes(routes, ["/profile/settings"]);
 
       await user.click(
         await screen.findByRole("button", { name: "Eliminar cuenta" }),

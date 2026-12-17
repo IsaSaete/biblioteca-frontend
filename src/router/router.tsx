@@ -66,6 +66,16 @@ export const routes = [
           { path: "/home", element: <HomePage /> },
           { path: "/library", element: <LibraryPage /> },
           { path: "/quotes", element: <QuotesPage /> },
+          // Ajustes (D-089): detrás de la rueda de Perfil; sin barra superior.
+          {
+            path: "/profile/settings",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/profile/pages/ProfileSettingsPage/ProfileSettingsPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
           {
             path: "/profile",
             element: <ProfilePage />,
