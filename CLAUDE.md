@@ -27,18 +27,18 @@ React + TypeScript + Vite · MUI (tema personalizado, nunca su piel por defecto)
 
 Todos están en `../biblioteca-docs/`. Lee según lo que vayas a hacer — no leas un fichero entero si solo necesitas una parte.
 
-| Cuando vas a… | Lee |
-|---|---|
-| Crear o cambiar un tipo, DTO o cualquier estructura de datos | `modelo-de-datos.md` |
-| Llamar a un endpoint o definir sus tipos | `api-contract.md` (contrato compartido con el backend) |
-| Implementar una pantalla o un flujo | La subsección de esa pantalla en `pantallas-y-flujos.md`, no el fichero entero |
-| Crear un componente | `inventario-componentes.md` (comprobar si ya existe uno equivalente) |
-| Usar un color, tipografía, espaciado o radio | `sistema-diseno-visual.md` |
-| Decidir estructura de carpetas, gestión de estado, sesión o theme de MUI | `arquitectura-tecnica.md` |
-| Escribir un test, un commit o una rama, o nombrar un archivo | `normas-desarrollo.md` |
-| Saber qué construir en el sprint y sus criterios de aceptación | Solo la historia HU-xx en `backlog-historias-usuario.md` |
-| Entender por qué existe algo a nivel de producto | `product-brief-biblioteca-personal.md` |
-| Nunca por defecto | `historico/auditoria-pre-desarrollo.md` — decisiones ya resueltas; no reabrir lo cerrado ahí |
+| Cuando vas a…                                                            | Lee                                                                                          |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Crear o cambiar un tipo, DTO o cualquier estructura de datos             | `modelo-de-datos.md`                                                                         |
+| Llamar a un endpoint o definir sus tipos                                 | `api-contract.md` (contrato compartido con el backend)                                       |
+| Implementar una pantalla o un flujo                                      | La subsección de esa pantalla en `pantallas-y-flujos.md`, no el fichero entero               |
+| Crear un componente                                                      | `inventario-componentes.md` (comprobar si ya existe uno equivalente)                         |
+| Usar un color, tipografía, espaciado o radio                             | `sistema-diseno-visual.md`                                                                   |
+| Decidir estructura de carpetas, gestión de estado, sesión o theme de MUI | `arquitectura-tecnica.md`                                                                    |
+| Escribir un test, un commit o una rama, o nombrar un archivo             | `normas-desarrollo.md`                                                                       |
+| Saber qué construir en el sprint y sus criterios de aceptación           | Solo la historia HU-xx en `backlog-historias-usuario.md`                                     |
+| Entender por qué existe algo a nivel de producto                         | `product-brief-biblioteca-personal.md`                                                       |
+| Nunca por defecto                                                        | `historico/auditoria-pre-desarrollo.md` — decisiones ya resueltas; no reabrir lo cerrado ahí |
 
 ## Reglas que debe respetar (no negociables)
 
@@ -72,6 +72,8 @@ npm run test:watch
 
 Vitest + React Testing Library + MSW. Las reglas de fondo están arriba; la filosofía completa (Kent C. Dodds, prioridad de queries, Gherkin, AAA) está en `normas-desarrollo.md` y no se repite aquí.
 
+**En local, solo los tests que afectan a tus cambios**, más `npm run typecheck` y `npm run lint`: `npx vitest run <rutas de lo que has tocado>`. **La batería completa no se lanza en local**: la ejecuta GitHub Actions (`audit.yml`: ESLint, `npm test` y build) al subir los cambios, y eso es lo que decide si una PR está en verde. Solo se lanza entera en local si se pide expresamente. Al sobrescribir o crear un archivo de tests, comprueba antes que no existe ya.
+
 ## Git
 
 Trunk Based Development. Ramas: `feature/`, `refactor/`, `bugfix/` + kebab-case, siempre desde `main` actualizado. **Nunca commitear directo a `main`** (única excepción: el primer commit de cada repositorio). Commits atómicos, imperativos, en inglés, con mayúscula inicial. Detalle completo: `normas-desarrollo.md`.
@@ -79,6 +81,7 @@ Trunk Based Development. Ramas: `feature/`, `refactor/`, `bugfix/` + kebab-case,
 ## Definition of Done
 
 Una historia se considera terminada cuando, y solo cuando:
+
 - [ ] Los tests pasan (`npm run test`) y cubren la lógica propia del cambio (no se exige test para código puramente presentacional).
 - [ ] `npm run lint` y `npm run typecheck` sin errores.
 - [ ] Sin ningún `any` nuevo.
