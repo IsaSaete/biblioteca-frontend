@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Button from "../../../../components/ui/Button/Button";
+import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
 import { parseApiError } from "../../../auth/utils/parseApiError";
 import { useGetBookQuery } from "../../../books/booksApi";
 import NoQuotesCard from "../../components/NoQuotesCard/NoQuotesCard";
+import QuotesSearchField from "../../components/QuotesSearchField/QuotesSearchField";
 import QuotesList from "../../components/QuotesList/QuotesList";
 import QuoteFormDialog from "../../components/QuoteFormDialog/QuoteFormDialog";
 import { useGetQuotesQuery } from "../../quotesApi";
+import { QuotesIcon } from "../../../../components/navigation/NavIcons";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 
 const BackIcon = () => (
@@ -36,6 +39,8 @@ const BookQuotesPage = () => {
   const { data: book, error: bookError } = useGetBookQuery(bookId);
   useDocumentTitle(book ? `Citas de ${book.title}` : undefined);
   const { data } = useGetQuotesQuery({ bookId });
+  // Lo escrito en el buscador de esta pantalla (D-088), en la URL.
+  const search = useSearchParams()[0].get("search") ?? undefined;
   const [isAdding, setIsAdding] = useState(false);
 
   // Volver a la ficha; si se entró directamente por el enlace, también a ella.
@@ -61,7 +66,23 @@ const BookQuotesPage = () => {
     }
 
     return (
-      <QuotesList bookId={bookId} showBook={false} empty={<NoQuotesCard />} />
+      <QuotesList
+        key={search ?? ""}
+        bookId={bookId}
+        search={search}
+        showBook={false}
+        empty={
+          search ? (
+            <EmptyState
+              icon={<QuotesIcon />}
+              title="Ninguna cita coincide"
+              description={`No hay citas de este libro con «${search}».`}
+            />
+          ) : (
+            <NoQuotesCard />
+          )
+        }
+      />
     );
   };
 
@@ -89,6 +110,10 @@ const BookQuotesPage = () => {
           </Typography>
         )}
       </Box>
+      {/* Con citas que buscar: sin ellas el campo no tiene sentido. */}
+      {(data?.total ?? 0) > 0 && (
+        <QuotesSearchField label="Buscar en las citas de este libro" />
+      )}
       {renderContent()}
       {book && (
         <Button fullWidth onClick={() => setIsAdding(true)}>

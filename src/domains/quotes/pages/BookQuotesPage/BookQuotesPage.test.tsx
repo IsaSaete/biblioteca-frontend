@@ -190,3 +190,98 @@ describe("Given the quotes of a book page", () => {
     });
   });
 });
+
+describe("Given the search inside the quotes of a book", () => {
+  const mockSearchable = () => {
+    const searches: (string | null)[] = [];
+    server.use(
+      http.get(`${baseUrl}/quotes`, ({ request }) => {
+        const url = new URL(request.url);
+        const search = url.searchParams.get("search");
+        searches.push(search);
+        const all = [
+          quote("q2", "La guerra es la paz"),
+          quote("q1", "Siempre hemos estado en guerra"),
+        ];
+        const items = search
+          ? all.filter((item) => item.text.includes("paz"))
+          : all;
+
+        return HttpResponse.json({
+          items,
+          nextCursor: null,
+          total: items.length,
+        });
+      }),
+    );
+
+    return searches;
+  };
+
+  describe("When the book has quotes", () => {
+    it("Then a search field is offered and typing filters only this book, marking the word", async () => {
+      const searches = mockSearchable();
+
+      const { user } = renderRoutes(routes, ["/library/book-1/quotes"]);
+      await user.type(
+        await screen.findByRole("searchbox", {
+          name: "Buscar en las citas de este libro",
+        }),
+        "paz",
+      );
+
+      expect(await screen.findByText("paz")).toHaveProperty("tagName", "MARK");
+      expect(
+        screen.queryByText("Siempre hemos estado en guerra"),
+      ).not.toBeInTheDocument();
+      expect(searches).toContain("paz");
+      // El título de arriba no cambia: cuenta todas las citas del libro.
+      expect(
+        screen.getByRole("heading", { name: "Citas (2)" }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When nothing in the book matches", () => {
+    it("Then it says so, and the field stays to try another word", async () => {
+      server.use(
+        http.get(`${baseUrl}/quotes`, ({ request }) => {
+          const hasSearch = new URL(request.url).searchParams.has("search");
+
+          return HttpResponse.json({
+            items: hasSearch ? [] : [quote("q1", "Primera")],
+            nextCursor: null,
+            total: hasSearch ? 0 : 1,
+          });
+        }),
+      );
+
+      renderRoutes(routes, ["/library/book-1/quotes?search=zzz"]);
+
+      expect(
+        await screen.findByText("Ninguna cita coincide"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("searchbox", {
+          name: "Buscar en las citas de este libro",
+        }),
+      ).toHaveValue("zzz");
+    });
+  });
+
+  describe("When the book has no quotes", () => {
+    it("Then there is no search field", async () => {
+      server.use(
+        http.get(`${baseUrl}/quotes`, () =>
+          HttpResponse.json({ items: [], nextCursor: null, total: 0 }),
+        ),
+      );
+
+      renderRoutes(routes, ["/library/book-1/quotes"]);
+
+      await screen.findByRole("heading", { name: "Citas" });
+      await screen.findByText("1984");
+      expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    });
+  });
+});

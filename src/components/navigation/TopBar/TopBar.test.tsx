@@ -182,6 +182,7 @@ describe("Given the top bar", () => {
       });
       expect(screen.getByText("Citas")).toBeInTheDocument();
       expect(option).toHaveTextContent("George Orwell · 1984");
+      expect(within(option).getByText("amor").tagName).toBe("MARK");
 
       await user.click(option);
 

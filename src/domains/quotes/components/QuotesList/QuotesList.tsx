@@ -53,6 +53,8 @@ interface QuoteItemsProps {
   // repite el título (salvo en las citas sin libro, que muestran su fuente).
   grouped: boolean;
   isFirstChunk: boolean;
+  // Lo buscado, para marcarlo en cada tarjeta.
+  highlight?: string;
 }
 
 const QuoteItems = ({
@@ -60,6 +62,7 @@ const QuoteItems = ({
   showBook,
   grouped,
   isFirstChunk,
+  highlight,
 }: QuoteItemsProps) => (
   <>
     {items.map((quote, index) => {
@@ -82,6 +85,7 @@ const QuoteItems = ({
               <QuoteCard
                 quote={quote}
                 showBook={grouped ? !quote.book : showBook}
+                highlight={highlight}
               />
             </Box>
           </Box>
@@ -175,6 +179,7 @@ const QuotesChunk = ({
         showBook={showBook}
         grouped={sort !== undefined && isGroupedByBook(sort)}
         isFirstChunk={false}
+        highlight={search}
       />
       {isFetching && <LoadingQuotes count={2} />}
       {isLast && nextCursor && (
@@ -245,6 +250,7 @@ const QuotesList = ({
         showBook={showBook}
         grouped={sort !== undefined && isGroupedByBook(sort)}
         isFirstChunk
+        highlight={search}
       />
       {moreCursors.length === 0 && data.nextCursor && (
         <LoadMoreSentinel onVisible={() => loadMore(data.nextCursor ?? "")} />
