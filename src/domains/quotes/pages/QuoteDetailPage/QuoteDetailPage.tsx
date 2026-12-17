@@ -1,56 +1,18 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
-import Alert from "@mui/material/Alert";
+import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
 import Skeleton from "@mui/material/Skeleton";
-import Snackbar from "@mui/material/Snackbar";
 import Typography from "@mui/material/Typography";
-import ConfirmDialog from "../../../../components/ui/ConfirmDialog/ConfirmDialog";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
-import Pill from "../../../../components/ui/Pill/Pill";
 import { parseApiError } from "../../../auth/utils/parseApiError";
-import QuoteFormDialog from "../../components/QuoteFormDialog/QuoteFormDialog";
+import QuoteActionsMenu from "../../components/QuoteActionsMenu/QuoteActionsMenu";
 import BookCover from "../../../books/components/BookCover/BookCover";
 import { useGetBookQuery } from "../../../books/booksApi";
-import { useDeleteQuoteMutation, useGetQuoteQuery } from "../../quotesApi";
+import { useGetQuoteQuery } from "../../quotesApi";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import { visuallyHidden } from "../../../../utils/visuallyHidden";
 import { formatQuotePages } from "../../utils/formatQuotePages";
-
-const PencilIcon = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-  </svg>
-);
-
-const CopyIcon = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="9" y="9" width="11" height="11" rx="2" />
-    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
-  </svg>
-);
 
 const formatSavedDate = (isoDate: string): string => {
   const date = new Date(isoDate);
@@ -59,6 +21,22 @@ const formatSavedDate = (isoDate: string): string => {
     ? isoDate
     : date.toLocaleDateString("es", { dateStyle: "medium", timeZone: "UTC" });
 };
+
+const ChevronIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
 
 const BackIcon = () => (
   <svg
@@ -76,8 +54,9 @@ const BackIcon = () => (
   </svg>
 );
 
-// Detalle de cita (HU-29, HU-30): texto completo, página y acciones explícitas.
-// Ir al libro solo ocurre si el usuario toca su tarjeta, nunca al abrir la cita.
+// Detalle de cita (HU-29, HU-30, D-090): texto completo y página; las acciones
+// (compartir, editar, eliminar) están tras el «⋯» de arriba. Ir al libro solo
+// ocurre si el usuario toca su fila, nunca al abrir la cita.
 const QuoteDetailPage = () => {
   const navigate = useNavigate();
   const { quoteId = "" } = useParams();
@@ -91,32 +70,9 @@ const QuoteDetailPage = () => {
   const { data: book } = useGetBookQuery(quote?.book?.id ?? "", {
     skip: !quote?.book,
   });
-  const [isEditing, setIsEditing] = useState(false);
-  const [copyMessage, setCopyMessage] = useState<string | null>(null);
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const [deleteQuote, { isLoading: isDeleting, isError: hasDeleteFailed }] =
-    useDeleteQuoteMutation();
-
   // Dónde queda el usuario al salir: la ficha del libro de la cita o, si es una
   // cita sin libro, la pestaña Citas.
   const homePath = quote?.book ? `/library/${quote.book.id}` : "/quotes";
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(quote?.text ?? "");
-      setCopyMessage("Cita copiada");
-    } catch {
-      setCopyMessage("No se pudo copiar la cita");
-    }
-  };
-
-  const handleDelete = async () => {
-    const result = await deleteQuote(quoteId);
-
-    if (!result.error) {
-      await navigate(homePath, { replace: true });
-    }
-  };
 
   // Volver al sitio de origen; si se entró directamente por el enlace, a la
   // ficha del libro de la cita.
@@ -184,7 +140,11 @@ const QuoteDetailPage = () => {
               </Typography>
             )}
             {quote.book ? (
-              <Box
+              <Link
+                component={RouterLink}
+                to={`/library/${quote.book.id}`}
+                underline="none"
+                color="inherit"
                 sx={{
                   mt: 4,
                   pt: 4,
@@ -215,13 +175,22 @@ const QuoteDetailPage = () => {
                     {quote.book.authors.join(", ")}
                   </Typography>
                 </Box>
-                <Pill
-                  tone="accent"
-                  label="Ir al libro"
-                  endIcon="chevron-right"
-                  onClick={() => void navigate(`/library/${quote.book?.id}`)}
-                />
-              </Box>
+                <Box
+                  component="span"
+                  sx={{
+                    flex: "none",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    color: "primary.main",
+                    fontSize: "0.875rem",
+                    fontWeight: 500,
+                  }}
+                >
+                  Ir al libro
+                  <ChevronIcon />
+                </Box>
+              </Link>
             ) : (
               quote.source && (
                 <Box
@@ -252,37 +221,6 @@ const QuoteDetailPage = () => {
             Guardada el {formatSavedDate(quote.createdAt)}
           </Typography>
         </Box>
-        <Box sx={{ display: "grid", gap: 2, mt: 4 }}>
-          {hasDeleteFailed && (
-            <Alert severity="error">
-              No se pudo eliminar la cita. Inténtalo de nuevo.
-            </Alert>
-          )}
-          <Pill
-            tone="danger"
-            label="Eliminar cita"
-            fullWidth
-            onClick={() => setIsConfirmingDelete(true)}
-          />
-        </Box>
-        {isEditing && (
-          <QuoteFormDialog
-            ejemplarId={quote.ejemplarId}
-            bookTitle={quote.book?.title}
-            quote={quote}
-            onClose={() => setIsEditing(false)}
-          />
-        )}
-        <ConfirmDialog
-          open={isConfirmingDelete}
-          title="¿Eliminar esta cita?"
-          description="Esta acción no se puede deshacer."
-          confirmLabel="Sí, eliminar"
-          pendingLabel="Eliminando…"
-          isPending={isDeleting}
-          onConfirm={() => void handleDelete()}
-          onCancel={() => setIsConfirmingDelete(false)}
-        />
       </Box>
     );
   };
@@ -307,22 +245,10 @@ const QuoteDetailPage = () => {
           <BackIcon />
         </IconButton>
         {quote && (
-          <Box>
-            <IconButton
-              aria-label="Copiar cita"
-              onClick={() => void handleCopy()}
-              sx={{ width: 44, height: 44 }}
-            >
-              <CopyIcon />
-            </IconButton>
-            <IconButton
-              aria-label="Editar cita"
-              onClick={() => setIsEditing(true)}
-              sx={{ width: 44, height: 44 }}
-            >
-              <PencilIcon />
-            </IconButton>
-          </Box>
+          <QuoteActionsMenu
+            quote={quote}
+            onDeleted={() => void navigate(homePath, { replace: true })}
+          />
         )}
       </Box>
       {/* La pantalla no muestra título: este solo lo leen los lectores de pantalla. */}
@@ -330,12 +256,6 @@ const QuoteDetailPage = () => {
         {pageTitle ?? "Cita"}
       </Typography>
       {renderContent()}
-      <Snackbar
-        open={copyMessage !== null}
-        autoHideDuration={3000}
-        onClose={() => setCopyMessage(null)}
-        message={copyMessage}
-      />
     </Box>
   );
 };

@@ -49,6 +49,16 @@ beforeEach(() =>
   ),
 );
 
+type User = ReturnType<typeof renderRoutes>["user"];
+
+// Las acciones están tras el «⋯» de arriba.
+const chooseOption = async (user: User, name: string) => {
+  await user.click(
+    await screen.findByRole("button", { name: "Opciones de la cita" }),
+  );
+  await user.click(await screen.findByRole("button", { name }));
+};
+
 describe("Given the quote detail page", () => {
   describe("When the quote loads", () => {
     it("Then the page has a level-one heading for screen readers", async () => {
@@ -105,43 +115,10 @@ describe("Given the quote detail page", () => {
 
       const { user } = renderRoutes(routes, ["/quotes/q1"]);
       await user.click(
-        await screen.findByRole("button", { name: "Ir al libro" }),
+        await screen.findByRole("link", { name: /Ir al libro/ }),
       );
 
       expect(await screen.findByText("Ficha del libro")).toBeInTheDocument();
-    });
-  });
-
-  describe("When the user copies the quote", () => {
-    it("Then the text goes to the clipboard and a notice is shown", async () => {
-      mockQuote();
-
-      const { user } = renderRoutes(routes, ["/quotes/q1"]);
-      await screen.findByText(longText);
-      const writeText = vi
-        .spyOn(navigator.clipboard, "writeText")
-        .mockResolvedValue();
-      await user.click(screen.getByRole("button", { name: "Copiar cita" }));
-
-      expect(writeText).toHaveBeenCalledWith(longText);
-      expect(await screen.findByText("Cita copiada")).toBeInTheDocument();
-    });
-  });
-
-  describe("When copying the quote fails", () => {
-    it("Then it says it could not be copied", async () => {
-      mockQuote();
-
-      const { user } = renderRoutes(routes, ["/quotes/q1"]);
-      await screen.findByText(longText);
-      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
-        new Error("denied"),
-      );
-      await user.click(screen.getByRole("button", { name: "Copiar cita" }));
-
-      expect(
-        await screen.findByText("No se pudo copiar la cita"),
-      ).toBeInTheDocument();
     });
   });
 
@@ -182,9 +159,7 @@ describe("Given the quote detail page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/quotes/q1"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Editar cita" }),
-      );
+      await chooseOption(user, "Editar");
       const text = screen.getByLabelText("Cita");
       await user.clear(text);
       await user.type(text, "Texto corregido");
@@ -209,9 +184,7 @@ describe("Given the quote detail page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/quotes/q1"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Editar cita" }),
-      );
+      await chooseOption(user, "Editar");
       await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
       expect(
@@ -233,9 +206,7 @@ describe("Given the quote detail page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/quotes/q1"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Eliminar cita" }),
-      );
+      await chooseOption(user, "Eliminar cita");
       await user.click(
         await screen.findByRole("button", { name: "Sí, eliminar" }),
       );
@@ -255,9 +226,7 @@ describe("Given the quote detail page", () => {
       );
 
       const { user } = renderRoutes(routes, ["/quotes/q1"]);
-      await user.click(
-        await screen.findByRole("button", { name: "Eliminar cita" }),
-      );
+      await chooseOption(user, "Eliminar cita");
       await user.click(
         await screen.findByRole("button", { name: "Sí, eliminar" }),
       );
@@ -294,9 +263,9 @@ describe("Given the quote detail page", () => {
 
       expect(await screen.findByText("Paper de Historia")).toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Ir al libro" }),
+        screen.queryByRole("link", { name: /Ir al libro/ }),
       ).not.toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "Editar cita" }));
+      await chooseOption(user, "Editar");
       const source = screen.getByLabelText("Fuente (opcional)");
       await user.clear(source);
       await user.type(source, "Biblioteca");
