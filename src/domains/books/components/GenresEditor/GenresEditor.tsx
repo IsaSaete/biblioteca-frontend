@@ -105,7 +105,13 @@ const GenresEditor = ({
         <Box
           component="ul"
           aria-label="Géneros del libro"
-          sx={{ display: "flex", flexWrap: "wrap", gap: 2, m: 0, p: 0 }}
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "8px 10px",
+            m: 0,
+            p: 0,
+          }}
         >
           {genres.map((genre) => (
             <Box
@@ -115,25 +121,44 @@ const GenresEditor = ({
                 listStyle: "none",
                 display: "flex",
                 alignItems: "center",
-                borderRadius: "999px",
+                // Un rectángulo de esquinas suaves, con una ✓ de «elegido»:
+                // así no se parece a las etiquetas (terracota, en punta).
+                borderRadius: "6px",
                 border: 1,
-                borderColor: "primary.main",
+                borderColor: "secondary.contrastText",
+                bgcolor: "secondary.main",
                 color: "secondary.contrastText",
-                pl: 3,
+                pl: 2.5,
+                minHeight: 32,
               }}
             >
-              <Typography sx={{ fontSize: "0.875rem" }}>{genre}</Typography>
+              <Typography
+                component="span"
+                aria-hidden="true"
+                sx={{ fontSize: "0.8125rem", mr: 1 }}
+              >
+                ✓
+              </Typography>
+              <Typography sx={{ fontSize: "0.875rem", fontWeight: 500 }}>
+                {genre}
+              </Typography>
               <IconButton
                 aria-label={`Quitar el género ${genre}`}
                 disabled={disabled}
                 onClick={() =>
                   onChange(genres.filter((existing) => existing !== genre))
                 }
-                sx={{ width: 44, height: 44 }}
+                sx={{
+                  width: 44,
+                  height: 44,
+                  // La zona táctil sale de la caja sin hacerla más alta.
+                  my: "-6px",
+                  color: "inherit",
+                }}
               >
                 <svg
-                  width="16"
-                  height="16"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
