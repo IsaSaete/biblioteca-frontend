@@ -12,11 +12,13 @@ interface StatColumnProps {
   // `undefined` mientras carga.
   value: number | undefined;
   to: string;
+  // Una línea pequeña bajo el nombre, como «+8 en 30 días».
+  note?: string;
 }
 
 // Una cifra: el número en la letra de los libros y su nombre debajo. Toda la
 // columna lleva a donde se ve eso, así Perfil sirve también de atajo.
-const StatColumn = ({ label, value, to }: StatColumnProps) => (
+const StatColumn = ({ label, value, to, note }: StatColumnProps) => (
   <ButtonBase
     component={RouterLink}
     to={to}
@@ -50,10 +52,19 @@ const StatColumn = ({ label, value, to }: StatColumnProps) => (
     <Typography component="span" color="text.secondary" variant="caption">
       {label}
     </Typography>
+    {note && (
+      <Typography
+        component="span"
+        color="primary"
+        sx={{ fontSize: "0.6875rem", fontWeight: 500, lineHeight: 1.2 }}
+      >
+        {note}
+      </Typography>
+    )}
   </ButtonBase>
 );
 
-// Tu biblioteca en cifras (HU-35, D-089): lo que antes estaba al final de Inicio,
+// Tu biblioteca en cifras (HU-35, D-089, D-092): lo que antes estaba al final de Inicio,
 // ahora en Perfil, en cuatro columnas separadas por filetes y con el número en
 // Lora. Cada una lleva a su sitio. Las colecciones salen de su propia consulta (el
 // contrato de las cifras no las incluye).
@@ -86,7 +97,16 @@ const ProfileStats = () => {
         },
       }}
     >
-      <StatColumn label="libros" value={stats.data?.books} to="/library" />
+      <StatColumn
+        label="libros"
+        value={stats.data?.books}
+        to="/library"
+        note={
+          stats.data && stats.data.addedLast30Days > 0
+            ? `+${stats.data.addedLast30Days} en 30 días`
+            : undefined
+        }
+      />
       <StatColumn label="citas" value={stats.data?.quotes} to="/quotes" />
       <StatColumn
         label="colecciones"

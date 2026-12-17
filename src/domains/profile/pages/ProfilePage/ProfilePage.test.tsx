@@ -99,7 +99,12 @@ describe("Given the profile page of a user with a session", () => {
       useSession();
       server.use(
         http.get(`${baseUrl}/stats`, () =>
-          HttpResponse.json({ books: 12, quotes: 34, favorites: 3 }),
+          HttpResponse.json({
+            books: 12,
+            quotes: 34,
+            favorites: 3,
+            addedLast30Days: 0,
+          }),
         ),
         http.get(`${baseUrl}/collections`, () =>
           HttpResponse.json({
@@ -133,6 +138,57 @@ describe("Given the profile page of a user with a session", () => {
       expect(
         within(section).getByRole("link", { name: /favoritos/ }),
       ).toHaveAttribute("href", "/library?favorite=true");
+    });
+  });
+
+  describe("When books were added in the last 30 days", () => {
+    it("Then a small note under the books says how many", async () => {
+      useSession();
+      server.use(
+        http.get(`${baseUrl}/stats`, () =>
+          HttpResponse.json({
+            books: 12,
+            quotes: 34,
+            favorites: 3,
+            addedLast30Days: 8,
+          }),
+        ),
+      );
+
+      renderRoutes(routes, ["/profile"]);
+
+      const section = await screen.findByRole("region", {
+        name: "Tu biblioteca en cifras",
+      });
+
+      expect(
+        await within(section).findByRole("link", { name: /libros/ }),
+      ).toHaveTextContent("+8 en 30 días");
+    });
+  });
+
+  describe("When no books were added in the last 30 days", () => {
+    it("Then there is no note, not even a zero", async () => {
+      useSession();
+      server.use(
+        http.get(`${baseUrl}/stats`, () =>
+          HttpResponse.json({
+            books: 12,
+            quotes: 34,
+            favorites: 3,
+            addedLast30Days: 0,
+          }),
+        ),
+      );
+
+      renderRoutes(routes, ["/profile"]);
+
+      const section = await screen.findByRole("region", {
+        name: "Tu biblioteca en cifras",
+      });
+
+      await within(section).findByText("12");
+      expect(within(section).queryByText(/en 30 días/)).not.toBeInTheDocument();
     });
   });
 

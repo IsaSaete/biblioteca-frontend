@@ -36,6 +36,7 @@ const fillWithIsaData = async (store: ReturnType<typeof createStore>) => {
       books: 3,
       quotes: 1,
       favorites: 0,
+      addedLast30Days: 0,
     }),
   );
   await store.dispatch(
