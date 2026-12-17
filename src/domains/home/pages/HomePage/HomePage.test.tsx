@@ -56,9 +56,6 @@ const mockQuotes = (count: number) =>
     ),
   );
 
-const mockStats = (stats = { books: 12, quotes: 34, favorites: 3 }) =>
-  server.use(http.get(`${baseUrl}/stats`, () => HttpResponse.json(stats)));
-
 const failWith500 = (path: string) =>
   server.use(
     http.get(`${baseUrl}${path}`, () =>
@@ -69,21 +66,24 @@ const failWith500 = (path: string) =>
     ),
   );
 
-// Las colecciones se piden siempre; salvo que un test diga otra cosa, no hay.
+// Las colecciones y la lista de deseos se piden siempre; salvo que un test diga
+// otra cosa, no hay ninguna.
 beforeEach(() =>
   server.use(
     http.get(`${baseUrl}/collections`, () =>
       HttpResponse.json({ items: [], uncollectedCount: 0 }),
     ),
+    http.get(`${baseUrl}/wishlist`, () =>
+      HttpResponse.json({ items: [], nextCursor: null, total: 0 }),
+    ),
   ),
 );
 
 describe("Given the home page", () => {
-  describe("When the user has books, quotes and stats", () => {
-    it("Then it shows the recent books, the latest quotes and the three figures", async () => {
+  describe("When the user has books and quotes", () => {
+    it("Then it shows the recent books and the latest quotes, and no figures", async () => {
       mockBooks(12);
       mockQuotes(9);
-      mockStats();
 
       renderRoutes(routes, ["/home"]);
 
@@ -101,12 +101,11 @@ describe("Given the home page", () => {
       });
       expect(await within(quotes).findAllByRole("link")).toHaveLength(8);
 
-      expect(await screen.findByText("Libros")).toBeInTheDocument();
-      expect(await screen.findByText("12")).toBeInTheDocument();
-      expect(screen.getByText("34")).toBeInTheDocument();
-      expect(screen.getByText("3")).toBeInTheDocument();
-      expect(screen.getByText("Citas")).toBeInTheDocument();
-      expect(screen.getByText("Favoritos")).toBeInTheDocument();
+      // Las cifras ya no están en Inicio: están en Perfil.
+      expect(screen.queryByText("Favoritos")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Tus cifras" }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -114,7 +113,6 @@ describe("Given the home page", () => {
     it("Then it offers to add the first book", async () => {
       mockBooks(0);
       mockQuotes(1);
-      mockStats();
 
       const { user, router } = renderRoutes(routes, ["/home"]);
 
@@ -130,7 +128,6 @@ describe("Given the home page", () => {
     it("Then it shows a message instead of the carousel", async () => {
       mockBooks(1);
       mockQuotes(0);
-      mockStats();
 
       renderRoutes(routes, ["/home"]);
 
@@ -147,7 +144,6 @@ describe("Given the home page", () => {
     it("Then it shows its error with a retry and keeps the others", async () => {
       mockBooks(2);
       failWith500("/quotes");
-      mockStats();
 
       const { user } = renderRoutes(routes, ["/home"]);
 
@@ -157,7 +153,6 @@ describe("Given the home page", () => {
       expect(
         await screen.findByRole("region", { name: "Añadidos recientemente" }),
       ).toBeInTheDocument();
-      expect(await screen.findByText("12")).toBeInTheDocument();
 
       mockQuotes(1);
       await user.click(screen.getByRole("button", { name: "Reintentar" }));
@@ -168,28 +163,10 @@ describe("Given the home page", () => {
     });
   });
 
-  describe("When the stats fail to load", () => {
-    it("Then it shows the error only in the figures", async () => {
-      mockBooks(1);
-      mockQuotes(1);
-      failWith500("/stats");
-
-      renderRoutes(routes, ["/home"]);
-
-      expect(
-        await screen.findByText("No hemos podido cargar tus cifras."),
-      ).toBeInTheDocument();
-      expect(
-        await screen.findByRole("region", { name: "Últimas citas" }),
-      ).toBeInTheDocument();
-    });
-  });
-
   describe("When the user has collections", () => {
-    it("Then Home shows the folders between the recent books and the quotes", async () => {
+    it("Then Home shows the folders after the quotes, so the quotes are not buried", async () => {
       mockBooks(1);
       mockQuotes(1);
-      mockStats();
       server.use(
         http.get(`${baseUrl}/collections`, () =>
           HttpResponse.json({
@@ -208,8 +185,11 @@ describe("Given the home page", () => {
         await screen.findAllByRole("heading", { level: 2 })
       ).map((heading) => heading.textContent);
 
-      expect(headings.indexOf("Colecciones")).toBe(
+      expect(headings.indexOf("Últimas citas")).toBe(
         headings.indexOf("Añadidos recientemente") + 1,
+      );
+      expect(headings.indexOf("Colecciones")).toBe(
+        headings.indexOf("Últimas citas") + 1,
       );
     });
   });
@@ -218,7 +198,6 @@ describe("Given the home page", () => {
     it("Then it goes to the library or to the quotes", async () => {
       mockBooks(1);
       mockQuotes(1);
-      mockStats();
 
       const { user, router } = renderRoutes(routes, ["/home"]);
 
@@ -235,36 +214,88 @@ describe("Given the home page", () => {
     });
   });
 
-  describe("When the user has favorites", () => {
-    it("Then the figure leads to the library filtered by favorites", async () => {
-      mockBooks(1);
-      mockQuotes(1);
-      mockStats({ books: 12, quotes: 34, favorites: 3 });
-      const routesWithFilter = [
-        ...routes,
-        { path: "/library", element: <p>Pantalla de Biblioteca</p> },
-      ];
-
-      const { user, router } = renderRoutes(routesWithFilter, ["/home"]);
-
-      await user.click(await screen.findByRole("link", { name: "Favoritos" }));
-
-      expect(router.state.location.pathname).toBe("/library");
-      expect(router.state.location.search).toBe("?favorite=true");
+  describe("When the user has books in the wishlist", () => {
+    const wished = (id: number) => ({
+      id: `deseado-${id}`,
+      book: {
+        id: `book-w${id}`,
+        title: `Deseado ${id}`,
+        authors: ["Autora"],
+        publisher: "Editorial",
+      },
+      createdAt: "2026-10-20T10:00:00.000Z",
     });
-  });
 
-  describe("When the user has no favorites", () => {
-    it("Then the figure is not a link", async () => {
+    it("Then Home shows the section after the collections, with a link to the list", async () => {
       mockBooks(1);
       mockQuotes(1);
-      mockStats({ books: 12, quotes: 34, favorites: 0 });
+      server.use(
+        http.get(`${baseUrl}/wishlist`, () =>
+          HttpResponse.json({
+            items: [wished(1), wished(2)],
+            nextCursor: null,
+            total: 2,
+          }),
+        ),
+        http.get(`${baseUrl}/collections`, () =>
+          HttpResponse.json({
+            items: [{ id: "col-1", name: "Política", count: 2, coverUrls: [] }],
+            uncollectedCount: 0,
+          }),
+        ),
+      );
 
       renderRoutes(routes, ["/home"]);
 
-      expect(await screen.findByText("Favoritos")).toBeInTheDocument();
+      const region = await screen.findByRole("region", {
+        name: "Lista de deseos",
+      });
       expect(
-        screen.queryByRole("link", { name: "Favoritos" }),
+        await within(region).findByRole("button", { name: /Deseado 1/ }),
+      ).toBeInTheDocument();
+      const headings = (
+        await screen.findAllByRole("heading", { level: 2 })
+      ).map((heading) => heading.textContent);
+
+      expect(headings.indexOf("Lista de deseos")).toBe(
+        headings.indexOf("Colecciones") + 1,
+      );
+    });
+
+    it("Then tapping a book opens its sheet, because a wished book has no page", async () => {
+      mockBooks(1);
+      mockQuotes(1);
+      server.use(
+        http.get(`${baseUrl}/wishlist`, () =>
+          HttpResponse.json({
+            items: [wished(1)],
+            nextCursor: null,
+            total: 1,
+          }),
+        ),
+      );
+
+      const { user } = renderRoutes(routes, ["/home"]);
+      await user.click(
+        await screen.findByRole("button", { name: /Deseado 1/ }),
+      );
+
+      expect(
+        await screen.findByRole("dialog", { name: /Deseado 1/ }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When the wishlist is empty", () => {
+    it("Then Home does not show the section", async () => {
+      mockBooks(1);
+      mockQuotes(1);
+
+      renderRoutes(routes, ["/home"]);
+
+      await screen.findByRole("region", { name: "Añadidos recientemente" });
+      expect(
+        screen.queryByRole("region", { name: "Lista de deseos" }),
       ).not.toBeInTheDocument();
     });
   });
