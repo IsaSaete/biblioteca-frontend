@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import BottomSheet from "../../../../components/ui/BottomSheet/BottomSheet";
 import Button from "../../../../components/ui/Button/Button";
 import { downloadBlob } from "../../../profile/utils/downloadBlob";
+import { blobToDataUrl } from "../../utils/blobToDataUrl";
 import type { Quote } from "../../dto/Quote";
 import { renderQuoteImage } from "../../utils/renderQuoteImage";
 import type { ShareFormat, ShareTemplate } from "../../utils/renderQuoteImage";
@@ -39,8 +40,6 @@ const ShareQuoteSheet = ({ quote, open, onClose }: ShareQuoteSheetProps) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const previewUrlRef = useRef<string | null>(null);
-
   useEffect(() => {
     if (!open) {
       return;
@@ -49,18 +48,15 @@ const ShareQuoteSheet = ({ quote, open, onClose }: ShareQuoteSheetProps) => {
     let cancelled = false;
 
     renderQuoteImage(quote, shareColors[template], format)
-      .then((blob) => {
-        if (cancelled) {
-          return;
-        }
+      .then(async (blob) => {
+        // Una URL `data:`, no `blob:`: la política de seguridad de la app solo
+        // permite imágenes `data:` (public/_headers).
+        const url = await blobToDataUrl(blob);
 
-        if (previewUrlRef.current) {
-          URL.revokeObjectURL(previewUrlRef.current);
+        if (!cancelled) {
+          setImage(blob);
+          setPreviewUrl(url);
         }
-
-        previewUrlRef.current = URL.createObjectURL(blob);
-        setImage(blob);
-        setPreviewUrl(previewUrlRef.current);
       })
       .catch(() => {
         if (!cancelled) {
@@ -72,16 +68,6 @@ const ShareQuoteSheet = ({ quote, open, onClose }: ShareQuoteSheetProps) => {
       cancelled = true;
     };
   }, [open, quote, template, format]);
-
-  // Al desmontar, se libera la última vista previa.
-  useEffect(
-    () => () => {
-      if (previewUrlRef.current) {
-        URL.revokeObjectURL(previewUrlRef.current);
-      }
-    },
-    [],
-  );
 
   const shareImage = async () => {
     if (!image) {

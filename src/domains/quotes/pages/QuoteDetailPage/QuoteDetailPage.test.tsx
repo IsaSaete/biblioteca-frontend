@@ -99,10 +99,8 @@ describe("Given the quote detail page", () => {
       renderRoutes(routes, ["/quotes/q1"]);
 
       expect(await screen.findByText(longText)).toBeInTheDocument();
-      expect(screen.getByText("Pág. 9")).toBeInTheDocument();
-      expect(
-        await screen.findByRole("img", { name: "Portada de 1984" }),
-      ).toBeInTheDocument();
+      // El libro y la página, juntos, en el cuadro de abajo.
+      expect(screen.getByText("1984 · p. 9")).toBeInTheDocument();
       expect(screen.getByText("George Orwell")).toBeInTheDocument();
       expect(screen.getByText("Guardada el 22 oct 2026")).toBeInTheDocument();
       expect(screen.queryByText("Ficha del libro")).not.toBeInTheDocument();
@@ -168,7 +166,7 @@ describe("Given the quote detail page", () => {
 
       expect(await screen.findByText("Texto corregido")).toBeInTheDocument();
       expect(body).toEqual({ text: "Texto corregido", page: null });
-      expect(screen.queryByText("Pág. 9")).not.toBeInTheDocument();
+      expect(screen.queryByText("p. 9")).not.toBeInTheDocument();
     });
   });
 

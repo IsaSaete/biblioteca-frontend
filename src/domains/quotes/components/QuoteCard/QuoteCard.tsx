@@ -35,7 +35,7 @@ const QuoteCard = ({
     </Link>
     <QuoteActionsMenu
       quote={quote}
-      sx={{ position: "absolute", top: 4, right: 4 }}
+      sx={{ position: "absolute", bottom: "16px", right: "4px" }}
     />
   </Box>
 );
