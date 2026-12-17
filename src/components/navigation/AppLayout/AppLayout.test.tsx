@@ -14,7 +14,32 @@ const routes = [
     element: <AppLayout />,
     children: [
       { path: "/library", element: <p>Contenido de biblioteca</p> },
+      {
+        path: "/library/:bookId",
+        element: <p>Contenido de la ficha</p>,
+        handle: { topBar: false },
+      },
+      {
+        path: "/wishlist",
+        element: <p>Contenido de deseos</p>,
+        handle: { topBar: false },
+      },
+      {
+        path: "/collections/:collectionId",
+        element: <p>Contenido de una colección</p>,
+        handle: { topBar: false },
+      },
       { path: "/quotes", element: <p>Contenido de citas</p> },
+      {
+        path: "/quotes/:quoteId",
+        element: <p>Contenido de una cita</p>,
+        handle: { topBar: false },
+      },
+      {
+        path: "/profile/edit",
+        element: <p>Contenido de editar perfil</p>,
+        handle: { topBar: false },
+      },
       {
         path: "/profile",
         element: <p>Contenido de perfil</p>,
@@ -143,6 +168,53 @@ describe("Given the layout of the screens with a session", () => {
       expect(
         screen.queryByRole("combobox", { name: "Buscar en tu biblioteca" }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Given the screens that hang from a section", () => {
+    describe.each([
+      ["/library/book-1", "la ficha de un libro", "Biblioteca"],
+      ["/wishlist", "la lista de deseos", "Biblioteca"],
+      ["/collections/col-1", "una colección", "Biblioteca"],
+      ["/quotes/quote-1", "el detalle de una cita", "Citas"],
+      ["/profile/edit", "editar el perfil", "Perfil"],
+    ])("When the user is on %s (%s)", (path, _name, section) => {
+      it(`Then the navigation stays and ${section} is the current section`, () => {
+        setDesktopViewport(false);
+
+        renderRoutes(routes, [path]);
+
+        const navigation = screen.getByRole("navigation", {
+          name: "Navegación principal",
+        });
+        const current = within(navigation)
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("aria-current") === "page");
+
+        expect(current.map((link) => link.textContent)).toEqual([section]);
+      });
+
+      it("Then the rail stays on a wide screen too, and there is no top bar", () => {
+        setDesktopViewport(true);
+
+        renderRoutes(routes, [path]);
+
+        expect(
+          screen.getByRole("navigation", { name: "Navegación principal" }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("search")).not.toBeInTheDocument();
+      });
+    });
+
+    describe("When the user presses the current section from a screen inside it", () => {
+      it("Then it goes back to the section's own screen", async () => {
+        setDesktopViewport(false);
+        const { user, router } = renderRoutes(routes, ["/library/book-1"]);
+
+        await user.click(screen.getByRole("link", { name: "Biblioteca" }));
+
+        expect(router.state.location.pathname).toBe("/library");
+      });
     });
   });
 });
