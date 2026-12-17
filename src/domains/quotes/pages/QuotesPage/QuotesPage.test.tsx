@@ -621,3 +621,57 @@ describe("Given the quotes page", () => {
     });
   });
 });
+
+describe("Given the quotes page with a search in the URL", () => {
+  describe("When the page opens with ?search=", () => {
+    it("Then the server is asked with that search and only its results are listed", async () => {
+      const searches: (string | null)[] = [];
+      server.use(
+        http.get(`${baseUrl}/quotes/books`, () =>
+          HttpResponse.json({ items: quoteBooks }),
+        ),
+        http.get(`${baseUrl}/quotes`, ({ request }) => {
+          const search = new URL(request.url).searchParams.get("search");
+          searches.push(search);
+
+          return HttpResponse.json({
+            items: [quote("q2", "La guerra es la paz")],
+            nextCursor: null,
+            total: 1,
+          });
+        }),
+      );
+
+      renderRoutes(routes, ["/quotes?search=guerra"]);
+
+      expect(
+        await screen.findByText("La guerra es la paz"),
+      ).toBeInTheDocument();
+      expect(searches).toContain("guerra");
+      expect(searches).not.toContain(null);
+    });
+  });
+
+  describe("When no quote matches the search", () => {
+    it("Then it says so instead of saying there are no quotes", async () => {
+      server.use(
+        http.get(`${baseUrl}/quotes/books`, () =>
+          HttpResponse.json({ items: quoteBooks }),
+        ),
+        http.get(`${baseUrl}/quotes`, () =>
+          HttpResponse.json({ items: [], nextCursor: null, total: 0 }),
+        ),
+      );
+
+      renderRoutes(routes, ["/quotes?search=zzz"]);
+
+      expect(
+        await screen.findByText("Ninguna cita coincide"),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/No hay citas con «zzz»/)).toBeInTheDocument();
+      expect(
+        screen.queryByText("Todavía no tienes citas"),
+      ).not.toBeInTheDocument();
+    });
+  });
+});

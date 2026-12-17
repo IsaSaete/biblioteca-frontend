@@ -112,6 +112,7 @@ interface QuotesListProps {
   bookId?: string;
   // Solo las citas sin libro (no se combina con `bookId`).
   unlinked?: boolean;
+  search?: string;
   sort?: QuotesSort;
   showBook: boolean;
   // Qué mostrar si no hay ninguna cita.
@@ -121,6 +122,7 @@ interface QuotesListProps {
 interface QuotesChunkProps {
   bookId?: string;
   unlinked?: boolean;
+  search?: string;
   sort?: QuotesSort;
   showBook: boolean;
   cursor: string;
@@ -134,6 +136,7 @@ interface QuotesChunkProps {
 const QuotesChunk = ({
   bookId,
   unlinked,
+  search,
   sort,
   showBook,
   cursor,
@@ -143,6 +146,7 @@ const QuotesChunk = ({
   const { data, isFetching, isError, refetch } = useGetQuotesQuery({
     bookId,
     unlinked,
+    search,
     sort,
     cursor,
   });
@@ -182,11 +186,12 @@ const QuotesChunk = ({
 
 // Citas con scroll infinito (por defecto, de la más reciente a la más antigua),
 // para el feed y para las citas de un libro. Hay que volver a montarla cuando
-// cambian el filtro o el orden (`key`): un cursor solo vale para el orden con el
+// cambian el filtro, la búsqueda o el orden (`key`): un cursor solo vale para el orden con el
 // que se pidió.
 const QuotesList = ({
   bookId,
   unlinked,
+  search,
   sort,
   showBook,
   empty,
@@ -194,6 +199,7 @@ const QuotesList = ({
   const { data, isLoading, isError, refetch } = useGetQuotesQuery({
     bookId,
     unlinked,
+    search,
     sort,
   });
   const [moreCursors, setMoreCursors] = useState<string[]>([]);
@@ -248,6 +254,7 @@ const QuotesList = ({
           key={cursor}
           bookId={bookId}
           unlinked={unlinked}
+          search={search}
           sort={sort}
           showBook={showBook}
           cursor={cursor}

@@ -24,7 +24,7 @@ import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 // Citas (HU-27, HU-28): el diario de citas, de la más reciente a la más
 // antigua por defecto, filtrable por libro y ordenable (recientes, antiguas o
 // por libro). Filtro y orden viven en la URL (`?bookId=`, `?sort=`) para que
-// volver desde un detalle los conserve.
+// volver desde un detalle los conserve; también la búsqueda (`?search=`).
 type AddQuote =
   | { step: "select" }
   | { step: "form"; ejemplarId?: string; bookTitle?: string };
@@ -35,6 +35,8 @@ const QuotesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const bookId = searchParams.get("bookId") ?? undefined;
   const unlinked = searchParams.get("unlinked") === "true";
+  // Lo escrito en el buscador de la barra superior (D-088).
+  const search = searchParams.get("search") ?? undefined;
   const { data } = useGetQuoteBooksQuery();
   const books = data?.items ?? [];
   const unlinkedCount = data?.unlinkedCount ?? 0;
@@ -45,6 +47,7 @@ const QuotesPage = () => {
   const { currentData: page } = useGetQuotesQuery({
     bookId,
     unlinked,
+    search,
     sort: sort === DEFAULT_QUOTES_SORT ? undefined : sort,
   });
 
@@ -65,6 +68,10 @@ const QuotesPage = () => {
 
     if (nextSort !== DEFAULT_QUOTES_SORT) {
       next.sort = nextSort;
+    }
+
+    if (search) {
+      next.search = search;
     }
 
     setSearchParams(next, { replace: true });
@@ -127,17 +134,26 @@ const QuotesPage = () => {
         />
       )}
       <QuotesList
-        key={`${bookId ?? ""}|${unlinked}|${sort}`}
+        key={`${bookId ?? ""}|${unlinked}|${search ?? ""}|${sort}`}
         bookId={bookId}
         unlinked={unlinked}
+        search={search}
         sort={sort === DEFAULT_QUOTES_SORT ? undefined : sort}
         showBook
         empty={
-          <EmptyState
-            icon={<QuotesIcon />}
-            title="Todavía no tienes citas"
-            description="Guarda la primera con el botón «Añadir cita»."
-          />
+          search ? (
+            <EmptyState
+              icon={<QuotesIcon />}
+              title="Ninguna cita coincide"
+              description={`No hay citas con «${search}». Prueba con otra palabra.`}
+            />
+          ) : (
+            <EmptyState
+              icon={<QuotesIcon />}
+              title="Todavía no tienes citas"
+              description="Guarda la primera con el botón «Añadir cita»."
+            />
+          )
         }
       />
       {adding?.step === "select" && (
