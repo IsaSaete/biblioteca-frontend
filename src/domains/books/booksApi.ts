@@ -1,6 +1,8 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryWithReauth } from "../../api/baseQueryWithReauth";
 import type { BookEntry } from "./dto/BookEntry";
+import type { Collection } from "../collections/dto/Collection";
+import type { GetCollectionsResponse } from "../collections/dto/GetCollectionsResponse";
 import type { CreateBookRequest } from "./dto/CreateBookRequest";
 import type { ExternalBook } from "./dto/ExternalBook";
 import type { GetBookTagsResponse } from "./dto/GetBookTagsResponse";
@@ -45,7 +47,7 @@ export const toBooksQueryString = (params: GetBooksParams | void): string => {
 export const booksApi = createApi({
   reducerPath: "booksApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Book"],
+  tagTypes: ["Book", "Collection"],
   endpoints: (builder) => ({
     // Tandas fijas de 24; `nextCursor` es opaco y `null` indica que no hay más.
     getBooks: builder.query<BooksPage, GetBooksParams | void>({
@@ -56,6 +58,43 @@ export const booksApi = createApi({
         total: response.total,
       }),
       providesTags: ["Book"],
+    }),
+    // Colecciones del usuario (D-084). Comparten la caché con los libros: al
+    // asignar, quitar o borrar un libro cambian los recuentos y las portadas, y
+    // al borrar una colección cambia la de sus libros.
+    getCollections: builder.query<GetCollectionsResponse, void>({
+      query: () => "/collections",
+      providesTags: ["Collection"],
+    }),
+    createCollection: builder.mutation<Collection, string>({
+      query: (name) => ({
+        url: "/collections",
+        method: "POST",
+        body: { name },
+      }),
+      transformResponse: (response: { collection: Collection }) =>
+        response.collection,
+      invalidatesTags: ["Collection"],
+    }),
+    renameCollection: builder.mutation<
+      Collection,
+      { id: string; name: string }
+    >({
+      query: ({ id, name }) => ({
+        url: `/collections/${encodeURIComponent(id)}`,
+        method: "PATCH",
+        body: { name },
+      }),
+      transformResponse: (response: { collection: Collection }) =>
+        response.collection,
+      invalidatesTags: ["Collection"],
+    }),
+    deleteCollection: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/collections/${encodeURIComponent(id)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Collection", "Book"],
     }),
     // Alimenta el selector de etiquetas del filtro: solo las que están en uso.
     getBookTags: builder.query<GetBookTagsResponse, void>({
@@ -95,14 +134,14 @@ export const booksApi = createApi({
       query: (body) => ({ url: "/books", method: "POST", body }),
       transformResponse: (response: BookEntry) =>
         mapBookEntryToLibraryBook(response),
-      invalidatesTags: ["Book"],
+      invalidatesTags: ["Book", "Collection"],
     }),
     deleteBook: builder.mutation<void, string>({
       query: (bookId) => ({
         url: `/books/${encodeURIComponent(bookId)}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["Book"],
+      invalidatesTags: ["Book", "Collection"],
     }),
     // Favorito y estado se reflejan al instante en la ficha y se deshacen si el
     // servidor rechaza el cambio; el resto de campos esperan a la respuesta.
@@ -136,6 +175,7 @@ export const booksApi = createApi({
       invalidatesTags: (_result, _error, { bookId }) => [
         { type: "Book", id: bookId },
         "Book",
+        "Collection",
       ],
     }),
   }),
@@ -143,6 +183,10 @@ export const booksApi = createApi({
 
 export const {
   useGetBooksQuery,
+  useGetCollectionsQuery,
+  useCreateCollectionMutation,
+  useRenameCollectionMutation,
+  useDeleteCollectionMutation,
   useGetBookTagsQuery,
   useGetBookQuery,
   useLazyGetRandomBookQuery,

@@ -17,6 +17,8 @@ export const editBookSchema = bookDataSchema.extend({
   location: z.string().trim(),
   format: z.string(),
   provenance: z.string(),
+  // Id de la colección (D-084); vacío = ninguna.
+  collectionId: z.string(),
   acquisitionDate: z.string(),
   notes: z.string().trim(),
   tags: z.array(z.string()),

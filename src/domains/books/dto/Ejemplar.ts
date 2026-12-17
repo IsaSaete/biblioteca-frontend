@@ -39,6 +39,8 @@ export interface Ejemplar {
   acquisitionDate?: string;
   notes?: string;
   tags?: string[];
+  // La colección en la que está (D-084), o ninguna.
+  collectionId?: string;
   loan?: Loan;
   overrides?: BookOverrides;
   createdAt: string;

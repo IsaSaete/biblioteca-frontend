@@ -375,6 +375,97 @@ describe("Given the book detail page", () => {
     });
   });
 
+  describe("When the user puts the book in a collection", () => {
+    it("Then the editor lists the collections and sends the chosen one", async () => {
+      let body: unknown;
+      const base = entry();
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () => HttpResponse.json(base)),
+        http.get(`${baseUrl}/collections`, () =>
+          HttpResponse.json({
+            items: [
+              { id: "col-1", name: "Política", count: 2, coverUrls: [] },
+              { id: "col-2", name: "Música", count: 1, coverUrls: [] },
+            ],
+            uncollectedCount: 1,
+          }),
+        ),
+        http.patch(`${baseUrl}/books/book-1/ejemplar`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ ejemplar: base.ejemplar });
+        }),
+      );
+
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await user.click(
+        await screen.findByRole("button", { name: "Editar datos" }),
+      );
+      const select = await screen.findByLabelText("Colección");
+      await screen.findByRole("option", { name: "Música" });
+      await user.selectOptions(select, "Política");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() => expect(body).toEqual({ collectionId: "col-1" }));
+    });
+
+    it("Then «Nueva colección…» creates it and leaves it chosen", async () => {
+      let created: unknown;
+      let body: unknown;
+      const base = entry();
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () => HttpResponse.json(base)),
+        http.get(`${baseUrl}/collections`, () =>
+          HttpResponse.json({ items: [], uncollectedCount: 1 }),
+        ),
+        http.post(`${baseUrl}/collections`, async ({ request }) => {
+          created = await request.json();
+          return HttpResponse.json(
+            {
+              collection: {
+                id: "col-9",
+                name: "Novela",
+                count: 0,
+                coverUrls: [],
+              },
+            },
+            { status: 201 },
+          );
+        }),
+        http.patch(`${baseUrl}/books/book-1/ejemplar`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ ejemplar: base.ejemplar });
+        }),
+      );
+
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await user.click(
+        await screen.findByRole("button", { name: "Editar datos" }),
+      );
+      await user.selectOptions(
+        await screen.findByLabelText("Colección"),
+        "＋ Nueva colección…",
+      );
+      await user.type(await screen.findByLabelText("Nombre"), "Novela");
+      await user.click(
+        screen.getByRole("button", { name: "Crear y elegirla" }),
+      );
+
+      await waitFor(() => expect(created).toEqual({ name: "Novela" }));
+      await waitFor(() =>
+        expect(screen.queryByLabelText("Nombre")).not.toBeInTheDocument(),
+      );
+      await user.click(
+        await screen.findByRole(
+          "button",
+          { name: "Guardar" },
+          { timeout: 4000 },
+        ),
+      );
+
+      await waitFor(() => expect(body).toEqual({ collectionId: "col-9" }));
+    }, 20_000);
+  });
+
   describe("When the user removes a tag", () => {
     it("Then it sends the list without it", async () => {
       let body: unknown;

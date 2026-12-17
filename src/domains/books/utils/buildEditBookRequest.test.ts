@@ -28,6 +28,7 @@ const unchanged: EditBookFormValues = {
   location: "Salón",
   format: "pocket",
   provenance: "",
+  collectionId: "",
   acquisitionDate: "",
   notes: "Viejo",
   tags: ["clásicos"],
@@ -73,6 +74,33 @@ describe("Given the unified edit form values", () => {
         notes: null,
         tags: [],
       });
+    });
+  });
+
+  describe("When the collection changes", () => {
+    it("Then it sends the new collection id", () => {
+      expect(
+        buildEditBookRequest(book, { ...unchanged, collectionId: "col-1" }),
+      ).toEqual({ collectionId: "col-1" });
+    });
+
+    it("Then taking the book out of its collection sends null", () => {
+      const inCollection = { ...book, collectionId: "col-1" };
+
+      expect(
+        buildEditBookRequest(inCollection, { ...unchanged, collectionId: "" }),
+      ).toEqual({ collectionId: null });
+    });
+
+    it("Then nothing is sent if it stays in the same collection", () => {
+      const inCollection = { ...book, collectionId: "col-1" };
+
+      expect(
+        buildEditBookRequest(inCollection, {
+          ...unchanged,
+          collectionId: "col-1",
+        }),
+      ).toBeUndefined();
     });
   });
 });

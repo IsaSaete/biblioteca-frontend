@@ -16,5 +16,9 @@ export interface GetBooksParams {
   tags?: string[];
   // Libros sin ninguna etiqueta («Sin catalogar»).
   untagged?: boolean;
+  // Solo los libros de esa colección, o los que no están en ninguna (D-084);
+  // no se combinan entre sí.
+  collection?: string;
+  uncollected?: boolean;
   cursor?: string;
 }

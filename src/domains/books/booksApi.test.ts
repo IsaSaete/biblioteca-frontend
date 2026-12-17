@@ -215,6 +215,17 @@ describe("Given the query string of GET /books", () => {
     });
   });
 
+  describe("When the books of a collection are requested", () => {
+    it("Then the collection and the uncollected filter go as params", () => {
+      expect(toBooksQueryString({ collection: "col-1" })).toBe(
+        "?collection=col-1",
+      );
+      expect(toBooksQueryString({ uncollected: true })).toBe(
+        "?uncollected=true",
+      );
+    });
+  });
+
   describe("When a value is undefined", () => {
     it("Then it is left out", () => {
       expect(toBooksQueryString({ search: undefined, lent: true })).toBe(
