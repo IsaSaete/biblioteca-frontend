@@ -16,7 +16,8 @@ import type { Quote } from "../../../domains/quotes/dto/Quote";
 import { useGetQuotesQuery } from "../../../domains/quotes/quotesApi";
 import { normalizeText } from "../../../utils/normalizeText";
 import { useOpenAddBookModal } from "../useOpenAddBookModal";
-import QuotesSearchField from "./QuotesSearchField";
+import Highlighted from "../../ui/Highlighted/Highlighted";
+import QuotesSearchField from "../../../domains/quotes/components/QuotesSearchField/QuotesSearchField";
 import { SearchIcon } from "./SearchIcon";
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -91,7 +92,7 @@ const BookSuggestion = ({ book }: { book: LibraryBook }) => (
 );
 
 // Una cita sugerida: su texto (dos líneas como máximo) y, debajo, de dónde sale.
-const QuoteSuggestion = ({ quote }: { quote: Quote }) => {
+const QuoteSuggestion = ({ quote, query }: { quote: Quote; query: string }) => {
   const origin = quote.book
     ? `${quote.book.authors.join(", ")} · ${quote.book.title}`
     : quote.source;
@@ -109,14 +110,14 @@ const QuoteSuggestion = ({ quote }: { quote: Quote }) => {
           fontSize: "0.9375rem",
         }}
       >
-        {quote.text}
+        <Highlighted text={quote.text} query={query} />
       </Typography>
       {origin && (
         <Typography
           color="text.secondary"
           sx={{ fontSize: "0.8125rem", overflowWrap: "anywhere" }}
         >
-          {origin}
+          <Highlighted text={origin} query={query} />
         </Typography>
       )}
     </Box>
@@ -177,7 +178,7 @@ const TopBar = () => {
     >
       <Box role="search" sx={{ flex: 1, minWidth: 0 }}>
         {isQuotesScreen ? (
-          <QuotesSearchField />
+          <QuotesSearchField label="Buscar en tus citas" />
         ) : (
           <Autocomplete
             fullWidth
@@ -219,7 +220,10 @@ const TopBar = () => {
                 {suggestion.kind === "book" ? (
                   <BookSuggestion book={suggestion.book} />
                 ) : (
-                  <QuoteSuggestion quote={suggestion.quote} />
+                  <QuoteSuggestion
+                    quote={suggestion.quote}
+                    query={query.trim()}
+                  />
                 )}
               </Box>
             )}

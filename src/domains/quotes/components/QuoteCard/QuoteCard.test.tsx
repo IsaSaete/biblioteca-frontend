@@ -16,12 +16,22 @@ const quote: Quote = {
   },
 };
 
-const renderCard = (quoteToShow: Quote, showBook?: boolean) =>
+const renderCard = (
+  quoteToShow: Quote,
+  showBook?: boolean,
+  highlight?: string,
+) =>
   renderRoutes(
     [
       {
         path: "/",
-        element: <QuoteCard quote={quoteToShow} showBook={showBook} />,
+        element: (
+          <QuoteCard
+            quote={quoteToShow}
+            showBook={showBook}
+            highlight={highlight}
+          />
+        ),
       },
     ],
     ["/"],
@@ -95,6 +105,25 @@ describe("Given the options of a quote card", () => {
         screen.getByRole("button", { name: "Eliminar cita" }),
       ).toBeInTheDocument();
       expect(link.querySelector("button")).not.toBeInTheDocument();
+    });
+  });
+});
+
+describe("Given a quote card for a search", () => {
+  describe("When the searched word is in the text and in the book", () => {
+    it("Then it is marked in both places", () => {
+      renderCard(quote, true, "pelotón soledad");
+
+      expect(screen.getByText("pelotón").tagName).toBe("MARK");
+      expect(screen.getByText("soledad").tagName).toBe("MARK");
+    });
+  });
+
+  describe("When nothing is searched", () => {
+    it("Then there are no marks", () => {
+      renderCard(quote);
+
+      expect(document.querySelector("mark")).not.toBeInTheDocument();
     });
   });
 });

@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Highlighted from "../../../../components/ui/Highlighted/Highlighted";
 import type { Quote } from "../../dto/Quote";
 import { formatQuoteDate } from "../../utils/formatQuoteDate";
 import { formatQuotePages } from "../../utils/formatQuotePages";
@@ -11,12 +12,20 @@ interface QuoteCardContentProps {
   showBook?: boolean;
   // Deja sitio al final del pie al «⋯» de la tarjeta, para que no tape nada.
   reserveMenuSpace?: boolean;
+  // Lo buscado, para marcarlo en el texto y en el libro (D-088).
+  highlight?: string;
 }
 
 // Una cita sin libro, con la tipografía del libro: con fuente, la fuente arriba
 // y debajo cuándo se guardó, en dos niveles; sin fuente, solo «Guardada el…»,
 // en una línea centrada con el icono. Ocupa lo mismo que una cita con libro.
-const SourceReference = ({ quote }: { quote: Quote }) => {
+const SourceReference = ({
+  quote,
+  highlight,
+}: {
+  quote: Quote;
+  highlight?: string;
+}) => {
   const saved = `Guardada el ${formatQuoteDate(quote.createdAt)}`;
 
   if (!quote.source) {
@@ -37,7 +46,9 @@ const SourceReference = ({ quote }: { quote: Quote }) => {
 
   return (
     <Box sx={{ minWidth: 0 }}>
-      <Box sx={{ ...referenceLineSx, fontWeight: 500 }}>{quote.source}</Box>
+      <Box sx={{ ...referenceLineSx, fontWeight: 500 }}>
+        <Highlighted text={quote.source} query={highlight} />
+      </Box>
       <Box component="em" sx={{ ...referenceLineSx, display: "block" }}>
         {saved}
       </Box>
@@ -54,6 +65,7 @@ const QuoteCardContent = ({
   quote,
   showBook = true,
   reserveMenuSpace = false,
+  highlight,
 }: QuoteCardContentProps) => {
   const pages = formatQuotePages(quote);
   const hasFooter = showBook || Boolean(pages) || reserveMenuSpace;
@@ -71,7 +83,7 @@ const QuoteCardContent = ({
           mb: hasFooter ? 3 : 0,
         }}
       >
-        {quote.text}
+        <Highlighted text={quote.text} query={highlight} />
       </Typography>
       {hasFooter && (
         <Box
@@ -95,9 +107,10 @@ const QuoteCardContent = ({
                 <BookReference
                   title={quote.book.title}
                   authors={quote.book.authors}
+                  highlight={highlight}
                 />
               ) : (
-                <SourceReference quote={quote} />
+                <SourceReference quote={quote} highlight={highlight} />
               )}
             </Box>
           )}
