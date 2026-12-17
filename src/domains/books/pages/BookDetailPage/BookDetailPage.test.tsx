@@ -466,6 +466,45 @@ describe("Given the book detail page", () => {
     }, 20_000);
   });
 
+  describe("When the user opens the editor", () => {
+    it("Then the data of the copy come first, in the order they are used, and the book data after", async () => {
+      const base = entry();
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () =>
+          HttpResponse.json({
+            ...base,
+            ejemplar: { ...base.ejemplar, tags: ["clásicos"] },
+          }),
+        ),
+      );
+
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await user.click(
+        await screen.findByRole("button", { name: "Editar datos" }),
+      );
+
+      const positions = [
+        screen.getByText("Datos de tu ejemplar", { selector: "legend" }),
+        screen.getByLabelText("Colección"),
+        screen.getByRole("group", { name: "Etiquetas" }),
+        screen.getByLabelText("Ubicación"),
+        screen.getByLabelText("Formato"),
+        screen.getByLabelText("Fecha de adquisición"),
+        screen.getByLabelText("Notas"),
+        screen.getByText("Datos del libro", { selector: "legend" }),
+        screen.getByLabelText("Título"),
+      ];
+
+      positions.slice(1).forEach((element, index) => {
+        // `DOCUMENT_POSITION_FOLLOWING`: el siguiente va después del anterior.
+        expect(
+          positions[index].compareDocumentPosition(element) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      });
+    }, 20_000);
+  });
+
   describe("When the user removes a tag", () => {
     it("Then it sends the list without it", async () => {
       let body: unknown;

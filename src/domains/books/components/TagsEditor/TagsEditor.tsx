@@ -8,6 +8,12 @@ import { capitalizeWords } from "../../utils/capitalizeFirst";
 import ButtonBase from "@mui/material/ButtonBase";
 import { TAG_CLIP_PATH } from "../TagList/TagList";
 
+// Medidas de la etiqueta del editor: iguales a las de la ficha (11 px a la
+// izquierda y 10 px de punta) para que midan lo mismo.
+const TAG_PADDING = 11;
+const TAG_TIP = 10;
+const REMOVE_ICON = 12;
+
 export const MAX_TAGS = 5;
 const MAX_SUGGESTIONS = 6;
 
@@ -92,45 +98,67 @@ const TagsEditor = ({
           }}
         >
           {tags.map((tag) => (
+            // El «✕» se pulsa en una zona de 44 px que sale de la etiqueta: por
+            // eso el botón va fuera de la figura recortada (un recorte también
+            // recorta lo que se puede tocar) y encima de la ✕ dibujada.
             <Box
               key={tag}
               component="li"
-              sx={{
-                listStyle: "none",
-                display: "flex",
-                alignItems: "center",
-                pl: "11px",
-                pr: "14px",
-                bgcolor: "primary.main",
-                color: "primary.contrastText",
-                borderRadius: "3px 0 0 3px",
-                clipPath: TAG_CLIP_PATH,
-              }}
+              sx={{ listStyle: "none", position: "relative", display: "flex" }}
             >
-              <Typography sx={{ fontSize: "0.8125rem", fontWeight: 600 }}>
-                {capitalizeWords(tag)}
-              </Typography>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  py: "6px",
+                  pl: `${TAG_PADDING}px`,
+                  // Hasta la punta, lo mismo que a la izquierda: la ✕ queda a
+                  // la misma distancia del texto que de la punta.
+                  pr: `${TAG_PADDING + TAG_TIP}px`,
+                  bgcolor: "primary.main",
+                  color: "primary.contrastText",
+                  borderRadius: "3px 0 0 3px",
+                  clipPath: TAG_CLIP_PATH,
+                }}
+              >
+                <Typography sx={{ fontSize: "0.8125rem", fontWeight: 600 }}>
+                  {capitalizeWords(tag)}
+                </Typography>
+                <svg
+                  width={REMOVE_ICON}
+                  height={REMOVE_ICON}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </Box>
               <IconButton
                 aria-label={`Quitar la etiqueta ${tag}`}
                 disabled={disabled}
                 onClick={() =>
                   onChange(tags.filter((existing) => existing !== tag))
                 }
-                sx={{ width: 44, height: 44, color: "inherit" }}
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </IconButton>
+                sx={{
+                  position: "absolute",
+                  top: "50%",
+                  // Centrado sobre la ✕ dibujada.
+                  right: `${TAG_PADDING + TAG_TIP + REMOVE_ICON / 2 - 22}px`,
+                  transform: "translateY(-50%)",
+                  width: 44,
+                  height: 44,
+                  color: "primary.contrastText",
+                  "&.Mui-focusVisible": {
+                    outline: "2px solid",
+                    outlineColor: "text.primary",
+                  },
+                }}
+              />
             </Box>
           ))}
         </Box>
@@ -169,27 +197,43 @@ const TagsEditor = ({
                   key={suggestion}
                   disabled={disabled}
                   onClick={() => addTag(suggestion)}
+                  // La figura mide lo mismo que una etiqueta de la ficha; la zona
+                  // táctil de 44 px sale de ella con un pseudo-elemento, sin
+                  // ocupar sitio (y fuera del recorte de la figura).
                   sx={{
-                    minHeight: 44,
-                    py: "6px",
-                    pl: "11px",
-                    pr: "24px",
-                    fontSize: "0.8125rem",
-                    fontWeight: 600,
-                    gap: 1.5,
-                    bgcolor: "secondary.main",
-                    color: "secondary.contrastText",
-                    borderRadius: "3px 0 0 3px",
-                    clipPath: TAG_CLIP_PATH,
-                    "&.Mui-focusVisible": {
+                    position: "relative",
+                    "&::after": {
+                      content: '""',
+                      position: "absolute",
+                      inset: "-7px 0",
+                    },
+                    "&.Mui-focusVisible .tag-shape": {
                       outline: "2px solid",
                       outlineColor: "primary.main",
-                      outlineOffset: -2,
+                      outlineOffset: 1,
                     },
                   }}
                 >
-                  <span aria-hidden="true">+</span>
-                  {capitalizeWords(suggestion)}
+                  <Box
+                    className="tag-shape"
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      py: "6px",
+                      pl: `${TAG_PADDING}px`,
+                      pr: `${TAG_PADDING + TAG_TIP + 3}px`,
+                      fontSize: "0.8125rem",
+                      fontWeight: 600,
+                      bgcolor: "secondary.main",
+                      color: "secondary.contrastText",
+                      borderRadius: "3px 0 0 3px",
+                      clipPath: TAG_CLIP_PATH,
+                    }}
+                  >
+                    <span aria-hidden="true">+</span>
+                    {capitalizeWords(suggestion)}
+                  </Box>
                 </ButtonBase>
               ))}
             </Box>

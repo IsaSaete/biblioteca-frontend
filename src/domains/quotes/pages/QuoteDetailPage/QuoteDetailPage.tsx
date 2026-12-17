@@ -215,10 +215,12 @@ const QuoteDetailPage = () => {
           justifyContent: "space-between",
         }}
       >
+        {/* Las zonas táctiles (44 px) salen hacia los lados para que la flecha y
+            los puntos queden alineados con los bordes del texto de la cita. */}
         <IconButton
           aria-label="Volver"
           onClick={goBack}
-          sx={{ width: 44, height: 44 }}
+          sx={{ width: 44, height: 44, ml: "-16px" }}
         >
           <BackIcon />
         </IconButton>
@@ -226,6 +228,7 @@ const QuoteDetailPage = () => {
           <QuoteActionsMenu
             quote={quote}
             onDeleted={() => void navigate(homePath, { replace: true })}
+            sx={{ mr: "-15px" }}
           />
         )}
       </Box>

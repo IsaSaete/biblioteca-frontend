@@ -17,8 +17,8 @@ interface LoanSectionProps {
   onReturn: () => Promise<boolean>;
 }
 
-// La tarjeta de préstamo mide lo mismo con o sin préstamo, para que la ficha no
-// salte al prestar o devolver.
+// La tarjeta con quién tiene el libro (dos líneas de texto) mide 60 px; sin
+// prestar, el botón mide lo que el selector de estado (50 px).
 const cardSx = {
   width: "100%",
   minHeight: 60,
@@ -26,7 +26,9 @@ const cardSx = {
   alignItems: "center",
   justifyContent: "space-between",
   px: 3.5,
-  borderRadius: 2,
+  // 12 px, como «Editar colección» y el selector de estado: el mismo radio
+  // para todo lo que se ve junto en la ficha.
+  borderRadius: 1.5,
   bgcolor: "background.paper",
   textAlign: "left",
 } as const;
@@ -92,11 +94,19 @@ const LoanSection = ({
         <ButtonBase
           aria-haspopup="dialog"
           onClick={() => setIsEditing(true)}
+          // Como «Editar colección»: una acción opcional, con texto terracota
+          // y contorno discontinuo, sin relleno.
           sx={{
             ...cardSx,
+            // Misma altura que el selector de estado (44 px de segmento y 3 de
+            // margen por lado): se ven uno bajo otro.
+            minHeight: 50,
             justifyContent: "center",
             gap: 2.5,
-            color: "text.primary",
+            bgcolor: "transparent",
+            border: "1.5px dashed",
+            borderColor: "divider",
+            color: "primary.main",
             fontSize: "0.875rem",
             fontWeight: 600,
           }}
