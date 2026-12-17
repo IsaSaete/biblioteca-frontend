@@ -2,7 +2,7 @@ import type { SortOption } from "../../../components/ui/SortSelector/SortSelecto
 import type { BooksSort, GetBooksParams } from "../dto/GetBooksParams";
 
 // Orden y filtros de Biblioteca. Viven en la URL
-// (`?sort=&favorite=&lent=&tag=&untagged=`) para que volver desde una ficha, o llegar
+// (`?sort=&favorite=&lent=&tag=&genre=&untagged=`) para que volver desde una ficha, o llegar
 // desde «Favoritos» de Inicio, los conserve.
 export interface LibraryFilters {
   sort: BooksSort;
@@ -10,10 +10,14 @@ export interface LibraryFilters {
   lent: boolean;
   // Hasta `MAX_TAG_FILTERS`: el libro debe tener todas (D-084).
   tags: string[];
+  // Hasta `MAX_GENRE_FILTERS`: el libro debe tener todos (D-097).
+  genres: string[];
   untagged: boolean;
 }
 
 export const MAX_TAG_FILTERS = 5;
+// Los géneros que admite un libro.
+export const MAX_GENRE_FILTERS = 3;
 
 export const DEFAULT_SORT: BooksSort = "recent";
 
@@ -34,7 +38,7 @@ export const sortOptions: SortOption<BooksSort>[] = [
 // Lo que se puede cambiar desde la pantalla Filtros (el orden va aparte).
 export type LibraryFilterSelection = Pick<
   LibraryFilters,
-  "favorite" | "lent" | "tags" | "untagged"
+  "favorite" | "lent" | "tags" | "genres" | "untagged"
 >;
 
 // `tags` va explícito para que, al mezclarlo con los filtros actuales, también
@@ -43,8 +47,29 @@ export const NO_FILTERS: LibraryFilterSelection = {
   favorite: false,
   lent: false,
   tags: [],
+  genres: [],
   untagged: false,
 };
+
+// Valores repetidos en la URL (`?tag=a&tag=b`), sin vacíos ni repetidos
+// (ignorando mayúsculas) y hasta un máximo.
+const readUniqueValues = (
+  params: URLSearchParams,
+  key: string,
+  max: number,
+): string[] =>
+  params
+    .getAll(key)
+    .map((value) => value.trim())
+    .filter(
+      (value, index, all) =>
+        value !== "" &&
+        all.findIndex(
+          (other) =>
+            other.toLocaleLowerCase("es") === value.toLocaleLowerCase("es"),
+        ) === index,
+    )
+    .slice(0, max);
 
 export const parseLibraryFilters = (
   params: URLSearchParams,
@@ -52,18 +77,8 @@ export const parseLibraryFilters = (
   const untagged = params.get("untagged") === "true";
   // Repetidas en la URL (`?tag=a&tag=b`), sin vacías ni repetidas (ignorando
   // mayúsculas).
-  const tags = params
-    .getAll("tag")
-    .map((tag) => tag.trim())
-    .filter(
-      (tag, index, all) =>
-        tag !== "" &&
-        all.findIndex(
-          (other) =>
-            other.toLocaleLowerCase("es") === tag.toLocaleLowerCase("es"),
-        ) === index,
-    )
-    .slice(0, MAX_TAG_FILTERS);
+  const tags = readUniqueValues(params, "tag", MAX_TAG_FILTERS);
+  const genres = readUniqueValues(params, "genre", MAX_GENRE_FILTERS);
 
   return {
     sort:
@@ -74,6 +89,7 @@ export const parseLibraryFilters = (
     untagged,
     // El contrato no combina «Sin catalogar» con una etiqueta.
     tags: untagged ? [] : tags,
+    genres,
   };
 };
 
@@ -94,6 +110,7 @@ export const toSearchParams = (filters: LibraryFilters): URLSearchParams => {
   } else {
     filters.tags.forEach((tag) => params.append("tag", tag));
   }
+  filters.genres.forEach((genre) => params.append("genre", genre));
 
   return params;
 };
@@ -102,9 +119,10 @@ export const hasActiveFilters = ({
   favorite,
   lent,
   tags,
+  genres,
   untagged,
 }: LibraryFilterSelection): boolean =>
-  favorite || lent || untagged || tags.length > 0;
+  favorite || lent || untagged || tags.length > 0 || genres.length > 0;
 
 // Sin nada que enviar devuelve `undefined`: así la consulta comparte caché con
 // la de Inicio (`useGetBooksQuery()`).
@@ -126,6 +144,9 @@ export const toBooksParams = (
     params.untagged = true;
   } else if (filters.tags.length > 0) {
     params.tags = filters.tags;
+  }
+  if (filters.genres.length > 0) {
+    params.genres = filters.genres;
   }
 
   return Object.keys(params).length > 0 ? params : undefined;

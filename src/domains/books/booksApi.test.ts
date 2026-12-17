@@ -215,6 +215,21 @@ describe("Given the query string of GET /books", () => {
     });
   });
 
+  describe("When there are several genres", () => {
+    it("Then each one goes in its own genre parameter, as the contract says", () => {
+      const search = new URLSearchParams(
+        toBooksQueryString({
+          genres: ["Poesía", "Ciencia ficción"],
+          lent: true,
+        }),
+      );
+
+      expect(search.getAll("genre")).toEqual(["Poesía", "Ciencia ficción"]);
+      expect(search.get("lent")).toBe("true");
+      expect(search.has("genres")).toBe(false);
+    });
+  });
+
   describe("When the books of a collection are requested", () => {
     it("Then the collection and the uncollected filter go as params", () => {
       expect(toBooksQueryString({ collection: "col-1" })).toBe(
@@ -231,6 +246,24 @@ describe("Given the query string of GET /books", () => {
       expect(toBooksQueryString({ search: undefined, lent: true })).toBe(
         "?lent=true",
       );
+    });
+  });
+});
+
+describe("Given the genres in use", () => {
+  describe("When they are requested", () => {
+    it("Then it returns the genres with their count from GET /books/genres", async () => {
+      server.use(
+        http.get(`${baseUrl}/books/genres`, () =>
+          HttpResponse.json({ items: [{ genre: "Poesía", count: 2 }] }),
+        ),
+      );
+
+      const result = await createStore().dispatch(
+        booksApi.endpoints.getBookGenres.initiate(),
+      );
+
+      expect(result.data).toEqual({ items: [{ genre: "Poesía", count: 2 }] });
     });
   });
 });

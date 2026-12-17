@@ -28,6 +28,20 @@ const ActiveFilters = ({ selection, onChange }: ActiveFiltersProps) => (
           onClick={() => onChange({ ...selection, lent: false })}
         />
       )}
+      {selection.genres.map((genre) => (
+        <FilterChip
+          key={genre}
+          label={genre}
+          selected
+          removable
+          onClick={() =>
+            onChange({
+              ...selection,
+              genres: selection.genres.filter((other) => other !== genre),
+            })
+          }
+        />
+      ))}
       {selection.untagged && (
         <FilterChip
           label="Sin catalogar"
