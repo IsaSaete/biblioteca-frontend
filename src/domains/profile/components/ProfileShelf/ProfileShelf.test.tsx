@@ -36,36 +36,38 @@ const mockBooks = (count: number) =>
   );
 
 describe("Given the shelf of Profile", () => {
-  describe("When the user has books", () => {
-    it("Then it draws one spine per book, as decoration", async () => {
+  describe("When the user has more than three books", () => {
+    it("Then it draws the shelf, as decoration, with one spine per book", async () => {
       mockBooks(5);
 
       renderRoutes(routes, ["/profile"]);
       const container = document.body;
 
+      // Los 5 lomos y el separador invisible que da altura a la fila.
       await vi.waitFor(() =>
-        expect(container.querySelectorAll("span")).toHaveLength(5),
+        expect(container.querySelectorAll("span")).toHaveLength(6),
       );
       expect(
         container.querySelector("[aria-hidden='true']"),
       ).toBeInTheDocument();
     });
 
-    it("Then it shows at most 18 spines", async () => {
-      mockBooks(24);
+    it("Then it draws at most 30 spines", async () => {
+      mockBooks(40);
 
       renderRoutes(routes, ["/profile"]);
       const container = document.body;
 
+      // 30 lomos y el separador invisible.
       await vi.waitFor(() =>
-        expect(container.querySelectorAll("span")).toHaveLength(18),
+        expect(container.querySelectorAll("span")).toHaveLength(31),
       );
     });
   });
 
-  describe("When the user has no books", () => {
-    it("Then nothing is drawn", async () => {
-      mockBooks(0);
+  describe.each([0, 1, 3])("When the user has %i books", (count) => {
+    it("Then nothing is drawn: the figures are enough", async () => {
+      mockBooks(count);
 
       renderRoutes(routes, ["/profile"]);
       const container = document.body;

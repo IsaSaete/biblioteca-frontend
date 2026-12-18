@@ -6,19 +6,18 @@ import Typography from "@mui/material/Typography";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import { useGetCollectionsQuery } from "../../../books/booksApi";
 import { useGetStatsQuery } from "../../../home/homeApi";
+import { getRecentActivity } from "../../utils/formatRecentActivity";
 
 interface StatColumnProps {
   label: string;
   // `undefined` mientras carga.
   value: number | undefined;
   to: string;
-  // Una línea pequeña bajo el nombre, como «+8 en 30 días».
-  note?: string;
 }
 
 // Una cifra: el número en la letra de los libros y su nombre debajo. Toda la
 // columna lleva a donde se ve eso, así Perfil sirve también de atajo.
-const StatColumn = ({ label, value, to, note }: StatColumnProps) => (
+const StatColumn = ({ label, value, to }: StatColumnProps) => (
   <ButtonBase
     component={RouterLink}
     to={to}
@@ -52,15 +51,6 @@ const StatColumn = ({ label, value, to, note }: StatColumnProps) => (
     <Typography component="span" color="text.secondary" variant="caption">
       {label}
     </Typography>
-    {note && (
-      <Typography
-        component="span"
-        color="primary"
-        sx={{ fontSize: "0.6875rem", fontWeight: 500, lineHeight: 1.2 }}
-      >
-        {note}
-      </Typography>
-    )}
   </ButtonBase>
 );
 
@@ -81,43 +71,83 @@ const ProfileStats = () => {
     );
   }
 
+  const recentActivity = stats.data
+    ? getRecentActivity(
+        stats.data.addedLast30Days,
+        // Un servidor sin el campo (aún sin actualizar) no da línea.
+        stats.data.quotesAddedLast30Days ?? 0,
+      )
+    : [];
+
   return (
     <Box
       component="section"
       aria-label="Tu biblioteca en cifras"
       aria-busy={stats.isLoading}
-      sx={{
-        display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        mt: 2,
-        "& > *:not(:last-child)": {
-          borderRight: "1px solid",
-          borderColor: "divider",
-          borderRadius: 0,
-        },
-      }}
+      sx={{ mt: 2 }}
     >
-      <StatColumn
-        label="libros"
-        value={stats.data?.books}
-        to="/library"
-        note={
-          stats.data && stats.data.addedLast30Days > 0
-            ? `+${stats.data.addedLast30Days} en 30 días`
-            : undefined
-        }
-      />
-      <StatColumn label="citas" value={stats.data?.quotes} to="/quotes" />
-      <StatColumn
-        label="colecciones"
-        value={collections.data?.items.length}
-        to="/collections"
-      />
-      <StatColumn
-        label="favoritos"
-        value={stats.data?.favorites}
-        to="/library?favorite=true"
-      />
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          "& > *:not(:last-child)": {
+            borderRight: "1px solid",
+            borderColor: "divider",
+            borderRadius: 0,
+          },
+        }}
+      >
+        <StatColumn label="libros" value={stats.data?.books} to="/library" />
+        <StatColumn label="citas" value={stats.data?.quotes} to="/quotes" />
+        <StatColumn
+          label="colecciones"
+          value={collections.data?.items.length}
+          to="/collections"
+        />
+        <StatColumn
+          label="favoritos"
+          value={stats.data?.favorites}
+          to="/library?favorite=true"
+        />
+      </Box>
+      {recentActivity.length > 0 && (
+        // Un filete cierra el bloque de cifras; debajo, el rótulo a la
+        // izquierda y lo añadido a la derecha (D-098).
+        <Box
+          sx={{
+            mt: 3,
+            mx: 2,
+            pt: 3,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: 3,
+          }}
+        >
+          <Typography color="text.secondary" sx={{ fontSize: "0.8125rem" }}>
+            Últimos 30 días
+          </Typography>
+          <Box sx={{ display: "flex", gap: 5 }}>
+            {recentActivity.map(({ amount, noun }) => (
+              <Typography key={noun} sx={{ fontSize: "0.875rem" }}>
+                <Box
+                  component="span"
+                  sx={{
+                    color: "primary.main",
+                    fontWeight: 500,
+                    fontSize: "0.9375rem",
+                  }}
+                >
+                  {amount}
+                </Box>{" "}
+                {noun}
+              </Typography>
+            ))}
+          </Box>
+        </Box>
+      )}
     </Box>
   );
 };

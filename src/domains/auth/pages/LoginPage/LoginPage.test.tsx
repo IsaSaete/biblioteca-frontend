@@ -275,6 +275,7 @@ describe("Given the login page", () => {
           quotes: 4,
           favorites: 0,
           addedLast30Days: 0,
+          quotesAddedLast30Days: 0,
         }),
       );
 
