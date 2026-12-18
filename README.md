@@ -31,7 +31,7 @@ Quien tiene una biblioteca en casa no suele tener una forma sencilla de saber qu
 
 - **Citas con la cámara**: haces una foto a la página, recortas el pasaje y el texto se lee **en tu dispositivo** (OCR con Tesseract.js). La foto nunca sale del móvil; solo se guarda el texto. También se pueden escribir a mano.
 - **Búsqueda dentro de las citas**, con las coincidencias marcadas y un extracto cuando la palabra queda lejos del principio.
-- **Compartir una cita como imagen** (tres plantillas y formato cuadrado o de historia, dibujada en el navegador) o como texto.
+- **Compartir una cita como imagen** (tres plantillas y formato cuadrado o vertical, dibujada en el navegador) o como texto.
 
 **Tu espacio**
 
