@@ -164,10 +164,40 @@ describe("Given the profile page of a user with a session", () => {
       });
 
       expect(
-        await within(section).findByText(
-          "Últimos 30 días · +8 libros · +12 citas",
-        ),
+        await within(section).findByText("Últimos 30 días"),
       ).toBeInTheDocument();
+      expect(within(section).getByText("+8").parentElement).toHaveTextContent(
+        "+8 libros",
+      );
+      expect(within(section).getByText("+12").parentElement).toHaveTextContent(
+        "+12 citas",
+      );
+    });
+  });
+
+  describe("When only books were added in the last 30 days", () => {
+    it("Then the row shows the books and leaves out the quotes instead of a zero", async () => {
+      useSession();
+      server.use(
+        http.get(`${baseUrl}/stats`, () =>
+          HttpResponse.json({
+            books: 12,
+            quotes: 34,
+            favorites: 3,
+            addedLast30Days: 3,
+            quotesAddedLast30Days: 0,
+          }),
+        ),
+      );
+
+      renderRoutes(routes, ["/profile"]);
+
+      const section = await screen.findByRole("region", {
+        name: "Tu biblioteca en cifras",
+      });
+
+      expect(await within(section).findByText("+3")).toBeInTheDocument();
+      expect(within(section).queryByText("+0")).not.toBeInTheDocument();
     });
   });
 

@@ -1,17 +1,30 @@
-import { formatCount } from "../../../utils/formatCount";
+// Lo que se añadió en los últimos 30 días, para la línea de Perfil (D-098):
+// cada parte con su cantidad («+8») y su palabra («libros»). Solo lleva las que
+// no son cero: si las dos lo son, no hay nada que mostrar.
+export interface RecentActivityItem {
+  amount: string;
+  noun: string;
+}
 
-// La línea «Últimos 30 días · +8 libros · +12 citas» de Perfil (D-098): solo
-// lleva la parte que no es cero y, si las dos lo son, no hay línea.
-export const formatRecentActivity = (
+export const getRecentActivity = (
   booksAdded: number,
   quotesAdded: number,
-): string | undefined => {
-  const parts = [
-    booksAdded > 0 ? `+${formatCount(booksAdded, "libro", "libros")}` : "",
-    quotesAdded > 0 ? `+${formatCount(quotesAdded, "cita", "citas")}` : "",
-  ].filter(Boolean);
+): RecentActivityItem[] => {
+  const items: RecentActivityItem[] = [];
 
-  return parts.length > 0
-    ? ["Últimos 30 días", ...parts].join(" · ")
-    : undefined;
+  if (booksAdded > 0) {
+    items.push({
+      amount: `+${booksAdded}`,
+      noun: booksAdded === 1 ? "libro" : "libros",
+    });
+  }
+
+  if (quotesAdded > 0) {
+    items.push({
+      amount: `+${quotesAdded}`,
+      noun: quotesAdded === 1 ? "cita" : "citas",
+    });
+  }
+
+  return items;
 };

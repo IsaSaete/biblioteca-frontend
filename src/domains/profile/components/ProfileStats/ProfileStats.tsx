@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import { useGetCollectionsQuery } from "../../../books/booksApi";
 import { useGetStatsQuery } from "../../../home/homeApi";
-import { formatRecentActivity } from "../../utils/formatRecentActivity";
+import { getRecentActivity } from "../../utils/formatRecentActivity";
 
 interface StatColumnProps {
   label: string;
@@ -72,12 +72,12 @@ const ProfileStats = () => {
   }
 
   const recentActivity = stats.data
-    ? formatRecentActivity(
+    ? getRecentActivity(
         stats.data.addedLast30Days,
         // Un servidor sin el campo (aún sin actualizar) no da línea.
         stats.data.quotesAddedLast30Days ?? 0,
       )
-    : undefined;
+    : [];
 
   return (
     <Box
@@ -110,18 +110,43 @@ const ProfileStats = () => {
           to="/library?favorite=true"
         />
       </Box>
-      {recentActivity && (
-        <Typography
-          color="primary"
+      {recentActivity.length > 0 && (
+        // Un filete cierra el bloque de cifras; debajo, el rótulo a la
+        // izquierda y lo añadido a la derecha (D-098).
+        <Box
           sx={{
-            mt: 2,
-            textAlign: "center",
-            fontSize: "0.75rem",
-            fontWeight: 500,
+            mt: 3,
+            mx: 2,
+            pt: 3,
+            borderTop: "1px solid",
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: 3,
           }}
         >
-          {recentActivity}
-        </Typography>
+          <Typography color="text.secondary" sx={{ fontSize: "0.8125rem" }}>
+            Últimos 30 días
+          </Typography>
+          <Box sx={{ display: "flex", gap: 5 }}>
+            {recentActivity.map(({ amount, noun }) => (
+              <Typography key={noun} sx={{ fontSize: "0.875rem" }}>
+                <Box
+                  component="span"
+                  sx={{
+                    color: "primary.main",
+                    fontWeight: 500,
+                    fontSize: "0.9375rem",
+                  }}
+                >
+                  {amount}
+                </Box>{" "}
+                {noun}
+              </Typography>
+            ))}
+          </Box>
+        </Box>
       )}
     </Box>
   );
