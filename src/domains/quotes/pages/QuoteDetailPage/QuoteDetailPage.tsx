@@ -210,7 +210,9 @@ const QuoteDetailPage = () => {
     >
       <Box
         sx={{
-          pt: "calc(env(safe-area-inset-top) + 8px)",
+          // 16 px y no 8: en el móvil, el borde translúcido del sistema (la barra
+          // de estado, con su desenfoque) llegaba a la flecha y a los puntos.
+          pt: "calc(env(safe-area-inset-top) + 16px)",
           display: "flex",
           justifyContent: "space-between",
         }}
