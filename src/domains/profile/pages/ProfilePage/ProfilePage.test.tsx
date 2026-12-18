@@ -104,6 +104,7 @@ describe("Given the profile page of a user with a session", () => {
             quotes: 34,
             favorites: 3,
             addedLast30Days: 0,
+            quotesAddedLast30Days: 0,
           }),
         ),
         http.get(`${baseUrl}/collections`, () =>
@@ -141,8 +142,8 @@ describe("Given the profile page of a user with a session", () => {
     });
   });
 
-  describe("When books were added in the last 30 days", () => {
-    it("Then a small note under the books says how many", async () => {
+  describe("When books and quotes were added in the last 30 days", () => {
+    it("Then one line under the figures says how many of each", async () => {
       useSession();
       server.use(
         http.get(`${baseUrl}/stats`, () =>
@@ -151,6 +152,7 @@ describe("Given the profile page of a user with a session", () => {
             quotes: 34,
             favorites: 3,
             addedLast30Days: 8,
+            quotesAddedLast30Days: 12,
           }),
         ),
       );
@@ -162,13 +164,15 @@ describe("Given the profile page of a user with a session", () => {
       });
 
       expect(
-        await within(section).findByRole("link", { name: /libros/ }),
-      ).toHaveTextContent("+8 en 30 días");
+        await within(section).findByText(
+          "Últimos 30 días · +8 libros · +12 citas",
+        ),
+      ).toBeInTheDocument();
     });
   });
 
-  describe("When no books were added in the last 30 days", () => {
-    it("Then there is no note, not even a zero", async () => {
+  describe("When nothing was added in the last 30 days", () => {
+    it("Then there is no line, not even a zero", async () => {
       useSession();
       server.use(
         http.get(`${baseUrl}/stats`, () =>
@@ -177,6 +181,7 @@ describe("Given the profile page of a user with a session", () => {
             quotes: 34,
             favorites: 3,
             addedLast30Days: 0,
+            quotesAddedLast30Days: 0,
           }),
         ),
       );
@@ -188,7 +193,9 @@ describe("Given the profile page of a user with a session", () => {
       });
 
       await within(section).findByText("12");
-      expect(within(section).queryByText(/en 30 días/)).not.toBeInTheDocument();
+      expect(
+        within(section).queryByText(/Últimos 30 días/),
+      ).not.toBeInTheDocument();
     });
   });
 
