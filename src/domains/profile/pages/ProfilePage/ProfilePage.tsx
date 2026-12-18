@@ -42,46 +42,37 @@ const ProfilePage = () => {
         maxWidth: 480,
         mx: "auto",
         px: 4,
-        pt: "calc(env(safe-area-inset-top) + 32px)",
+        pt: "calc(env(safe-area-inset-top) + 16px)",
         pb: 8,
         display: "grid",
         gap: 6,
       }}
     >
-      <Box sx={{ display: "grid", justifyItems: "center", gap: 3 }}>
-        {/* La rueda comparte fila con la foto: su trazo queda a la altura del
-            borde superior de la foto y alineado con el borde derecho de las
-            tarjetas (la caja táctil de 44 px sobresale por arriba y por la
-            derecha, donde el trazo deja ese margen vacío). */}
-        <Box
+      {/* La rueda tiene su propia fila, arriba a la derecha: es una herramienta
+          y no debe competir con la foto. La caja táctil de 44 px sobresale por
+          la derecha, donde el trazo deja ese margen vacío, para que el trazo
+          quede alineado con el borde de las cifras. */}
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: -4 }}>
+        <IconButton
+          aria-label="Ajustes"
+          title="Ajustes"
+          onClick={() => void navigate("/profile/settings")}
           sx={{
-            position: "relative",
-            display: "flex",
-            justifyContent: "center",
-            width: "100%",
+            width: 44,
+            height: 44,
+            mr: "-12px",
+            color: "text.secondary",
           }}
         >
-          <ChangeableAvatar
-            name={data?.user.name ?? ""}
-            avatarUrl={data?.user.avatarUrl}
-            size={104}
-          />
-          <IconButton
-            aria-label="Ajustes"
-            title="Ajustes"
-            onClick={() => void navigate("/profile/settings")}
-            sx={{
-              position: "absolute",
-              top: -14,
-              right: -12,
-              width: 44,
-              height: 44,
-              color: "text.secondary",
-            }}
-          >
-            <GearIcon />
-          </IconButton>
-        </Box>
+          <GearIcon />
+        </IconButton>
+      </Box>
+      <Box sx={{ display: "grid", justifyItems: "center", gap: 3 }}>
+        <ChangeableAvatar
+          name={data?.user.name ?? ""}
+          avatarUrl={data?.user.avatarUrl}
+          size={112}
+        />
         <Box sx={{ minWidth: 0, maxWidth: "100%", textAlign: "center" }}>
           <Typography variant="h6" component="h1" noWrap>
             {data?.user.name}
