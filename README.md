@@ -14,23 +14,50 @@ Quien tiene una biblioteca en casa no suele tener una forma sencilla de saber qu
 
 ## Funcionalidades
 
-- **Añadir libros** escaneando el código de barras, escribiendo el ISBN, buscando por título o a mano. Los datos se completan solos desde Google Books y Open Library.
-- **Ficha de cada libro** con su ejemplar: ubicación, formato, procedencia, notas, etiquetas, estado de lectura, favorito y préstamo.
-- **Citas con la cámara**: haces una foto a la página, recortas el pasaje y el texto se lee **en tu dispositivo** (OCR con Tesseract.js). La foto nunca sale del móvil; solo se guarda el texto.
-- **Biblioteca** en cuadrícula o lista, con búsqueda, orden y filtros; y **lista de deseos**.
-- **Cuenta**: registro, recuperación de contraseña, descarga de tus datos y eliminación de la cuenta.
-- Tema claro y oscuro, diseño adaptable (móvil, tablet y escritorio), accesibilidad AA e instalable como PWA.
+**Tu biblioteca**
+
+- **Añadir libros** escaneando el código de barras, escribiendo el ISBN, buscando por título o autor/a, o a mano. Los datos se completan solos desde Google Books y Open Library.
+- **Tres vistas**: cuadrícula, lista y **Estantería**, con los libros de pie en baldas y el lomo del color de cada portada. Al tocar un libro sale de la balda y se abre para enseñar su portada y su contraportada.
+- **Búsqueda, orden y filtros**: por título, autor o etiqueta; por favoritos, prestados, **género** (hasta tres) y **etiquetas** (hasta cinco). Los filtros viven en la URL, así que volver desde una ficha no los pierde.
+- **Colecciones**: carpetas con nombre para ordenar la biblioteca; un libro está en una sola o en ninguna.
+- **Lista de deseos** aparte, para los libros que aún no tienes.
+
+**Cada libro**
+
+- **Ficha** con sus datos y los de **tu ejemplar**: colección, etiquetas, ubicación, formato, cómo lo conseguiste, fecha de adquisición y notas. Estado de lectura, favorito y **préstamo** (a quién y desde cuándo).
+- Un **editor único** para corregir los datos del libro (sin afectar a nadie más) y completar los de tu ejemplar.
+
+**Tus citas**
+
+- **Citas con la cámara**: haces una foto a la página, recortas el pasaje y el texto se lee **en tu dispositivo** (OCR con Tesseract.js). La foto nunca sale del móvil; solo se guarda el texto. También se pueden escribir a mano.
+- **Búsqueda dentro de las citas**, con las coincidencias marcadas y un extracto cuando la palabra queda lejos del principio.
+- **Compartir una cita como imagen** (tres plantillas y formato cuadrado o de historia, dibujada en el navegador) o como texto.
+
+**Tu espacio**
+
+- **Inicio** con los libros añadidos recientemente, las últimas citas, tus colecciones y tu lista de deseos.
+- **Perfil** con tus cifras (libros, citas, colecciones y favoritos, y lo añadido en los últimos 30 días), una balda con tus últimos libros y tu foto, que se encuadra en el dispositivo antes de subirla.
+- **Cuenta**: registro con verificación de correo, recuperación de contraseña, preferencias, **descarga de todos tus datos** y eliminación de la cuenta.
+
+**En general**: tema claro y oscuro, diseño adaptable (móvil, tablet y escritorio), accesibilidad AA (navegable con teclado y probada con `vitest-axe`) e instalable como PWA.
+
+## Privacidad
+
+- La foto de una cita **nunca sale del dispositivo**: el texto se extrae en el navegador y solo se guarda el texto.
+- Sin anuncios ni seguimiento de terceros. La sesión usa cookies que el JavaScript de la página no puede leer, con protección CSRF.
+- Puedes descargar tus datos en un archivo o borrar la cuenta en cualquier momento.
 
 ## Stack
 
-| Área        | Tecnología                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------- |
-| Base        | React 19, TypeScript (estricto, sin `any`), Vite                                         |
-| Interfaz    | MUI con tema propio                                                                      |
-| Estado      | Redux Toolkit y RTK Query (servidor); React Router                                       |
-| Formularios | react-hook-form y Zod                                                                    |
-| Cámara      | `BarcodeDetector` nativo o `barcode-detector` (ZXing en WebAssembly); Tesseract.js       |
-| Calidad     | Vitest, React Testing Library, MSW, vitest-axe, ESLint (con `jsx-a11y`), Prettier, Husky |
+| Área        | Tecnología                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Base        | React 19, TypeScript (estricto, sin `any`), Vite                                           |
+| Interfaz    | MUI con tema propio                                                                        |
+| Estado      | Redux Toolkit y RTK Query (servidor); React Router                                         |
+| Formularios | react-hook-form y Zod                                                                      |
+| Cámara      | `BarcodeDetector` nativo o `barcode-detector` (ZXing en WebAssembly); Tesseract.js         |
+| Imágenes    | `<canvas>` del navegador (imagen de las citas, recorte de la foto): sin dependencias extra |
+| Calidad     | Vitest, React Testing Library, MSW, vitest-axe, ESLint (con `jsx-a11y`), Prettier, Husky   |
 
 ## Requisitos
 
