@@ -15,6 +15,8 @@ interface QuoteCardProps {
   embedded?: boolean;
   // Lo buscado, para marcarlo (D-088).
   highlight?: string;
+  // Sin «⋯»: la cita solo se lee y lleva a su detalle (Perfil).
+  hideMenu?: boolean;
 }
 
 // Tarjeta de cita: el contenido (ver QuoteCardContent) dentro de un enlace a
@@ -25,6 +27,7 @@ const QuoteCard = ({
   showBook = true,
   embedded = false,
   highlight,
+  hideMenu = false,
 }: QuoteCardProps) => (
   <Box sx={{ position: "relative", height: "100%" }}>
     <Link
@@ -37,14 +40,16 @@ const QuoteCard = ({
       <QuoteCardContent
         quote={quote}
         showBook={showBook}
-        reserveMenuSpace
+        reserveMenuSpace={!hideMenu}
         highlight={highlight}
       />
     </Link>
-    <QuoteActionsMenu
-      quote={quote}
-      sx={{ position: "absolute", bottom: "16px", right: "4px" }}
-    />
+    {!hideMenu && (
+      <QuoteActionsMenu
+        quote={quote}
+        sx={{ position: "absolute", bottom: "16px", right: "4px" }}
+      />
+    )}
   </Box>
 );
 

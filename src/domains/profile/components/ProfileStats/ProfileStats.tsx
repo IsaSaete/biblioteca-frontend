@@ -116,7 +116,7 @@ const ProfileStats = () => {
         <Box
           sx={{
             mt: 3,
-            mx: 2,
+            px: 4,
             pt: 3,
             borderTop: "1px solid",
             borderColor: "divider",

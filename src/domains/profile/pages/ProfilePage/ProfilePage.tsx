@@ -7,6 +7,9 @@ import EmailVerificationNotice from "../../components/EmailVerificationNotice/Em
 import ChangeableAvatar from "../../components/ChangeableAvatar/ChangeableAvatar";
 import ProfileShelf from "../../components/ProfileShelf/ProfileShelf";
 import ProfileStats from "../../components/ProfileStats/ProfileStats";
+import HelpGroup from "../../components/HelpGroup/HelpGroup";
+import LatestQuote from "../../components/LatestQuote/LatestQuote";
+import LogoutRow from "../../components/LogoutRow/LogoutRow";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 
 const GearIcon = () => (
@@ -93,6 +96,10 @@ const ProfilePage = () => {
         <ProfileShelf />
         <ProfileStats />
       </Box>
+
+      <LatestQuote />
+      <HelpGroup />
+      <LogoutRow />
     </Box>
   );
 };

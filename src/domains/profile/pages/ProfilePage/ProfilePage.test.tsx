@@ -82,14 +82,17 @@ describe("Given the profile page of a user with a session", () => {
       ).toBeInTheDocument();
     });
 
-    it("Then it does not show the account rows any more", async () => {
+    it("Then it offers help and closing the session, but not deleting the account", async () => {
       useSession();
 
       renderRoutes(routes, ["/profile"]);
 
-      await screen.findByRole("heading", { name: "Isa" });
       expect(
-        screen.queryByRole("button", { name: "Cerrar sesión" }),
+        await screen.findByRole("button", { name: "Cerrar sesión" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ayuda" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Eliminar cuenta" }),
       ).not.toBeInTheDocument();
     });
   });
