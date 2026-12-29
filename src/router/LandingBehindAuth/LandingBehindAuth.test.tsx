@@ -44,7 +44,7 @@ describe("Given the sign-in screens opened over the landing", () => {
       renderAt("/login");
 
       expect(
-        await screen.findByRole("dialog", { name: "Bienvenido" }),
+        await screen.findByRole("dialog", { name: "Entra en tu biblioteca" }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("heading", {
