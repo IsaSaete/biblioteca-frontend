@@ -13,22 +13,10 @@ export const landingContent = {
   intro: {
     title: "Todos tus libros, a un toque.",
     signUp: "Crear cuenta",
-    fine: "Gratis y sin anuncios.",
     lede: "Glosa es tu estantería digital: los libros que tienes en casa y las frases que no quieres olvidar, en el móvil y en el ordenador. Añades cada libro escaneando su código de barras, lo organizas con tus etiquetas y lo encuentras cuando quieras.",
     ledeAfter:
       "¿Estás en una librería y no recuerdas si ya lo tienes? Lo consultas en Glosa y, si no está, lo apuntas en tu lista de deseos.",
   },
-} as const;
-
-// Garantías bajo la portada: todas ciertas hoy (sin «funciona sin conexión»
-// hasta que haya service worker).
-export const trustContent = {
-  label: "Garantías de Glosa",
-  points: [
-    "Tus datos, siempre descargables",
-    "Tus fotos no salen de tu dispositivo",
-    "Se instala en tu móvil desde el navegador",
-  ],
 } as const;
 
 export const addBookContent = {
@@ -67,7 +55,16 @@ export const addBookContent = {
 export const tagsContent = {
   note: "Cada estantería, a su manera. Pulsa Filtros.",
   title: "Encuentra el libro que buscas.",
-  text: "Añade a cada libro las etiquetas que quieras, como «club de lectura» o «música». También puedes marcarlo como favorito y, si se lo prestas a alguien, anotar a quién. Después, filtra tu biblioteca y localiza al instante el que necesitas.",
+  blocks: [
+    {
+      title: "Filtros",
+      text: "Busca por título o autor/a, o filtra por favoritos, prestados, género y etiquetas. Las etiquetas son palabras que pones tú, como «club de lectura».",
+    },
+    {
+      title: "Colecciones",
+      text: "Crea tus colecciones y organiza en ellas los libros como mejor te convenga. Cada libro está en una sola, como en una estantería de casa.",
+    },
+  ],
 } as const;
 
 export const quotesContent = {
@@ -75,7 +72,8 @@ export const quotesContent = {
   title: "Cuando una frase te llama la atención, guárdala.",
   paragraphs: [
     "Estás leyendo y encuentras un párrafo que no quieres perder. Lo encuadras con la cámara, ajustas el recuadro al texto que quieres y Glosa lo lee en tu dispositivo. Antes de guardarlo, lo revisas y lo corriges si hace falta. También puedes elegir una foto que ya tengas o escribirlo tú, incluso dictándolo con el micrófono del teclado de tu móvil. Y si la cita sigue en la página siguiente, añades otra foto y se une al texto.",
-    "Todas tus citas están juntas en su propia sección, «Citas», donde puedes filtrarlas por libro. Puedes enlazar cada una a un libro de tu biblioteca o guardarla suelta, de un libro prestado o de cualquier texto que hayas leído en otro sitio.",
+    "Todas tus citas están juntas en su propia sección, «Citas», donde puedes buscarlas por una palabra o filtrarlas por libro. Puedes enlazar cada una a un libro de tu biblioteca o guardarla suelta, de un libro prestado o de cualquier texto que hayas leído en otro sitio.",
+    "Desde cada cita puedes compartirla con otra persona, como imagen o como texto.",
   ],
   stepsLabel: "Cómo guardar una cita",
   steps: [
@@ -127,10 +125,6 @@ export const dataContent = {
       lead: "Puedes llevártelos cuando quieras.",
       text: "Descarga en un archivo tus libros, tus citas y tu lista de deseos, o borra tu cuenta y todo lo que contiene.",
     },
-    {
-      lead: "Es gratis y no hay anuncios.",
-      text: "Y pase lo que pase, siempre podrás descargar tus datos.",
-    },
   ],
 } as const;
 
@@ -154,7 +148,6 @@ export const closingContent = {
   title: "Empieza por el libro que tienes más cerca.",
   text: "Crea tu cuenta, escanea su código de barras y ya está en tu estantería.",
   signUp: "Crear mi biblioteca",
-  fine: "Gratis y sin anuncios.",
 } as const;
 
 export const footerContent = {

@@ -44,13 +44,6 @@ const ClosingSection = () => (
       >
         {closingContent.signUp}
       </Link>
-      <Typography
-        variant="landingUi"
-        component="p"
-        sx={{ fontWeight: 400, color: "text.secondary" }}
-      >
-        {closingContent.fine}
-      </Typography>
     </Box>
   </LandingSection>
 );

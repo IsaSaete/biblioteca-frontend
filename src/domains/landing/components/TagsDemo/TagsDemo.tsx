@@ -13,6 +13,7 @@ import type { DemoSelection } from "../../utils/demoFilters";
 import LandingSection from "../LandingSection/LandingSection";
 import PhoneMockup from "../PhoneMockup/PhoneMockup";
 import SectionTitle from "../SectionTitle/SectionTitle";
+import { visuallyHidden } from "../../../../utils/visuallyHidden";
 
 // El estado de la demostración es local: no es del servidor ni de la app.
 const TagsDemo = () => {
@@ -46,41 +47,31 @@ const TagsDemo = () => {
       >
         <Box>
           <SectionTitle>{tagsContent.title}</SectionTitle>
-          <Typography
-            variant="landingText"
-            component="p"
-            sx={{ color: "text.secondary", maxWidth: "33em" }}
-          >
-            {tagsContent.text}
-          </Typography>
-          <Typography
-            variant="landingUi"
-            component="p"
-            aria-live="polite"
-            sx={(theme) => ({
-              mt: 4,
-              fontWeight: 400,
-              color: "text.secondary",
-              minHeight: "1.4em",
-              // En móvil el recuento ya se ve en la tarjeta: aquí solo se
-              // deja para quien usa un lector de pantalla.
-              [theme.breakpoints.down("md")]: {
-                position: "absolute",
-                // En píxeles: en `sx`, `1` significa 100 %.
-                width: "1px",
-                height: "1px",
-                m: 0,
-                minHeight: 0,
-                overflow: "hidden",
-                clip: "rect(0 0 0 0)",
-                whiteSpace: "nowrap",
-              },
-            })}
-          >
+          {tagsContent.blocks.map((block) => (
+            <Box key={block.title} sx={{ mb: 5, maxWidth: "33em" }}>
+              <Typography
+                variant="landingDisplay"
+                component="h3"
+                sx={{ mb: 1, fontSize: "1.375rem" }}
+              >
+                {block.title}
+              </Typography>
+              <Typography
+                variant="landingText"
+                component="p"
+                sx={{ color: "text.secondary" }}
+              >
+                {block.text}
+              </Typography>
+            </Box>
+          ))}
+          {/* El recuento ya se ve en el móvil de ejemplo: esto es solo para
+              quien usa un lector de pantalla. */}
+          <Box component="p" aria-live="polite" sx={visuallyHidden}>
             {hasChanged
               ? `Mostrando ${describeSelection(selection)}: ${countBooks(shown)}.`
               : ""}
-          </Typography>
+          </Box>
         </Box>
         <PhoneMockup
           books={demoBooks}

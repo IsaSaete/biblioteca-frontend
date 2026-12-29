@@ -60,12 +60,6 @@ const LandingIntro = () => (
         >
           {intro.signUp}
         </Link>
-        <Typography
-          variant="landingUi"
-          sx={{ fontWeight: 400, color: "text.secondary" }}
-        >
-          {intro.fine}
-        </Typography>
       </Box>
     </Box>
     <Box sx={{ maxWidth: "28em", pb: "0.3em" }}>
