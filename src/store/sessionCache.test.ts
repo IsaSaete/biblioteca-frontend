@@ -85,11 +85,6 @@ describe("Given a store that still holds the previous user's lists", () => {
         ),
     ],
     [
-      "logs out",
-      (store: ReturnType<typeof createStore>) =>
-        store.dispatch(authApi.endpoints.logout.initiate()),
-    ],
-    [
       "deletes the account",
       (store: ReturnType<typeof createStore>) =>
         store.dispatch(
@@ -104,10 +99,6 @@ describe("Given a store that still holds the previous user's lists", () => {
         ),
         http.post(`${baseUrl}/auth/register`, () =>
           HttpResponse.json({ user: isaUser }, { status: 201 }),
-        ),
-        http.post(
-          `${baseUrl}/auth/logout`,
-          () => new HttpResponse(null, { status: 204 }),
         ),
         http.delete(
           `${baseUrl}/auth/me`,

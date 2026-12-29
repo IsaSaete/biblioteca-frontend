@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import { readCookie } from "../../../utils/readCookie";
 import { authApi, useMeQuery } from "../../auth/authApi";
+import { resetListCaches } from "../../../store/sessionCache";
 
 // La landing se pinta al instante y no espera al backend (Render se duerme).
 // La sesión se comprueba en segundo plano y, solo si existe, se pasa a Inicio.
@@ -28,6 +29,7 @@ export const useRedirectWhenSignedIn = () => {
   useEffect(() => {
     if (hasJustSignedOut) {
       dispatch(authApi.util.resetApiState());
+      resetListCaches(dispatch);
     }
   }, [hasJustSignedOut, dispatch]);
 

@@ -10,6 +10,8 @@ interface SettingsRowProps extends Omit<ButtonBaseProps, "children" | "href"> {
   value?: string;
   // Si se indica, la fila es un enlace a otra pantalla; si no, un botón.
   to?: string;
+  // Enlace que sale de la app (un correo).
+  href?: string;
   // Sustituye al chevron cuando la fila hace algo en vez de llevar a otra
   // pantalla (Descargar mis datos).
   endIcon?: ReactNode;
@@ -42,6 +44,7 @@ const SettingsRow = ({
   label,
   value,
   to,
+  href,
   endIcon,
   isAction = false,
   isDanger = false,
@@ -50,6 +53,7 @@ const SettingsRow = ({
 }: SettingsRowProps) => (
   <ButtonBase
     {...(to ? { component: Link, to } : {})}
+    {...(href ? { component: "a", href } : {})}
     {...props}
     sx={[
       {

@@ -18,8 +18,11 @@ export const resetListCaches = (dispatch: Dispatch<UnknownAction>): void => {
 };
 
 // Se vacían en cuanto la sesión cambia de manos o termina, vengan de donde
-// vengan: iniciar sesión, crear una cuenta, cerrarla o eliminarla. Una caché por
-// pantalla no basta: el registro llega sin pasar por el login.
+// vengan: iniciar sesión, crear una cuenta o eliminarla. Una caché por pantalla
+// no basta: el registro llega sin pasar por el login.
+// Cerrar sesión no está aquí a propósito: se cierra desde Perfil, y vaciar con
+// esa pantalla montada hace que vuelva a pedir sus datos sin sesión. Las vacía
+// la landing al llegar (`useRedirectWhenSignedIn`).
 export const createSessionCacheMiddleware = () => {
   const listener = createListenerMiddleware();
 
@@ -27,7 +30,6 @@ export const createSessionCacheMiddleware = () => {
     matcher: isAnyOf(
       authApi.endpoints.login.matchFulfilled,
       authApi.endpoints.register.matchFulfilled,
-      authApi.endpoints.logout.matchFulfilled,
       authApi.endpoints.deleteAccount.matchFulfilled,
     ),
     effect: (_action, { dispatch }) => {
