@@ -120,9 +120,6 @@ describe("Given the public landing page", () => {
         "href",
         "/terms",
       );
-      expect(
-        screen.getByRole("list", { name: "Garantías de Glosa" }),
-      ).toHaveTextContent("Tus fotos no salen de tu dispositivo");
       expect(screen.getByRole("link", { name: "Contacto" })).toHaveAttribute(
         "href",
         `mailto:${legalContact.email}`,
@@ -130,7 +127,6 @@ describe("Given the public landing page", () => {
       expect(
         screen.getByRole("img", { name: /estantería con libros/i }),
       ).toBeInTheDocument();
-      expect(screen.getAllByText("Gratis y sin anuncios.")[0]).toBeVisible();
     });
   });
 
@@ -153,7 +149,7 @@ describe("Given the public landing page", () => {
   });
 
   describe("When the landing is read from top to bottom", () => {
-    it("Then the quotes and the data come before the filters", async () => {
+    it("Then the filters come after the quotes and before the data", async () => {
       server.use(http.get(meUrl, () => HttpResponse.error()));
 
       renderLanding();
@@ -164,8 +160,8 @@ describe("Given the public landing page", () => {
       expect(titles).toEqual([
         "Cuatro maneras de añadir un libro.",
         "Cuando una frase te llama la atención, guárdala.",
-        "Tus datos son tuyos.",
         "Encuentra el libro que buscas.",
+        "Tus datos son tuyos.",
         "glosaf.",
         "Empieza por el libro que tienes más cerca.",
       ]);

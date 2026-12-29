@@ -81,7 +81,7 @@ const LoginPage = () => {
   return (
     <AuthLayout
       onClose={() => void navigate("/", { replace: true })}
-      title="Bienvenido"
+      title="Entra en tu biblioteca"
       subtitle="Inicia sesión para continuar"
       footer={
         <>

@@ -45,13 +45,22 @@ describe("Given the filters demo of the landing", () => {
       const sheet = await openFilters(user);
 
       expect(
+        within(sheet).getByRole("button", { name: "Cerrar filtros" }),
+      ).toHaveFocus();
+      expect(
         within(sheet).getByRole("switch", { name: "Favoritos" }),
       ).toHaveAttribute("aria-checked", "false");
       expect(
         within(sheet).getByRole("switch", { name: "Prestados" }),
       ).toBeInTheDocument();
       expect(
-        within(sheet).getByRole("button", { name: /Club De Lectura/ }),
+        within(sheet).getByRole("button", { name: /Géneros/ }),
+      ).toHaveAttribute("aria-expanded", "false");
+      await user.click(
+        within(sheet).getByRole("button", { name: /Etiquetas/ }),
+      );
+      expect(
+        within(sheet).getByRole("button", { name: /^(✓ )?Club De Lectura/ }),
       ).toHaveTextContent("3");
       expect(
         within(sheet).getByRole("button", { name: /Heredados/ }),
@@ -62,9 +71,6 @@ describe("Given the filters demo of the landing", () => {
       expect(
         within(sheet).getByRole("button", { name: "Limpiar" }),
       ).toBeDisabled();
-      expect(
-        within(sheet).getByRole("button", { name: "Cerrar filtros" }),
-      ).toHaveFocus();
     });
   });
 
@@ -100,7 +106,10 @@ describe("Given the filters demo of the landing", () => {
         within(sheet).getByRole("switch", { name: "Prestados" }),
       );
       await user.click(
-        within(sheet).getByRole("button", { name: /Club De Lectura/ }),
+        within(sheet).getByRole("button", { name: /Etiquetas/ }),
+      );
+      await user.click(
+        within(sheet).getByRole("button", { name: /^(✓ )?Club De Lectura/ }),
       );
 
       expect(
@@ -109,7 +118,7 @@ describe("Given the filters demo of the landing", () => {
         ),
       ).toBeInTheDocument();
       expect(
-        within(sheet).getByRole("button", { name: /Club De Lectura/ }),
+        within(sheet).getByRole("button", { name: /^(✓ )?Club De Lectura/ }),
       ).toHaveAttribute("aria-pressed", "true");
     });
 
@@ -118,15 +127,32 @@ describe("Given the filters demo of the landing", () => {
       const sheet = await openFilters(user);
 
       await user.click(
-        within(sheet).getByRole("button", { name: /Club De Lectura/ }),
+        within(sheet).getByRole("button", { name: /Etiquetas/ }),
+      );
+      await user.click(
+        within(sheet).getByRole("button", { name: /^(✓ )?Club De Lectura/ }),
       );
       await user.click(within(sheet).getByRole("button", { name: /Música/ }));
 
       expect(
-        within(sheet).getByRole("button", { name: /Club De Lectura/ }),
+        within(sheet).getByRole("button", { name: /^(✓ )?Club De Lectura/ }),
       ).toHaveAttribute("aria-pressed", "false");
       expect(
         screen.getByText("Mostrando los de la etiqueta música: 2 libros."),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("When the visitor chooses a genre", () => {
+    it("Then only its books remain and the result is announced", async () => {
+      const user = renderDemo();
+      const sheet = await openFilters(user);
+
+      await user.click(within(sheet).getByRole("button", { name: /Géneros/ }));
+      await user.click(within(sheet).getByRole("button", { name: /^Novela/ }));
+
+      expect(
+        screen.getByText("Mostrando los del género Novela: 2 libros."),
       ).toBeInTheDocument();
     });
   });
