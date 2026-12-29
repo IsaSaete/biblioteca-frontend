@@ -113,7 +113,7 @@ const RegisterPage = () => {
   return (
     <AuthLayout
       onClose={() => void navigate("/", { replace: true })}
-      title="Bienvenido"
+      title="Empieza tu biblioteca"
       subtitle="Regístrate para continuar"
       footer={
         <>

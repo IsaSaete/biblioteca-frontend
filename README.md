@@ -16,20 +16,20 @@ Quien tiene una biblioteca en casa no suele tener una forma sencilla de saber qu
 
 **Tu biblioteca**
 
-- **Añadir libros** escaneando el código de barras, escribiendo el ISBN, buscando por título o autor/a, o a mano. Los datos se completan solos desde Google Books y Open Library.
+- **Añadir libros** escaneando el código de barras, escribiendo el ISBN, buscando por título o autor/a, o a mano. Los datos se completan solos desde Google Books y Open Library. Si una edición llega casi vacía, puedes elegir entre las fichas con el mismo título para rellenarla.
 - **Tres vistas**: cuadrícula, lista y **Estantería**, con los libros de pie en baldas y el lomo del color de cada portada. Al tocar un libro sale de la balda y se abre para enseñar su portada y su contraportada.
 - **Búsqueda, orden y filtros**: por título, autor o etiqueta; por favoritos, prestados, **género** (hasta tres) y **etiquetas** (hasta cinco). Los filtros viven en la URL, así que volver desde una ficha no los pierde.
 - **Colecciones**: carpetas con nombre para ordenar la biblioteca; un libro está en una sola o en ninguna.
-- **Lista de deseos** aparte, para los libros que aún no tienes.
+- **Lista de deseos** aparte, para los libros que aún no tienes, con sus notas. «Ya lo tengo» pasa el libro a tu biblioteca.
 
 **Cada libro**
 
-- **Ficha** con sus datos y los de **tu ejemplar**: colección, etiquetas, ubicación, formato, cómo lo conseguiste, fecha de adquisición y notas. Estado de lectura, favorito y **préstamo** (a quién y desde cuándo).
+- **Ficha** con sus datos y los de **tu ejemplar**: colección, etiquetas, ubicación, formato, cómo lo conseguiste, fecha de adquisición y notas. Estado de lectura, favorito y **préstamo** (a quién, desde cuándo y «Ya me lo devolvió»).
 - Un **editor único** para corregir los datos del libro (sin afectar a nadie más) y completar los de tu ejemplar.
 
 **Tus citas**
 
-- **Citas con la cámara**: haces una foto a la página, recortas el pasaje y el texto se lee **en tu dispositivo** (OCR con Tesseract.js). La foto nunca sale del móvil; solo se guarda el texto. También se pueden escribir a mano.
+- **Citas con la cámara**: haces una foto a la página, recortas el pasaje y el texto se lee **en tu dispositivo** (OCR con Tesseract.js). La foto nunca sale del móvil; solo se guarda el texto. La cámara ayuda a nivelar la foto, y una cita que sigue en otra página se completa con más fotos. También se pueden escribir a mano.
 - **Búsqueda dentro de las citas**, con las coincidencias marcadas y un extracto cuando la palabra queda lejos del principio.
 - **Compartir una cita como imagen** (tres plantillas y formato cuadrado o vertical, dibujada en el navegador) o como texto.
 
@@ -37,9 +37,9 @@ Quien tiene una biblioteca en casa no suele tener una forma sencilla de saber qu
 
 - **Inicio** con los libros añadidos recientemente, las últimas citas, tus colecciones y tu lista de deseos.
 - **Perfil** con tus cifras (libros, citas, colecciones y favoritos, y lo añadido en los últimos 30 días), una balda con tus últimos libros y tu foto, que se encuadra en el dispositivo antes de subirla.
-- **Cuenta**: registro con verificación de correo, recuperación de contraseña, preferencias, **descarga de todos tus datos** y eliminación de la cuenta.
+- **Cuenta**: registro con verificación de correo, recuperación de contraseña, preferencias, **descarga de todos tus datos** en un archivo JSON y eliminación de la cuenta.
 
-**En general**: tema claro y oscuro, diseño adaptable (móvil, tablet y escritorio), accesibilidad AA (navegable con teclado y probada con `vitest-axe`) e instalable como PWA.
+**En general**: tema claro y oscuro, diseño adaptable (móvil, tablet y escritorio), diseñada para cumplir WCAG AA y manejable con teclado e instalable como PWA.
 
 ## Privacidad
 
@@ -114,7 +114,7 @@ Un componente vive en su dominio si pertenece a una sola entidad; si lo usan var
 
 - Los tests usan **MSW** para simular la API (no se simula `fetch`) y consultas por rol y etiqueta, como las usaría una persona o un lector de pantalla.
 - **Husky** ejecuta lint y formato antes de cada commit y valida el mensaje; GitHub Actions lanza lint, tests y build en cada PR.
-- Las pantallas pasan reglas de accesibilidad automáticas (`vitest-axe`).
+- Accesibilidad: reglas automáticas (`vitest-axe`) en las pantallas de acceso, las legales, el FAQ, el detalle de cita y el diálogo de confirmación. El resto de pantallas aún no las tiene.
 
 ## Despliegue
 

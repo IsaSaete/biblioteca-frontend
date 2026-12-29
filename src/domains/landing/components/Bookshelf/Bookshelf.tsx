@@ -36,6 +36,11 @@ const paperBands = `
 
 // Libro tumbado: tapas de 5 px, lomo de 7 px y 3 px de tapa que sobresale por el
 // canto de las hojas (medidas de escritorio, escaladas con `--k`).
+// Volumen del lomo: se oscurece en los cantos y recoge algo de luz hacia el
+// centro, como una superficie redondeada.
+const spineRounding =
+  "linear-gradient(to right, rgba(0,0,0,.2), transparent 24%, rgba(255,255,255,.12) 44%, transparent 68%, rgba(0,0,0,.24))";
+
 const lyingBookBackground = (cover: string, pages: string) => {
   const solid = `linear-gradient(${cover}, ${cover})`;
   const pagesArea =
@@ -92,9 +97,10 @@ const Spine = ({ book, wished = false }: SpineProps) => {
         : {
             bgcolor: colors?.background,
             color: colors?.text,
-            backgroundImage: paperBands,
+            backgroundImage: `${spineRounding}, ${paperBands}`,
             boxShadow:
-              "inset -4px 0 0 rgba(0,0,0,.14), inset 2px 0 0 rgba(255,255,255,.14), 0 1px 0 rgba(0,0,0,.08)",
+              // Sombra sobre el libro de al lado y, abajo, donde apoya.
+              "4px 0 7px -2px rgba(0,0,0,.35), inset 0 -8px 8px -6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.22)",
           }),
     };
   };
@@ -184,6 +190,21 @@ const Bookshelf = () => (
         listStyle: "none",
         minHeight: "calc(300px * var(--k))",
         borderBottom: `10px solid ${themeVars(theme).palette.landing.plank}`,
+        // Dos patas bajo la balda, como en la vista Estantería.
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          left: 46,
+          right: 46,
+          bottom: "-19px",
+          height: "9px",
+          backgroundImage: `linear-gradient(${themeVars(theme).palette.landing.plank}, ${themeVars(theme).palette.landing.plank}), linear-gradient(${themeVars(theme).palette.landing.plank}, ${themeVars(theme).palette.landing.plank})`,
+          backgroundSize: "26px 100%",
+          backgroundPosition: "left, right",
+          backgroundRepeat: "no-repeat",
+          filter: "brightness(.9)",
+          pointerEvents: "none",
+        },
         "&::after": {
           content: '""',
           position: "absolute",
@@ -191,7 +212,7 @@ const Bookshelf = () => (
           right: 0,
           bottom: "-10px",
           height: "10px",
-          boxShadow: "0 10px 14px -8px rgba(43,38,32,.25)",
+          boxShadow: "0 12px 14px -4px rgba(0,0,0,.35)",
           pointerEvents: "none",
         },
       })}
@@ -228,6 +249,7 @@ const Bookshelf = () => (
                 height: "calc(34px * var(--k))",
                 width: `calc(${pile.width}px * var(--k))`,
                 borderRadius: "2px",
+                boxShadow: "0 3px 5px -2px rgba(0,0,0,.4)",
                 background: lyingBookBackground(
                   spineColor(theme, pile.color).background,
                   pages,

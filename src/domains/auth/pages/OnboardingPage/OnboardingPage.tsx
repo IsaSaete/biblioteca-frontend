@@ -72,7 +72,7 @@ const OnboardingPage = () => {
   return (
     <FullScreenModal titleId={titleId}>
       <Box component="h1" id={titleId} sx={visuallyHidden}>
-        Bienvenido a Glosa
+        Te damos la bienvenida a Glosa
       </Box>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end" }}>

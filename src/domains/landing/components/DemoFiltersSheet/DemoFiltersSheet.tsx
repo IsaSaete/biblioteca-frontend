@@ -1,11 +1,13 @@
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { capitalizeWords } from "../../../books/utils/capitalizeFirst";
 import { getShowLabel } from "../../../books/utils/getShowLabel";
-import { demoBooks, demoTags } from "../../content/demoLibrary";
+import { demoBooks, demoGenres, demoTags } from "../../content/demoLibrary";
 import {
+  countWithGenre,
   countWithTag,
+  getTagLabel,
   hasDemoFilters,
   NO_DEMO_FILTERS,
 } from "../../utils/demoFilters";
@@ -93,25 +95,83 @@ const Switch = ({
   </Box>
 );
 
-const Heading = ({ children }: { children: ReactNode }) => (
+// Sección plegable, como «Géneros» y «Etiquetas» en la app: cerrada al abrir
+// la hoja y con lo elegido a la vista.
+const Section = ({
+  title,
+  summary,
+  children,
+}: {
+  title: string;
+  summary?: string;
+  children: ReactNode;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Box>
+      <Box
+        component="button"
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
+        sx={rowSx}
+      >
+        <span>
+          {title}
+          {summary && (
+            <Box component="span" sx={{ ml: 1, color: "primary.main" }}>
+              · {summary}
+            </Box>
+          )}
+        </span>
+        <Box
+          component="span"
+          aria-hidden="true"
+          sx={{
+            width: 36,
+            textAlign: "right",
+            transform: isOpen ? "rotate(180deg)" : "none",
+          }}
+        >
+          ⌄
+        </Box>
+      </Box>
+      {isOpen && <Box sx={{ pl: 2 }}>{children}</Box>}
+    </Box>
+  );
+};
+
+const Option = ({
+  label,
+  count,
+  selected,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  selected: boolean;
+  onClick: () => void;
+}) => (
   <Box
-    component="h3"
-    sx={{
-      m: 0,
-      mt: 2,
-      mb: 0.5,
-      px: 1,
-      fontSize: 11.5,
-      fontWeight: 500,
-      color: "text.secondary",
-    }}
+    component="button"
+    type="button"
+    aria-pressed={selected}
+    onClick={onClick}
+    sx={{ ...rowSx, fontWeight: selected ? 500 : 400 }}
   >
-    {children}
+    <span>
+      {selected && <span aria-hidden="true">✓ </span>}
+      {label}
+    </span>
+    <Box component="span" sx={{ color: "text.secondary" }}>
+      {count}
+    </Box>
   </Box>
 );
 
 // Réplica de la hoja «Filtros» de la app (mismos textos y orden): interruptores
-// Favoritos y Prestados, etiquetas con su número, «Ver N libros» y «Limpiar».
+// Favoritos y Prestados, géneros y etiquetas plegables con su número, «Ver N libros» y «Limpiar».
 // Cada toque se aplica al momento; «Ver N libros» solo cierra la hoja.
 const DemoFiltersSheet = forwardRef<HTMLButtonElement, DemoFiltersSheetProps>(
   ({ selection, total, onChange, onClose }, closeRef) => {
@@ -199,31 +259,48 @@ const DemoFiltersSheet = forwardRef<HTMLButtonElement, DemoFiltersSheetProps>(
             checked={selection.lent}
             onToggle={() => onChange({ ...selection, lent: !selection.lent })}
           />
-          <Heading>Etiquetas</Heading>
-          {demoTags.map(({ id, label }) => {
-            const selected = selection.tag === id;
+          <Section title="Géneros" summary={selection.genre}>
+            {demoGenres.map((genre) => {
+              const selected = selection.genre === genre;
 
-            return (
-              <Box
-                key={id}
-                component="button"
-                type="button"
-                aria-pressed={selected}
-                onClick={() =>
-                  onChange({ ...selection, tag: selected ? undefined : id })
-                }
-                sx={{ ...rowSx, fontWeight: selected ? 500 : 400 }}
-              >
-                <span>
-                  {selected && <span aria-hidden="true">✓ </span>}
-                  {capitalizeWords(label)}
-                </span>
-                <Box component="span" sx={{ color: "text.secondary" }}>
-                  {countWithTag(demoBooks, id)}
-                </Box>
-              </Box>
-            );
-          })}
+              return (
+                <Option
+                  key={genre}
+                  label={genre}
+                  count={countWithGenre(demoBooks, genre)}
+                  selected={selected}
+                  onClick={() =>
+                    onChange({
+                      ...selection,
+                      genre: selected ? undefined : genre,
+                    })
+                  }
+                />
+              );
+            })}
+          </Section>
+          <Section
+            title="Etiquetas"
+            summary={
+              selection.tag && capitalizeWords(getTagLabel(selection.tag))
+            }
+          >
+            {demoTags.map(({ id, label }) => {
+              const selected = selection.tag === id;
+
+              return (
+                <Option
+                  key={id}
+                  label={capitalizeWords(label)}
+                  count={countWithTag(demoBooks, id)}
+                  selected={selected}
+                  onClick={() =>
+                    onChange({ ...selection, tag: selected ? undefined : id })
+                  }
+                />
+              );
+            })}
+          </Section>
           <Box sx={{ display: "grid", gap: 1, pt: 3 }}>
             <Box
               component="button"

@@ -3,6 +3,7 @@
 // estos nombres: si se cambia uno, se cambia en los dos sitios.
 export const GENRES = [
   "Ficción",
+  "Novela",
   "Ciencia ficción",
   "Fantasía",
   "Terror",

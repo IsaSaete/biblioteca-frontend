@@ -4,8 +4,7 @@ import Typography from "@mui/material/Typography";
 import { demoQuote, quotesContent } from "../../content/landingContent";
 import { useOnceInView } from "../../hooks/useOnceInView";
 import { themeVars } from "../../../../utils/themeVars";
-import QuoteCardContent from "../../../quotes/components/QuoteCard/QuoteCardContent";
-import { quoteCardSx } from "../../../quotes/components/QuoteCard/quoteCardSx";
+import QuoteDetailContent from "../../../quotes/components/QuoteDetailContent/QuoteDetailContent";
 import LandingSection from "../LandingSection/LandingSection";
 import StepsList from "../StepsList/StepsList";
 import SectionTitle from "../SectionTitle/SectionTitle";
@@ -183,14 +182,20 @@ const QuotesSection = () => {
             </Box>
           </Typography>
         </Box>
-        {/* La misma tarjeta que Citas, sin ser un enlace: así lo que se promete
-            es exactamente lo que luego se ve en la app. */}
+        {/* Lo mismo que se ve al abrir una cita en la app. */}
         <Box
           component="figure"
           aria-label="Ejemplo de cita guardada"
-          sx={{ m: 0, ...quoteCardSx(false), height: "auto" }}
+          sx={{
+            m: 0,
+            p: 4,
+            border: 1,
+            borderColor: "divider",
+            borderRadius: 1.5,
+            bgcolor: "background.default",
+          }}
         >
-          <QuoteCardContent quote={demoQuote} />
+          <QuoteDetailContent quote={demoQuote} isPreview />
         </Box>
       </Box>
     </LandingSection>

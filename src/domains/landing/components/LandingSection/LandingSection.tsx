@@ -77,13 +77,15 @@ const LandingSection = ({
           transformOrigin: "left top",
           [theme.breakpoints.down("md")]: {
             transform: "none",
-            mb: 5,
-            pl: 3,
-            py: 1,
-            borderLeft: `2px solid ${themeVars(theme).palette.primary.main}`,
+            mb: 3,
           },
         })}
       >
+        {/* La manícula, la mano con la que se señalaban las glosas en los
+            márgenes de los libros antiguos. */}
+        <Box component="span" aria-hidden="true" sx={{ mr: 2 }}>
+          {"\u261E\uFE0E"}
+        </Box>
         {note}
       </Box>
     )}
