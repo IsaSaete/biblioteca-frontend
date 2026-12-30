@@ -10,6 +10,9 @@ import type { LibraryView } from "../../dto/LibraryView";
 interface ViewSelectorProps {
   view: LibraryView;
   onChange: (view: LibraryView) => void;
+  // Las vistas que se ofrecen; por defecto, las tres.
+  views?: LibraryView[];
+  title?: string;
 }
 
 const Icon = ({ children }: { children: React.ReactNode }) => (
@@ -67,7 +70,12 @@ const isLibraryView = (value: string): value is LibraryView =>
 // Elige cómo se ve la Biblioteca (HU-10, D-082): un solo botón con el icono de
 // la vista actual, junto al título, que abre una hoja con las tres vistas. Con
 // tres vistas, tres iconos seguidos ocupaban media cabecera en un móvil.
-const ViewSelector = ({ view, onChange }: ViewSelectorProps) => {
+const ViewSelector = ({
+  view,
+  onChange,
+  views,
+  title = "Vista de biblioteca",
+}: ViewSelectorProps) => {
   const panel = useAnchoredPanel();
   const current = options.find((option) => option.value === view);
 
@@ -88,25 +96,23 @@ const ViewSelector = ({ view, onChange }: ViewSelectorProps) => {
       />
       <OptionsPanel
         open={panel.isOpen}
-        title="Vista de biblioteca"
+        title={title}
         anchorEl={panel.anchorEl}
         align="end"
         onClose={panel.close}
       >
-        <RadioGroup
-          aria-label="Vista de biblioteca"
-          value={view}
-          onChange={handleChange}
-        >
-          {options.map((option) => (
-            <FormControlLabel
-              key={option.value}
-              value={option.value}
-              label={option.label}
-              control={<Radio />}
-              sx={{ minHeight: 44 }}
-            />
-          ))}
+        <RadioGroup aria-label={title} value={view} onChange={handleChange}>
+          {options
+            .filter((option) => !views || views.includes(option.value))
+            .map((option) => (
+              <FormControlLabel
+                key={option.value}
+                value={option.value}
+                label={option.label}
+                control={<Radio />}
+                sx={{ minHeight: 44 }}
+              />
+            ))}
         </RadioGroup>
       </OptionsPanel>
     </>

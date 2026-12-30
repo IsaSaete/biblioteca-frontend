@@ -27,7 +27,10 @@ interface AddBooksToCollectionModalProps {
 }
 
 interface PickerRowProps {
-  book: LibraryBook;
+  book: Pick<
+    LibraryBook,
+    "id" | "title" | "authors" | "coverUrl" | "spineColor"
+  >;
   // El nombre de la colección en la que está ahora, si está en otra.
   currentCollection?: string;
   isSelected: boolean;
@@ -50,8 +53,9 @@ const CheckIcon = () => (
   </svg>
 );
 
-// Un libro de la lista: se marca o desmarca con un toque.
-const PickerRow = ({
+// Un libro de la lista: se marca o desmarca con un toque. Lo usa también el
+// selector de la lista de deseos.
+export const PickerRow = ({
   book,
   currentCollection,
   isSelected,

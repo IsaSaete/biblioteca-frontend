@@ -121,6 +121,15 @@ export const routes = [
             }),
             handle: { topBar: false },
           },
+          {
+            path: "/wishlist/collections/:collectionId",
+            lazy: async () => ({
+              Component: (
+                await import("../domains/wishlist/pages/WishlistCollectionPage/WishlistCollectionPage")
+              ).default,
+            }),
+            handle: { topBar: false },
+          },
           // Colecciones y los libros de una colección (D-084): pantallas de detalle,
           // con la barra de navegación (D-087).
           {

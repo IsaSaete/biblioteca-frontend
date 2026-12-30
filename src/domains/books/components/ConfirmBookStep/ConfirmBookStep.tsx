@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import WishlistCollectionField from "../../../wishlist/components/WishlistCollectionField/WishlistCollectionField";
 import type { BookStatus } from "../../dto/BookStatus";
 import type { ExternalBook } from "../../dto/ExternalBook";
 import type { ConfirmBookFormValues } from "../../utils/confirmBookSchema";
@@ -61,6 +62,7 @@ const ConfirmBookStep = ({
     useBookSaver(book);
   const [status, setStatus] = useState<BookStatus>("pending");
   const [note, setNote] = useState("");
+  const [collectionId, setCollectionId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const title = useWatch({ control: form.control, name: "title" });
 
@@ -87,7 +89,11 @@ const ConfirmBookStep = ({
   const submitToWishlist = async (values: ConfirmBookFormValues) => {
     setFormError(null);
     finish(
-      await saveToWishlist(values, variant.extra === "note" ? note : undefined),
+      await saveToWishlist(
+        values,
+        variant.extra === "note" ? note : undefined,
+        collectionId ?? undefined,
+      ),
     );
   };
 
@@ -111,7 +117,13 @@ const ConfirmBookStep = ({
         <BookDataSection isEditing={isEditing} />
 
         {variant.extra === "note" ? (
-          <WishlistNoteField value={note} onChange={setNote} />
+          <>
+            <WishlistCollectionField
+              value={collectionId}
+              onChange={setCollectionId}
+            />
+            <WishlistNoteField value={note} onChange={setNote} />
+          </>
         ) : (
           <ReadingStatusPicker value={status} onChange={setStatus} />
         )}

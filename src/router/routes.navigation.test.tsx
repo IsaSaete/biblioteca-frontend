@@ -18,6 +18,7 @@ describe("Given the routes of the app with a session", () => {
     "/collections",
     "/collections/col-1",
     "/wishlist",
+    "/wishlist/collections/col-1",
     "/quotes",
     "/quotes/quote-1",
     "/profile",

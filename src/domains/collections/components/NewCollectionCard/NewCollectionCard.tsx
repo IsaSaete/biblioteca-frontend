@@ -4,11 +4,18 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { parseApiError } from "../../../auth/utils/parseApiError";
 import { useCreateCollectionMutation } from "../../../books/booksApi";
+import type { CollectionMutation } from "../../dto/CollectionMutation";
 import CollectionNameDialog from "../CollectionNameDialog/CollectionNameDialog";
 
 interface NewCollectionCardProps {
   // Si aún no tiene ninguna, la tarjeta invita a crear la primera.
   hasCollections: boolean;
+}
+
+interface NewCollectionTileProps extends NewCollectionCardProps {
+  // La mutación que crea: las colecciones de la biblioteca y las de la lista de
+  // deseos son distintas.
+  mutation: CollectionMutation<string>;
 }
 
 const PlusIcon = () => (
@@ -31,10 +38,12 @@ const PlusIcon = () => (
 // la primera de la cuadrícula, en Colecciones y en Inicio. Al pulsarla pide solo
 // el nombre; la colección nueva aparece a continuación, vacía y lista para
 // llenarla.
-const NewCollectionCard = ({ hasCollections }: NewCollectionCardProps) => {
+export const NewCollectionTile = ({
+  hasCollections,
+  mutation,
+}: NewCollectionTileProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [createCollection, { isLoading, error, reset }] =
-    useCreateCollectionMutation();
+  const [createCollection, { isLoading, error, reset }] = mutation;
 
   const save = async (name: string) => {
     const result = await createCollection(name);
@@ -117,5 +126,9 @@ const NewCollectionCard = ({ hasCollections }: NewCollectionCardProps) => {
     </>
   );
 };
+
+const NewCollectionCard = (props: NewCollectionCardProps) => (
+  <NewCollectionTile {...props} mutation={useCreateCollectionMutation()} />
+);
 
 export default NewCollectionCard;

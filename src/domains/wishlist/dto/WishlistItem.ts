@@ -6,5 +6,6 @@ export interface WishlistItem {
   id: string;
   book: SavedBook;
   note?: string;
+  collectionId?: string;
   createdAt: string;
 }
