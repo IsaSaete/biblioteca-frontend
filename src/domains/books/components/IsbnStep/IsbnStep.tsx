@@ -30,6 +30,9 @@ const IsbnStep = ({
   onManualEntry,
 }: IsbnStepProps) => {
   const [isbn, setIsbn] = useState(initialIsbn);
+  // El teclado numérico no tiene la «X» con la que terminan algunos ISBN de 10
+  // cifras (libros antiguos): se ofrece cuando ya están las otras nueve.
+  const canAddX = /^\d{9}$/.test(normalizeIsbn(isbn));
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [formError, setFormError] = useState<BookLookupError | null>(null);
   const [lookupIsbn, { isFetching }] = useLazyLookupIsbnQuery();
@@ -122,8 +125,17 @@ const IsbnStep = ({
           fieldError ?? "Son los 10 o 13 números junto al código de barras."
         }
         autoComplete="off"
-        slotProps={{ htmlInput: { inputMode: "text" } }}
+        slotProps={{ htmlInput: { inputMode: "numeric" } }}
       />
+      {canAddX && (
+        <Button
+          variant="text"
+          onClick={() => setIsbn(`${isbn}X`)}
+          sx={{ justifySelf: "start", mt: -3 }}
+        >
+          Añadir X del final
+        </Button>
+      )}
       <Button type="submit" fullWidth disabled={isFetching}>
         {isFetching ? "Buscando…" : "Buscar libro"}
       </Button>
