@@ -26,6 +26,7 @@ import EjemplarDataSection from "../../components/EjemplarDataSection/EjemplarDa
 import BookQuotesSection from "../../../quotes/components/BookQuotesSection/BookQuotesSection";
 import LoanSection from "../../components/LoanSection/LoanSection";
 import ShareBookSheet from "../../components/ShareBookSheet/ShareBookSheet";
+import { useReadingStatus } from "../../hooks/useReadingStatus";
 import StatusSelector from "../../components/StatusSelector/StatusSelector";
 import TagList from "../../components/TagList/TagList";
 import { getTagSuggestions } from "../../utils/getTagSuggestions";
@@ -145,7 +146,14 @@ const BookDetailPage = () => {
   const theme = useTheme();
   // Mismo punto que el layout con sesión: desde aquí es escritorio.
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
-  const { data: book, isLoading, error, refetch } = useGetBookQuery(bookId);
+  const {
+    data: book,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetBookQuery(bookId);
+  const readingStatus = useReadingStatus(book, isFetching);
   useDocumentTitle(book?.title);
   const [updateEjemplar, { isError: hasUpdateFailed, isLoading: isUpdating }] =
     useUpdateEjemplarMutation();
@@ -326,11 +334,8 @@ const BookDetailPage = () => {
             </Box>
             <Box sx={{ width: "100%", display: "grid", gap: 3 }}>
               <StatusSelector
-                status={book.status}
-                disabled={isUpdating}
-                onChange={(status) =>
-                  void updateEjemplar({ bookId: book.id, changes: { status } })
-                }
+                status={readingStatus.status ?? book.status}
+                onChange={readingStatus.changeStatus}
               />
               <LoanSection
                 loan={book.loan}
@@ -509,7 +514,7 @@ const BookDetailPage = () => {
           </Box>
         )}
       </Box>
-      {hasUpdateFailed && (
+      {(hasUpdateFailed || readingStatus.hasFailed) && (
         <Alert severity="error">
           No se pudo guardar el cambio. Inténtalo de nuevo.
         </Alert>
