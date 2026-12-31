@@ -86,7 +86,7 @@ const CollectionCard = ({
         },
       }}
     >
-      <CollectionMosaic coverUrls={coverUrls} />
+      <CollectionMosaic coverUrls={coverUrls} count={count} />
       <Box sx={{ mt: 2.5, px: 0.5 }}>
         <Typography
           component="span"

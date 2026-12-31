@@ -121,6 +121,9 @@ const HorizontalCarousel = ({
         tabIndex={0}
         onScroll={onScroll}
         sx={(theme) => ({
+          // Posicionado para que recorte también a sus hijos `absolute` (textos
+          // ocultos, botones): si no, ensanchan la página entera.
+          position: "relative",
           overflowX: "auto",
           scrollSnapType: "x mandatory",
           // Igual que el `px` de la fila: MUI no convierte este valor al
