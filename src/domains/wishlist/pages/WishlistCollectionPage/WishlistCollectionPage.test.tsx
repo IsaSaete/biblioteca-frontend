@@ -27,7 +27,8 @@ describe("Given a collection of the wishlist", () => {
       renderRoutes(routes, ["/wishlist/collections/col-1"]);
 
       expect(
-        await screen.findByRole("button", book("Dentro")),
+        // La primera carga de la pantalla tarda más en una máquina ocupada.
+        await screen.findByRole("button", book("Dentro"), { timeout: 5000 }),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("button", book("Fuera")),

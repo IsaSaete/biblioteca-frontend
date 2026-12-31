@@ -3,12 +3,12 @@ import { useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import type { SxProps, Theme } from "@mui/material/styles";
 import AddBookModal from "../../../books/components/AddBookModal/AddBookModal";
 import BackButton from "../../../../components/ui/BackButton/BackButton";
 import Button from "../../../../components/ui/Button/Button";
 import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
 import PageHeader from "../../../../components/ui/PageHeader/PageHeader";
+import { segmentedGroupSx } from "../../../../components/ui/segmentedControl";
 import { formatCount } from "../../../../utils/formatCount";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import WishlistBooks from "../../components/WishlistBooks/WishlistBooks";
@@ -18,31 +18,6 @@ import WishlistToolbar from "../../components/WishlistToolbar/WishlistToolbar";
 import { useWishlistSort } from "../../hooks/useWishlistSort";
 import { useWishlistView } from "../../hooks/useWishlistView";
 import { useGetWishlistQuery } from "../../wishlistApi";
-
-// Selector de dos posiciones: una pista suave y la elegida en relieve. No
-// comparte el aspecto de las pastillas de estado, que son otra cosa (un dato del
-// libro, no cómo se mira la pantalla).
-const segmentedSx: SxProps<Theme> = (theme) => ({
-  my: 4,
-  p: 1,
-  gap: 1,
-  borderRadius: "999px",
-  bgcolor: "background.paper",
-  "& .MuiToggleButtonGroup-grouped": {
-    minHeight: 40,
-    border: 0,
-    borderRadius: "999px",
-    color: "text.secondary",
-    textTransform: "none",
-    fontSize: "0.875rem",
-    "&.Mui-selected, &.Mui-selected:hover": {
-      bgcolor: "background.default",
-      color: "text.primary",
-      boxShadow: theme.shadows[1],
-      ...theme.applyStyles("dark", { backgroundColor: theme.palette.divider }),
-    },
-  },
-});
 
 // Lista de deseos (HU-43, D-036, D-102): los libros que quieres tener, aparte de
 // la biblioteca. Se ven todos («Libros», en cuadrícula o lista) o agrupados en
@@ -93,7 +68,7 @@ const WishlistPage = () => {
         onChange={(_event, value: "books" | "collections" | null) =>
           value && changeTab(value)
         }
-        sx={segmentedSx}
+        sx={{ ...segmentedGroupSx, my: 4 }}
       >
         <ToggleButton value="books">Libros</ToggleButton>
         <ToggleButton value="collections">Colecciones</ToggleButton>
