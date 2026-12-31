@@ -1112,3 +1112,123 @@ describe("Given a book whose ejemplar has no data yet", () => {
     });
   });
 });
+
+describe("Given the reading status on a slow connection", () => {
+  // Una respuesta que no llega hasta que el test la suelta.
+  const gate = () => {
+    let release = () => {};
+    const wait = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return { wait, release };
+  };
+
+  const respond = (status: string) => ({
+    ...entry(),
+    ejemplar: { ...entry().ejemplar, status },
+  });
+
+  const statusOf = async (request: Request) =>
+    ((await request.json()) as { status: string }).status;
+
+  describe("When the user chooses again while the first choice is being saved", () => {
+    it("Then the second choice is kept and both are sent in order", async () => {
+      let saved = "reading";
+      const sent: string[] = [];
+      const first = gate();
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () =>
+          HttpResponse.json(respond(saved)),
+        ),
+        http.patch(`${baseUrl}/books/book-1/ejemplar`, async ({ request }) => {
+          const status = await statusOf(request);
+          sent.push(status);
+          if (sent.length === 1) {
+            await first.wait;
+          }
+          saved = status;
+          return HttpResponse.json({ ejemplar: respond(saved).ejemplar });
+        }),
+      );
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await screen.findByRole("radio", { name: "Leyendo" });
+
+      await user.click(screen.getByRole("radio", { name: "Leído" }));
+      await user.click(screen.getByRole("radio", { name: "Pendiente" }));
+
+      expect(screen.getByRole("radio", { name: "Pendiente" })).toBeChecked();
+      expect(sent).toEqual(["read"]);
+
+      first.release();
+
+      await waitFor(() => expect(sent).toEqual(["read", "pending"]));
+      expect(screen.getByRole("radio", { name: "Pendiente" })).toBeChecked();
+    });
+  });
+
+  describe("When an old reading of the book arrives after a newer choice", () => {
+    it("Then the newer choice stays on screen", async () => {
+      let saved = "reading";
+      let reads = 0;
+      const oldRead = gate();
+      const secondSave = gate();
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, async () => {
+          reads += 1;
+          const status = saved;
+          // La relectura tras el primer cambio se queda en camino.
+          if (reads === 2) {
+            await oldRead.wait;
+          }
+          return HttpResponse.json(respond(status));
+        }),
+        http.patch(`${baseUrl}/books/book-1/ejemplar`, async ({ request }) => {
+          const status = await statusOf(request);
+          if (status === "pending") {
+            await secondSave.wait;
+          }
+          saved = status;
+          return HttpResponse.json({ ejemplar: respond(saved).ejemplar });
+        }),
+      );
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await screen.findByRole("radio", { name: "Leyendo" });
+      await user.click(screen.getByRole("radio", { name: "Leído" }));
+      await waitFor(() => expect(reads).toBe(2));
+
+      await user.click(screen.getByRole("radio", { name: "Pendiente" }));
+      oldRead.release();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      expect(screen.getByRole("radio", { name: "Pendiente" })).toBeChecked();
+      secondSave.release();
+      await waitFor(() => expect(saved).toBe("pending"));
+      expect(screen.getByRole("radio", { name: "Pendiente" })).toBeChecked();
+    });
+  });
+
+  describe("When the server rejects the change", () => {
+    it("Then the saved status comes back with a notice", async () => {
+      server.use(
+        http.get(`${baseUrl}/books/book-1`, () =>
+          HttpResponse.json(respond("reading")),
+        ),
+        http.patch(
+          `${baseUrl}/books/book-1/ejemplar`,
+          () => new HttpResponse(null, { status: 500 }),
+        ),
+      );
+      const { user } = renderRoutes(routes, ["/library/book-1"]);
+      await screen.findByRole("radio", { name: "Leyendo" });
+
+      await user.click(screen.getByRole("radio", { name: "Leído" }));
+
+      expect(
+        await screen.findByText(
+          "No se pudo guardar el cambio. Inténtalo de nuevo.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Leyendo" })).toBeChecked();
+    });
+  });
+});
