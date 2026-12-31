@@ -52,8 +52,8 @@ describe("Given the sheet of a wishlist item", () => {
     });
   });
 
-  describe("When the note is edited and saved", () => {
-    it("Then the new note is sent and the save button disappears", async () => {
+  describe("When the note is edited and the field is left", () => {
+    it("Then it is saved on its own and says so", async () => {
       let body: unknown = null;
       server.use(
         http.patch(`${baseUrl}/wishlist/item-1`, async ({ request }) => {
@@ -65,13 +65,10 @@ describe("Given the sheet of a wishlist item", () => {
 
       await user.clear(screen.getByLabelText("Nota"));
       await user.type(screen.getByLabelText("Nota"), "Regalo de cumpleaños");
-      await user.click(screen.getByRole("button", { name: "Guardar nota" }));
+      await user.tab();
 
+      expect(await screen.findByText("✓ Nota guardada")).toBeInTheDocument();
       expect(body).toEqual({ note: "Regalo de cumpleaños" });
-      expect(await screen.findByText("Nota guardada.")).toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: "Guardar nota" }),
-      ).not.toBeInTheDocument();
     });
 
     it("Then clearing the note sends null", async () => {
@@ -85,7 +82,7 @@ describe("Given the sheet of a wishlist item", () => {
       const { user } = renderSheet();
 
       await user.clear(screen.getByLabelText("Nota"));
-      await user.click(screen.getByRole("button", { name: "Guardar nota" }));
+      await user.tab();
 
       await vi.waitFor(() => expect(body).toEqual({ note: null }));
     });
@@ -114,11 +111,8 @@ describe("Given the sheet of a wishlist item", () => {
       const { user, onClose, onDone } = renderSheet();
 
       await user.click(screen.getByRole("button", { name: "Ya lo tengo" }));
-      expect(screen.getByRole("button", { name: "Pendiente" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-      await user.click(screen.getByRole("button", { name: "Leído" }));
+      expect(screen.getByRole("radio", { name: "Pendiente" })).toBeChecked();
+      await user.click(screen.getByRole("radio", { name: "Leído" }));
       await user.click(
         screen.getByRole("button", { name: "Añadir a mi biblioteca" }),
       );
@@ -193,14 +187,14 @@ describe("Given the sheet of a wishlist item", () => {
   });
 
   describe("When the user tries to close it", () => {
-    it("Then tapping outside does nothing, and the cross closes it when there is nothing unsaved", async () => {
+    it("Then tapping outside does nothing, and the cross closes it", async () => {
       const { user, onClose } = renderSheet();
 
       await user.click(document.querySelector(".MuiBackdrop-root") as Element);
       expect(onClose).not.toHaveBeenCalled();
       await user.click(screen.getByRole("button", { name: "Cerrar" }));
 
-      expect(onClose).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     });
 
     it("Then Escape closes it like the cross", async () => {
@@ -208,19 +202,47 @@ describe("Given the sheet of a wishlist item", () => {
 
       await user.keyboard("{Escape}");
 
-      expect(onClose).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     });
   });
 
-  describe("When there is a note not saved and the user closes it", () => {
+  describe("When the user closes it while writing the note", () => {
+    it("Then the note is saved once and it closes without asking", async () => {
+      let requests = 0;
+      server.use(
+        http.patch(`${baseUrl}/wishlist/item-1`, () => {
+          requests += 1;
+          return HttpResponse.json({ item });
+        }),
+      );
+      const { user, onClose } = renderSheet();
+      await user.type(screen.getByLabelText("Nota"), " y más");
+
+      await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(requests).toBe(1);
+    });
+  });
+
+  describe("When the note cannot be saved and the user closes it", () => {
+    const failToSave = () =>
+      server.use(
+        http.patch(
+          `${baseUrl}/wishlist/item-1`,
+          () => new HttpResponse(null, { status: 500 }),
+        ),
+      );
+
     it("Then it asks first, and staying keeps the note", async () => {
+      failToSave();
       const { user, onClose } = renderSheet();
       await user.type(screen.getByLabelText("Nota"), " y más");
 
       await user.click(screen.getByRole("button", { name: "Cerrar" }));
 
       expect(
-        screen.getByRole("dialog", {
+        await screen.findByRole("dialog", {
           name: "¿Salir sin guardar la nota?",
         }),
       ).toBeInTheDocument();
@@ -232,11 +254,14 @@ describe("Given the sheet of a wishlist item", () => {
     });
 
     it("Then confirming leaves and discards the note", async () => {
+      failToSave();
       const { user, onClose } = renderSheet();
       await user.type(screen.getByLabelText("Nota"), " y más");
 
       await user.click(screen.getByRole("button", { name: "Cerrar" }));
-      await user.click(screen.getByRole("button", { name: "Sí, salir" }));
+      await user.click(
+        await screen.findByRole("button", { name: "Sí, salir" }),
+      );
 
       expect(onClose).toHaveBeenCalledTimes(1);
     });

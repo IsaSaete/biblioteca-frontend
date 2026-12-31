@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -7,14 +7,14 @@ import ConfirmDialog from "../../../../components/ui/ConfirmDialog/ConfirmDialog
 import ExpandableText from "../../../../components/ui/ExpandableText/ExpandableText";
 import FullScreenModal from "../../../../components/ui/FullScreenModal/FullScreenModal";
 import FloatingLabelInput from "../../../../components/ui/FloatingLabelInput/FloatingLabelInput";
-import Pill from "../../../../components/ui/Pill/Pill";
 import type { BookStatus } from "../../../books/dto/BookStatus";
 import BookCover from "../../../books/components/BookCover/BookCover";
-import { statusOptions } from "../../../books/utils/statusOptions";
+import StatusSelector from "../../../books/components/StatusSelector/StatusSelector";
 import type { WishlistItem } from "../../dto/WishlistItem";
 import WishlistCollectionField from "../WishlistCollectionField/WishlistCollectionField";
 import {
   useAcquireWishlistItemMutation,
+  useGetWishlistCollectionsQuery,
   useRemoveFromWishlistMutation,
   useSetWishlistItemCollectionMutation,
   useUpdateWishlistNoteMutation,
@@ -34,13 +34,14 @@ interface WishlistItemSheetProps {
 const TITLE_ID = "wishlist-item-title";
 
 // Hoja de un deseado (D-036): portada y datos, la nota editable en el sitio y
-// las dos salidas: «Ya lo tengo» lo pasa a la biblioteca (pidiendo el estado de
+// las dos salidas. «Ya lo tengo» lo pasa a la biblioteca (pidiendo el estado de
 // lectura, «Pendiente» por defecto) y «Quitar de la lista» lo borra. No hay
 // ficha completa: un deseado no tiene ejemplar, etiquetas ni citas. Hoja
 // completa en móvil y diálogo centrado desde tablet, como «Añadir libro»: la ✕
 // a la derecha y, en el paso del estado, la flecha de volver a la izquierda.
-// Solo se cierra con la ✕, Esc o sus acciones (no al tocar fuera), y si hay una
-// nota sin guardar pide confirmación antes de descartarla.
+// Solo se cierra con la ✕, Esc o sus acciones (no al tocar fuera). La nota y la
+// colección se guardan solas; si la nota no se puede guardar, pregunta antes de
+// descartarla.
 const WishlistItemSheet = ({
   item,
   onClose,
@@ -54,7 +55,7 @@ const WishlistItemSheet = ({
   const [isConfirmingRemove, setIsConfirmingRemove] = useState(false);
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
   const [isNoteSaved, setIsNoteSaved] = useState(false);
-  const [updateNote, { isLoading: isSavingNote, isError: hasNoteFailed }] =
+  const [updateNote, { isError: hasNoteFailed }] =
     useUpdateWishlistNoteMutation();
   const [acquire, { isLoading: isAcquiring, isError: hasAcquireFailed }] =
     useAcquireWishlistItemMutation();
@@ -65,23 +66,64 @@ const WishlistItemSheet = ({
   const [setItemCollection, { isError: hasCollectionFailed }] =
     useSetWishlistItemCollectionMutation();
 
+  const [isCollectionSaved, setIsCollectionSaved] = useState(false);
+  const { data: collections } = useGetWishlistCollectionsQuery();
+  const collectionName = collections?.items.find(
+    (collection) => collection.id === collectionId,
+  )?.name;
+  // Se guarda sola, sin botón: hay que decir que ya está hecho.
+  const savedMessage =
+    collectionId === null
+      ? "✓ Quitado de la colección"
+      : collectionName
+        ? `✓ Guardado en «${collectionName}»`
+        : "✓ Guardado";
+
   const trimmedNote = note.trim();
   const hasNoteChanged = trimmedNote !== savedNote;
 
-  const requestClose = () => {
-    if (hasNoteChanged) {
-      setIsConfirmingDiscard(true);
-    } else {
-      onClose();
+  // La nota se guarda sola, al salir del campo o al cerrar. Si ya se está
+  // guardando ese mismo texto (salir del campo y cerrar a la vez), se espera a
+  // esa petición en lugar de repetirla.
+  const pendingSave = useRef<{ note: string; done: Promise<boolean> } | null>(
+    null,
+  );
+
+  const saveNote = (): Promise<boolean> => {
+    if (!hasNoteChanged) {
+      return Promise.resolve(true);
     }
+
+    if (pendingSave.current?.note === trimmedNote) {
+      return pendingSave.current.done;
+    }
+
+    const done = updateNote({ id: item.id, note: trimmedNote || null }).then(
+      (result) => {
+        pendingSave.current = null;
+
+        if (result.error) {
+          return false;
+        }
+
+        setSavedNote(trimmedNote);
+        setIsNoteSaved(true);
+
+        return true;
+      },
+    );
+    pendingSave.current = { note: trimmedNote, done };
+
+    return done;
   };
 
-  const handleSaveNote = async () => {
-    const result = await updateNote({ id: item.id, note: trimmedNote || null });
-
-    if (!result.error) {
-      setSavedNote(trimmedNote);
-      setIsNoteSaved(true);
+  // En el iPhone, tocar la ✕ no saca el foco del campo: por eso se guarda también
+  // aquí. Solo se pregunta si no se ha podido guardar.
+  const requestClose = async () => {
+    if (await saveNote()) {
+      onClose();
+    } else {
+      setIsConfirmingDiscard(true);
     }
   };
 
@@ -89,6 +131,7 @@ const WishlistItemSheet = ({
   const handleCollectionChange = async (next: string | null) => {
     const previous = collectionId;
     setCollectionId(next);
+    setIsCollectionSaved(false);
     const result = await setItemCollection({
       id: item.id,
       collectionId: next,
@@ -96,6 +139,8 @@ const WishlistItemSheet = ({
 
     if (result.error) {
       setCollectionId(previous);
+    } else {
+      setIsCollectionSaved(true);
     }
   };
 
@@ -150,6 +195,18 @@ const WishlistItemSheet = ({
             value={collectionId}
             onChange={(next) => void handleCollectionChange(next)}
           />
+          {/* Siempre en la página, para que los lectores de pantalla anuncien
+              el mensaje cuando aparece. */}
+          <Typography
+            role="status"
+            sx={{
+              color: "success.main",
+              fontSize: "0.875rem",
+              mt: isCollectionSaved ? 2 : 0,
+            }}
+          >
+            {isCollectionSaved && savedMessage}
+          </Typography>
           {hasCollectionFailed && (
             <Alert severity="error" sx={{ mt: 2 }}>
               No se pudo guardar la colección. Inténtalo de nuevo.
@@ -168,28 +225,16 @@ const WishlistItemSheet = ({
               setNote(event.target.value);
               setIsNoteSaved(false);
             }}
+            onBlur={() => void saveNote()}
             helperText={`${note.length}/${NOTE_MAX_LENGTH}`}
             slotProps={{ htmlInput: { maxLength: NOTE_MAX_LENGTH } }}
           />
-          {hasNoteChanged && (
-            <Button
-              variant="text"
-              disabled={isSavingNote}
-              onClick={() => void handleSaveNote()}
-              sx={{ justifySelf: "end" }}
-            >
-              {isSavingNote ? "Guardando…" : "Guardar nota"}
-            </Button>
-          )}
-          {isNoteSaved && !hasNoteChanged && (
-            <Typography
-              role="status"
-              color="text.secondary"
-              sx={{ fontSize: "0.875rem" }}
-            >
-              Nota guardada.
-            </Typography>
-          )}
+          <Typography
+            role="status"
+            sx={{ color: "success.main", fontSize: "0.875rem" }}
+          >
+            {isNoteSaved && !hasNoteChanged && "✓ Nota guardada"}
+          </Typography>
           {hasNoteFailed && (
             <Alert severity="error">
               No se pudo guardar la nota. Inténtalo de nuevo.
@@ -212,26 +257,7 @@ const WishlistItemSheet = ({
               <Typography color="text.secondary">
                 ¿En qué estado lo añades a tu biblioteca?
               </Typography>
-              <Box
-                role="group"
-                aria-label="Estado de lectura"
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, 1fr)",
-                  gap: 2,
-                }}
-              >
-                {statusOptions.map(({ value, label, tone }) => (
-                  <Pill
-                    key={value}
-                    label={label}
-                    tone={tone}
-                    fullWidth
-                    selected={status === value}
-                    onClick={() => setStatus(value)}
-                  />
-                ))}
-              </Box>
+              <StatusSelector status={status} onChange={setStatus} />
               <Button
                 fullWidth
                 disabled={isAcquiring}
@@ -280,7 +306,7 @@ const WishlistItemSheet = ({
       <ConfirmDialog
         open={isConfirmingDiscard}
         title="¿Salir sin guardar la nota?"
-        description="Has escrito una nota que no está guardada. Si sales, se perderá."
+        description="No se ha podido guardar. Si sales, se perderá."
         confirmLabel="Sí, salir"
         pendingLabel="Saliendo…"
         isPending={false}
@@ -296,7 +322,7 @@ const WishlistItemSheet = ({
   return (
     <FullScreenModal
       titleId={TITLE_ID}
-      onClose={requestClose}
+      onClose={() => void requestClose()}
       onBack={isChoosingStatus ? () => setIsChoosingStatus(false) : undefined}
       disableBackdropClose
     >

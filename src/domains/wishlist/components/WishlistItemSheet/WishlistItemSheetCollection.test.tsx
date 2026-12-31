@@ -51,7 +51,10 @@ describe("Given the sheet of a wanted book", () => {
 
       await chooseCollection();
 
-      await vi.waitFor(() => expect(state.items[0].collectionId).toBe("col-1"));
+      expect(
+        await screen.findByText("✓ Guardado en «Verano»"),
+      ).toBeInTheDocument();
+      expect(state.items[0].collectionId).toBe("col-1");
     });
   });
 
