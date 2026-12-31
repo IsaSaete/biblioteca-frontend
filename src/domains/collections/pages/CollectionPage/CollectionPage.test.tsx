@@ -6,7 +6,7 @@ import CollectionPage from "./CollectionPage";
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [
-  { path: "/collections", element: <p>Colecciones</p> },
+  { path: "/library", element: <p>Colecciones</p> },
   { path: "/collections/:collectionId", element: <CollectionPage /> },
 ];
 

@@ -2,11 +2,11 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { renderRoutes } from "../../../../test/renderRoutes";
 import { server } from "../../../../test/server";
-import CollectionsPage from "./CollectionsPage";
+import CollectionsGrid from "./CollectionsGrid";
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [
-  { path: "/collections", element: <CollectionsPage /> },
+  { path: "/collections", element: <CollectionsGrid /> },
   {
     path: "/collections/:collectionId",
     element: <p>Libros de la colección</p>,
@@ -31,7 +31,7 @@ const mockCollections = (items: object[] = [politics], uncollectedCount = 0) =>
     ),
   );
 
-describe("Given the collections page", () => {
+describe("Given the collections tab of the library", () => {
   describe("When the user has collections", () => {
     it("Then each one is a card with its name and number of books", async () => {
       mockCollections(

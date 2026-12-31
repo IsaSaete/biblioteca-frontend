@@ -7,7 +7,7 @@ import CollectionsSection from "./CollectionsSection";
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
 const routes = [
   { path: "/home", element: <CollectionsSection /> },
-  { path: "/collections", element: <p>Pantalla de colecciones</p> },
+  { path: "/library", element: <p>Pantalla de colecciones</p> },
   {
     path: "/collections/:collectionId",
     element: <p>Libros de la colección</p>,

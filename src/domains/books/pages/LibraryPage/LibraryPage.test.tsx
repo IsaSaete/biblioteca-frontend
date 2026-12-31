@@ -196,3 +196,62 @@ describe("Given the library page", () => {
     });
   });
 });
+
+describe("Given the tabs of the library", () => {
+  const mockLibrary = () => {
+    mockBooks(() =>
+      HttpResponse.json({
+        items: [entry("1", "Libro Uno")],
+        nextCursor: null,
+        total: 1,
+      }),
+    );
+    server.use(
+      http.get(`${baseUrl}/collections`, () =>
+        HttpResponse.json({
+          items: [{ id: "col-1", name: "Política", count: 2, coverUrls: [] }],
+          uncollectedCount: 0,
+        }),
+      ),
+    );
+  };
+
+  describe("When the user chooses «Colecciones»", () => {
+    it("Then it shows the collections instead of the books, keeping the filters", async () => {
+      mockLibrary();
+      const { user, router } = renderRoutes(routes, [
+        "/library?status=pending",
+      ]);
+
+      await user.click(screen.getByRole("button", { name: "Colecciones" }));
+
+      expect(
+        await screen.findByRole("list", { name: "Tus colecciones" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("1 colección")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /Libro Uno/ }),
+      ).not.toBeInTheDocument();
+      expect(router.state.location.search).toBe(
+        "?status=pending&tab=collections",
+      );
+    });
+  });
+
+  describe("When the address already asks for the collections", () => {
+    it("Then it opens that tab, and «Libros» goes back to the books", async () => {
+      mockLibrary();
+      const { user, router } = renderRoutes(routes, [
+        "/library?tab=collections",
+      ]);
+      await screen.findByRole("list", { name: "Tus colecciones" });
+
+      await user.click(screen.getByRole("button", { name: "Libros" }));
+
+      expect(
+        await screen.findByRole("link", { name: /Libro Uno/ }),
+      ).toBeInTheDocument();
+      expect(router.state.location.search).toBe("");
+    });
+  });
+});
