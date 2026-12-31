@@ -54,7 +54,7 @@ const CollectionPage = () => {
           title="Esta colección no existe"
           description="Puede que se haya eliminado."
           action={
-            <Button onClick={() => void navigate("/collections")}>
+            <Button onClick={() => void navigate("/library?tab=collections")}>
               Ver colecciones
             </Button>
           }
@@ -106,7 +106,7 @@ const CollectionPage = () => {
   return (
     <Box component="main" sx={{ maxWidth: 960, mx: "auto", p: 4 }}>
       <Box sx={{ pt: "env(safe-area-inset-top)", mb: 2, ml: -2 }}>
-        <BackButton fallbackTo="/collections" />
+        <BackButton fallbackTo="/library?tab=collections" />
       </Box>
       <PageHeader
         title={title}

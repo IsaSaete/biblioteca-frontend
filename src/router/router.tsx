@@ -1,3 +1,4 @@
+import { Navigate } from "react-router";
 import AppLayout from "../components/navigation/AppLayout/AppLayout";
 import LoginPage from "../domains/auth/pages/LoginPage/LoginPage";
 import ForgotPasswordPage from "../domains/auth/pages/ForgotPasswordPage/ForgotPasswordPage";
@@ -132,14 +133,11 @@ export const routes = [
           },
           // Colecciones y los libros de una colección (D-084): pantallas de detalle,
           // con la barra de navegación (D-087).
+          // Las colecciones son una pestaña de Biblioteca; la dirección antigua
+          // sigue valiendo para quien la tenga guardada.
           {
             path: "/collections",
-            lazy: async () => ({
-              Component: (
-                await import("../domains/collections/pages/CollectionsPage/CollectionsPage")
-              ).default,
-            }),
-            handle: { topBar: false },
+            element: <Navigate to="/library?tab=collections" replace />,
           },
           {
             path: "/collections/:collectionId",

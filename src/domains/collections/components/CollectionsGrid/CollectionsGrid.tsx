@@ -2,20 +2,16 @@ import { useState } from "react";
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
-import BackButton from "../../../../components/ui/BackButton/BackButton";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
-import PageHeader from "../../../../components/ui/PageHeader/PageHeader";
-import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
-import { formatCount } from "../../../../utils/formatCount";
 import {
   useDeleteCollectionMutation,
   useGetCollectionsQuery,
   useRenameCollectionMutation,
 } from "../../../books/booksApi";
-import CollectionActions from "../../components/CollectionActions/CollectionActions";
-import AddBooksToCollectionModal from "../../components/AddBooksToCollectionModal/AddBooksToCollectionModal";
-import CollectionCard from "../../components/CollectionCard/CollectionCard";
-import NewCollectionCard from "../../components/NewCollectionCard/NewCollectionCard";
+import CollectionActions from "../CollectionActions/CollectionActions";
+import AddBooksToCollectionModal from "../AddBooksToCollectionModal/AddBooksToCollectionModal";
+import CollectionCard from "../CollectionCard/CollectionCard";
+import NewCollectionCard from "../NewCollectionCard/NewCollectionCard";
 import type { Collection } from "../../dto/Collection";
 
 const SKELETON_COUNT = 4;
@@ -33,13 +29,11 @@ const gridSx = {
   },
 } as const;
 
-// Colecciones (D-084): carpetas con nombre para ordenar la biblioteca. La
-// primera carpeta siempre es la vacía para crear una nueva; después, una tarjeta
-// por colección con la mosaico de sus portadas. Cada tarjeta tiene su menú ⋯ para
-// renombrar o eliminar. No hay una carpeta «Sin colección»: los libros se ven en
-// Biblioteca.
-const CollectionsPage = () => {
-  useDocumentTitle("Colecciones");
+// Las colecciones de la biblioteca (D-084), la pestaña «Colecciones»: la primera
+// carpeta siempre es la vacía para crear una nueva; después, una por colección,
+// con el mosaico de sus portadas y su menú ⋯. No hay «Sin colección»: los libros
+// se ven en «Libros».
+const CollectionsGrid = () => {
   const { data, isLoading, isError, refetch } = useGetCollectionsQuery();
   const renameMutation = useRenameCollectionMutation();
   const deleteMutation = useDeleteCollectionMutation();
@@ -107,18 +101,7 @@ const CollectionsPage = () => {
   };
 
   return (
-    <Box component="main" sx={{ maxWidth: 960, mx: "auto", p: 4 }}>
-      <Box sx={{ pt: "env(safe-area-inset-top)", mb: 2, ml: -2 }}>
-        <BackButton fallbackTo="/library" />
-      </Box>
-      <PageHeader
-        title="Colecciones"
-        meta={
-          data
-            ? formatCount(data.items.length, "colección", "colecciones")
-            : undefined
-        }
-      />
+    <>
       {renderContent()}
       <CollectionActions
         menu={menu}
@@ -134,8 +117,8 @@ const CollectionsPage = () => {
           onClose={() => setAdding(null)}
         />
       )}
-    </Box>
+    </>
   );
 };
 
-export default CollectionsPage;
+export default CollectionsGrid;

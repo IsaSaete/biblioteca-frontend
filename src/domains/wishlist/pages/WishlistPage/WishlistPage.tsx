@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import AddBookModal from "../../../books/components/AddBookModal/AddBookModal";
+import BooksCollectionsTabs from "../../../../components/ui/BooksCollectionsTabs/BooksCollectionsTabs";
 import BackButton from "../../../../components/ui/BackButton/BackButton";
 import Button from "../../../../components/ui/Button/Button";
 import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
 import PageHeader from "../../../../components/ui/PageHeader/PageHeader";
-import { segmentedGroupSx } from "../../../../components/ui/segmentedControl";
 import { formatCount } from "../../../../utils/formatCount";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
 import WishlistBooks from "../../components/WishlistBooks/WishlistBooks";
@@ -59,20 +57,11 @@ const WishlistPage = () => {
         }
         meta={data ? formatCount(data.total, "libro", "libros") : undefined}
       />
-      <ToggleButtonGroup
-        exclusive
-        fullWidth
-        size="small"
-        aria-label="Cómo ver la lista"
+      <BooksCollectionsTabs
+        ariaLabel="Cómo ver la lista"
         value={tab}
-        onChange={(_event, value: "books" | "collections" | null) =>
-          value && changeTab(value)
-        }
-        sx={{ ...segmentedGroupSx, my: 4 }}
-      >
-        <ToggleButton value="books">Libros</ToggleButton>
-        <ToggleButton value="collections">Colecciones</ToggleButton>
-      </ToggleButtonGroup>
+        onChange={changeTab}
+      />
       {tab === "collections" ? (
         <Box sx={{ mt: 4 }}>
           <WishlistCollections />

@@ -85,7 +85,7 @@ const CollectionsSection = () => {
       <SectionHeader
         title={TITLE}
         seeAllLabel="Ver todas"
-        seeAllTo="/collections"
+        seeAllTo="/library?tab=collections"
       />
       {renderContent()}
       {adding && data && (

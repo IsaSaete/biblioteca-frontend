@@ -102,7 +102,7 @@ const ProfileStats = () => {
         <StatColumn
           label="colecciones"
           value={collections.data?.items.length}
-          to="/collections"
+          to="/library?tab=collections"
         />
         <StatColumn
           label="favoritos"

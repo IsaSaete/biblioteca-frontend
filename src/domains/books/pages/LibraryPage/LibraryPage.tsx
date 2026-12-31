@@ -12,10 +12,12 @@ import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
 import InlineError from "../../../../components/ui/InlineError/InlineError";
 import LoadingCovers from "../../../../components/ui/LoadingCovers/LoadingCovers";
 import LoadMoreSentinel from "../../../../components/ui/LoadMoreSentinel/LoadMoreSentinel";
-import CollectionsLink from "../../../collections/components/CollectionsLink/CollectionsLink";
+import CollectionsGrid from "../../../collections/components/CollectionsGrid/CollectionsGrid";
+import BooksCollectionsTabs from "../../../../components/ui/BooksCollectionsTabs/BooksCollectionsTabs";
+import type { BooksCollectionsTab } from "../../../../components/ui/BooksCollectionsTabs/BooksCollectionsTabs";
 import WishlistLink from "../../../wishlist/components/WishlistLink/WishlistLink";
 import { formatCount } from "../../../../utils/formatCount";
-import { useGetBooksQuery } from "../../booksApi";
+import { useGetBooksQuery, useGetCollectionsQuery } from "../../booksApi";
 import type { GetBooksParams } from "../../dto/GetBooksParams";
 import type { LibraryView } from "../../dto/LibraryView";
 import { useLibraryView } from "../../hooks/useLibraryView";
@@ -254,6 +256,15 @@ const LibraryPage = () => {
   const hasToolbar =
     isFiltered || (data !== undefined && data.items.length > 0);
   const total = currentData?.total;
+  // La pestaña también vive en la URL; los filtros se conservan al cambiar.
+  const tab: BooksCollectionsTab =
+    searchParams.get("tab") === "collections" ? "collections" : "books";
+  const isBooks = tab === "books";
+  const { data: collections } = useGetCollectionsQuery();
+  const meta = isBooks
+    ? total !== undefined && formatCount(total, "libro", "libros")
+    : collections &&
+      formatCount(collections.items.length, "colección", "colecciones");
   const activeCount =
     Number(filters.favorite) +
     Number(filters.lent) +
@@ -263,16 +274,29 @@ const LibraryPage = () => {
   const update = (next: Partial<LibraryFilters>) =>
     setSearchParams(toSearchParams({ ...filters, ...next }), { replace: true });
 
+  const changeTab = (next: BooksCollectionsTab) =>
+    setSearchParams(
+      (current) => {
+        const nextParams = new URLSearchParams(current);
+
+        if (next === "collections") {
+          nextParams.set("tab", next);
+        } else {
+          nextParams.delete("tab");
+        }
+
+        return nextParams;
+      },
+      { replace: true },
+    );
+
   return (
     <Box component="main" sx={{ maxWidth: 960, mx: "auto", p: 4, pt: 8 }}>
       <PageHeader
         title="Biblioteca"
-        meta={
-          total === undefined
-            ? undefined
-            : formatCount(total, "libro", "libros")
-        }
+        meta={meta || undefined}
         action={
+          isBooks &&
           hasToolbar && (
             <Box sx={{ display: "flex", alignItems: "center", mr: -2 }}>
               <FiltersButton
@@ -291,16 +315,28 @@ const LibraryPage = () => {
           )
         }
       />
-      <WishlistLink />
-      <CollectionsLink />
-      {isFiltered && <ActiveFilters selection={filters} onChange={update} />}
-      <LibraryGrid
-        key={toSearchParams(filters).toString()}
-        params={params}
-        view={view}
-        isFiltered={isFiltered}
-        onClearFilters={() => update(NO_FILTERS)}
+      <BooksCollectionsTabs
+        ariaLabel="Cómo ver la biblioteca"
+        value={tab}
+        onChange={changeTab}
       />
+      {isBooks ? (
+        <>
+          <WishlistLink />
+          {isFiltered && (
+            <ActiveFilters selection={filters} onChange={update} />
+          )}
+          <LibraryGrid
+            key={toSearchParams(filters).toString()}
+            params={params}
+            view={view}
+            isFiltered={isFiltered}
+            onClearFilters={() => update(NO_FILTERS)}
+          />
+        </>
+      ) : (
+        <CollectionsGrid />
+      )}
       <FiltersSheet
         open={filtersPanel.isOpen}
         anchorEl={filtersPanel.anchorEl}
