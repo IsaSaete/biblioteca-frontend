@@ -8,11 +8,13 @@ export const buildWishlistRequest = (
   book: ExternalBook,
   values: ConfirmBookFormValues,
   note?: string,
+  collectionId?: string,
 ) => {
   const trimmedNote = note?.trim();
 
   return {
     ...buildCreateBookRequest(book, values),
     ...(trimmedNote && { note: trimmedNote }),
+    ...(collectionId && { collectionId }),
   };
 };

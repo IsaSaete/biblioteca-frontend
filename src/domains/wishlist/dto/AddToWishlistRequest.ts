@@ -4,4 +4,5 @@ import type { ExternalBook } from "../../books/dto/ExternalBook";
 export type AddToWishlistRequest = Omit<ExternalBook, "publisher"> & {
   publisher: string;
   note?: string;
+  collectionId?: string;
 };
