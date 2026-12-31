@@ -1,5 +1,6 @@
 import { Link as RouterLink } from "react-router";
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { PillTone } from "../../../../components/ui/Pill/Pill";
@@ -10,7 +11,16 @@ import BookCover from "../BookCover/BookCover";
 import LentBadge from "../LentBadge/LentBadge";
 
 interface BookRowProps {
-  book: LibraryBook;
+  book: Pick<
+    LibraryBook,
+    "id" | "title" | "authors" | "coverUrl" | "spineColor"
+  > & {
+    status?: LibraryBook["status"];
+    loan?: LibraryBook["loan"];
+  };
+  // Como en `BookCard`: si se informa, la fila es un botón (un deseado no tiene
+  // ficha ni estado de lectura).
+  onSelect?: () => void;
 }
 
 const COVER_WIDTH = 56;
@@ -34,9 +44,12 @@ const clampLines = (lines: number) => ({
 // Fila de la vista lista: portada pequeña a la izquierda y, a la derecha, el
 // título en negrita, el autor y el estado de lectura. Toda la fila lleva a la
 // ficha del libro.
-const BookRow = ({ book }: BookRowProps) => {
+const BookRow = ({ book, onSelect }: BookRowProps) => {
   const authors = book.authors.join(", ");
-  const { label, tone } = getStatusPresentation(book.status);
+  const status = book.status && getStatusPresentation(book.status);
+  const target = onSelect
+    ? { component: ButtonBase, onClick: onSelect }
+    : { component: RouterLink, to: `/library/${book.id}` };
 
   return (
     <Box
@@ -49,11 +62,17 @@ const BookRow = ({ book }: BookRowProps) => {
       }}
     >
       <Link
-        component={RouterLink}
-        to={`/library/${book.id}`}
+        {...target}
         underline="none"
         color="inherit"
-        sx={{ display: "flex", gap: 4, py: 3, borderRadius: 1.5 }}
+        sx={{
+          display: "flex",
+          width: "100%",
+          textAlign: "left",
+          gap: 4,
+          py: 3,
+          borderRadius: 1.5,
+        }}
       >
         <Box sx={{ width: COVER_WIDTH, flexShrink: 0 }}>
           <BookCover
@@ -84,27 +103,29 @@ const BookRow = ({ book }: BookRowProps) => {
           >
             {authors}
           </Typography>
-          <Box
-            sx={{
-              mt: 1,
-              display: "flex",
-              alignItems: "center",
-              gap: 1.5,
-              fontSize: "0.75rem",
-            }}
-          >
+          {status && (
             <Box
-              component="span"
-              aria-hidden="true"
               sx={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                bgcolor: toneColors[tone],
+                mt: 1,
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                fontSize: "0.75rem",
               }}
-            />
-            {label}
-          </Box>
+            >
+              <Box
+                component="span"
+                aria-hidden="true"
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  bgcolor: toneColors[status.tone],
+                }}
+              />
+              {status.label}
+            </Box>
+          )}
           {book.loan && (
             <Typography
               color="text.secondary"

@@ -40,9 +40,10 @@ export const useBookSaver = (book: ExternalBook) => {
   const saveToWishlist = async (
     values: ConfirmBookFormValues,
     note?: string,
+    collectionId?: string,
   ): Promise<SaveResult> => {
     const result = await addToWishlist(
-      buildWishlistRequest(book, values, note),
+      buildWishlistRequest(book, values, note, collectionId),
     );
 
     return toResult(result.error);

@@ -12,9 +12,11 @@ import type { BookStatus } from "../../../books/dto/BookStatus";
 import BookCover from "../../../books/components/BookCover/BookCover";
 import { statusOptions } from "../../../books/utils/statusOptions";
 import type { WishlistItem } from "../../dto/WishlistItem";
+import WishlistCollectionField from "../WishlistCollectionField/WishlistCollectionField";
 import {
   useAcquireWishlistItemMutation,
   useRemoveFromWishlistMutation,
+  useSetWishlistItemCollectionMutation,
   useUpdateWishlistNoteMutation,
 } from "../../wishlistApi";
 
@@ -59,6 +61,10 @@ const WishlistItemSheet = ({
   const [remove, { isLoading: isRemoving, isError: hasRemoveFailed }] =
     useRemoveFromWishlistMutation();
 
+  const [collectionId, setCollectionId] = useState(item.collectionId ?? null);
+  const [setItemCollection, { isError: hasCollectionFailed }] =
+    useSetWishlistItemCollectionMutation();
+
   const trimmedNote = note.trim();
   const hasNoteChanged = trimmedNote !== savedNote;
 
@@ -76,6 +82,20 @@ const WishlistItemSheet = ({
     if (!result.error) {
       setSavedNote(trimmedNote);
       setIsNoteSaved(true);
+    }
+  };
+
+  // Se ve al instante y vuelve atrás si el servidor lo rechaza.
+  const handleCollectionChange = async (next: string | null) => {
+    const previous = collectionId;
+    setCollectionId(next);
+    const result = await setItemCollection({
+      id: item.id,
+      collectionId: next,
+    });
+
+    if (result.error) {
+      setCollectionId(previous);
     }
   };
 
@@ -124,6 +144,18 @@ const WishlistItemSheet = ({
         </Box>
 
         {book.synopsis && <ExpandableText text={book.synopsis} lines={4} />}
+
+        <Box>
+          <WishlistCollectionField
+            value={collectionId}
+            onChange={(next) => void handleCollectionChange(next)}
+          />
+          {hasCollectionFailed && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              No se pudo guardar la colección. Inténtalo de nuevo.
+            </Alert>
+          )}
+        </Box>
 
         <Box sx={{ display: "grid", gap: 2 }}>
           <FloatingLabelInput

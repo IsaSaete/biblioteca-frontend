@@ -1,156 +1,71 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
+import { useSearchParams } from "react-router";
 import Box from "@mui/material/Box";
-import Snackbar from "@mui/material/Snackbar";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import type { SxProps, Theme } from "@mui/material/styles";
 import AddBookModal from "../../../books/components/AddBookModal/AddBookModal";
 import BackButton from "../../../../components/ui/BackButton/BackButton";
 import Button from "../../../../components/ui/Button/Button";
 import EmptyState from "../../../../components/ui/EmptyState/EmptyState";
-import InlineError from "../../../../components/ui/InlineError/InlineError";
-import LoadingCovers from "../../../../components/ui/LoadingCovers/LoadingCovers";
-import LoadMoreSentinel from "../../../../components/ui/LoadMoreSentinel/LoadMoreSentinel";
 import PageHeader from "../../../../components/ui/PageHeader/PageHeader";
 import { formatCount } from "../../../../utils/formatCount";
-import BookCard from "../../../books/components/BookCard/BookCard";
-import BooksGrid from "../../../books/components/BooksGrid/BooksGrid";
-import WishlistIcon from "../../components/WishlistIcon/WishlistIcon";
-import WishlistItemSheet from "../../components/WishlistItemSheet/WishlistItemSheet";
-import type { WishlistItem } from "../../dto/WishlistItem";
-import { useGetWishlistQuery } from "../../wishlistApi";
 import { useDocumentTitle } from "../../../../hooks/useDocumentTitle";
+import WishlistBooks from "../../components/WishlistBooks/WishlistBooks";
+import WishlistCollections from "../../components/WishlistCollections/WishlistCollections";
+import WishlistIcon from "../../components/WishlistIcon/WishlistIcon";
+import WishlistToolbar from "../../components/WishlistToolbar/WishlistToolbar";
+import { useWishlistSort } from "../../hooks/useWishlistSort";
+import { useWishlistView } from "../../hooks/useWishlistView";
+import { useGetWishlistQuery } from "../../wishlistApi";
 
-const SKELETON_COUNT = 10;
+// Selector de dos posiciones: una pista suave y la elegida en relieve. No
+// comparte el aspecto de las pastillas de estado, que son otra cosa (un dato del
+// libro, no cómo se mira la pantalla).
+const segmentedSx: SxProps<Theme> = (theme) => ({
+  my: 4,
+  p: 1,
+  gap: 1,
+  borderRadius: "999px",
+  bgcolor: "background.paper",
+  "& .MuiToggleButtonGroup-grouped": {
+    minHeight: 40,
+    border: 0,
+    borderRadius: "999px",
+    color: "text.secondary",
+    textTransform: "none",
+    fontSize: "0.875rem",
+    "&.Mui-selected, &.Mui-selected:hover": {
+      bgcolor: "background.default",
+      color: "text.primary",
+      boxShadow: theme.shadows[1],
+      ...theme.applyStyles("dark", { backgroundColor: theme.palette.divider }),
+    },
+  },
+});
 
-interface WishlistChunkProps {
-  cursor: string;
-  isLast: boolean;
-  onLoadMore: (cursor: string) => void;
-  onSelect: (item: WishlistItem) => void;
-}
-
-// Una tanda de 24 deseados a partir de un cursor. Cada tanda es su propia
-// consulta, igual que en Biblioteca.
-const WishlistChunk = ({
-  cursor,
-  isLast,
-  onLoadMore,
-  onSelect,
-}: WishlistChunkProps) => {
-  const { data, isFetching, isError, refetch } = useGetWishlistQuery({
-    cursor,
-  });
-
-  if (isError) {
-    return (
-      <Box component="li" sx={{ gridColumn: "1 / -1", listStyle: "none" }}>
-        <InlineError
-          message="No hemos podido cargar más libros."
-          onRetry={() => void refetch()}
-        />
-      </Box>
-    );
-  }
-
-  if (!data) {
-    return <LoadingCovers count={3} />;
-  }
-
-  const { nextCursor } = data;
-
-  return (
-    <>
-      {data.items.map((item) => (
-        <BookCard
-          key={item.id}
-          book={item.book}
-          onSelect={() => onSelect(item)}
-        />
-      ))}
-      {isFetching && <LoadingCovers count={3} />}
-      {isLast && nextCursor && (
-        <LoadMoreSentinel onVisible={() => onLoadMore(nextCursor)} />
-      )}
-    </>
-  );
-};
-
-// Lista de deseos (HU-43, D-036): los libros que quieres tener, aparte de la
-// biblioteca. Cuadrícula de portadas con scroll infinito; al tocar una se abre
-// su hoja.
+// Lista de deseos (HU-43, D-036, D-102): los libros que quieres tener, aparte de
+// la biblioteca. Se ven todos («Libros», en cuadrícula o lista) o agrupados en
+// carpetas («Colecciones»).
 const WishlistPage = () => {
   useDocumentTitle("Lista de deseos");
-  const [moreCursors, setMoreCursors] = useState<string[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isAdding, setIsAdding] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [selectedItem, setSelectedItem] = useState<WishlistItem | null>(null);
-  const { data, isLoading, isError, refetch } = useGetWishlistQuery();
+  const { sort, setSort } = useWishlistSort();
+  const { view, setView } = useWishlistView();
+  const { data } = useGetWishlistQuery({ sort });
+  const tab =
+    searchParams.get("tab") === "collections" ? "collections" : "books";
 
-  const loadMore = useCallback(
-    (cursor: string) =>
-      setMoreCursors((cursors) =>
-        cursors.includes(cursor) ? cursors : [...cursors, cursor],
-      ),
-    [],
-  );
-
-  const selectItem = (item: WishlistItem) => setSelectedItem(item);
-
-  const renderContent = () => {
-    if (isLoading) {
-      return (
-        <Box role="status" aria-label="Cargando tu lista de deseos">
-          <BooksGrid isPlaceholder>
-            <LoadingCovers count={SKELETON_COUNT} />
-          </BooksGrid>
-        </Box>
-      );
-    }
-
-    if (isError || !data) {
-      return (
-        <InlineError
-          message="No hemos podido cargar tu lista de deseos."
-          onRetry={() => void refetch()}
-        />
-      );
-    }
-
-    if (data.items.length === 0) {
-      return (
-        <EmptyState
-          icon={<WishlistIcon size={48} />}
-          title="Tu lista de deseos está vacía"
-          description="Añade aquí los libros que quieres conseguir. Cuando los tengas, pásalos a tu biblioteca."
-          action={
-            <Button onClick={() => setIsAdding(true)}>Añadir a la lista</Button>
-          }
-        />
-      );
-    }
-
-    return (
-      <BooksGrid label="Libros que quieres tener">
-        {data.items.map((item) => (
-          <BookCard
-            key={item.id}
-            book={item.book}
-            onSelect={() => selectItem(item)}
-          />
-        ))}
-        {moreCursors.length === 0 && data.nextCursor && (
-          <LoadMoreSentinel onVisible={() => loadMore(data.nextCursor ?? "")} />
-        )}
-        {moreCursors.map((cursor, index) => (
-          <WishlistChunk
-            key={cursor}
-            cursor={cursor}
-            isLast={index === moreCursors.length - 1}
-            onLoadMore={loadMore}
-            onSelect={selectItem}
-          />
-        ))}
-      </BooksGrid>
+  const changeTab = (next: "books" | "collections") =>
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        params.set("tab", next);
+        return params;
+      },
+      { replace: true },
     );
-  };
 
   return (
     <Box component="main" sx={{ maxWidth: 960, mx: "auto", p: 4 }}>
@@ -169,24 +84,56 @@ const WishlistPage = () => {
         }
         meta={data ? formatCount(data.total, "libro", "libros") : undefined}
       />
-      {renderContent()}
+      <ToggleButtonGroup
+        exclusive
+        fullWidth
+        size="small"
+        aria-label="Cómo ver la lista"
+        value={tab}
+        onChange={(_event, value: "books" | "collections" | null) =>
+          value && changeTab(value)
+        }
+        sx={segmentedSx}
+      >
+        <ToggleButton value="books">Libros</ToggleButton>
+        <ToggleButton value="collections">Colecciones</ToggleButton>
+      </ToggleButtonGroup>
+      {tab === "collections" ? (
+        <Box sx={{ mt: 4 }}>
+          <WishlistCollections />
+        </Box>
+      ) : (
+        <>
+          {data && data.total > 0 && (
+            <WishlistToolbar
+              sort={sort}
+              onSortChange={setSort}
+              view={view}
+              onViewChange={setView}
+            />
+          )}
+          <WishlistBooks
+            key={sort}
+            params={{ sort }}
+            view={view}
+            emptyState={
+              <EmptyState
+                icon={<WishlistIcon size={48} />}
+                title="Tu lista de deseos está vacía"
+                description="Añade aquí los libros que quieres conseguir. Cuando los tengas, pásalos a tu biblioteca."
+                action={
+                  <Button onClick={() => setIsAdding(true)}>
+                    Añadir a la lista
+                  </Button>
+                }
+              />
+            }
+          />
+        </>
+      )}
       {isAdding && (
         <AddBookModal mode="wishlist" onClose={() => setIsAdding(false)} />
       )}
-      {selectedItem && (
-        <WishlistItemSheet
-          key={selectedItem.id}
-          item={selectedItem}
-          onClose={() => setSelectedItem(null)}
-          onDone={setNotice}
-        />
-      )}
-      <Snackbar
-        open={notice !== null}
-        autoHideDuration={4000}
-        onClose={() => setNotice(null)}
-        message={notice}
-      />
     </Box>
   );
 };

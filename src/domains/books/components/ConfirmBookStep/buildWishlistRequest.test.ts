@@ -45,4 +45,12 @@ describe("Given a book confirmed for the wishlist", () => {
       });
     });
   });
+
+  describe("When a collection was chosen", () => {
+    it("Then it is sent with the book", () => {
+      expect(
+        buildWishlistRequest(book, values, undefined, "col-1"),
+      ).toMatchObject({ collectionId: "col-1" });
+    });
+  });
 });
