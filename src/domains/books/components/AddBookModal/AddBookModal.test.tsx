@@ -139,11 +139,8 @@ describe("Given the add book flow", () => {
       await user.type(screen.getByLabelText("ISBN"), "9788437604947");
       await user.click(screen.getByRole("button", { name: "Buscar libro" }));
       expect(await screen.findByText("Confirma los datos")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Pendiente" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-      await user.click(screen.getByRole("button", { name: "Leyendo" }));
+      expect(screen.getByRole("radio", { name: "Pendiente" })).toBeChecked();
+      await user.click(screen.getByRole("radio", { name: "Leyendo" }));
       await user.click(
         screen.getByRole("button", { name: "Añadir a mi biblioteca" }),
       );

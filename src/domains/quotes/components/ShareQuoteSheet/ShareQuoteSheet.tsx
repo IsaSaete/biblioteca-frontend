@@ -5,6 +5,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import BottomSheet from "../../../../components/ui/BottomSheet/BottomSheet";
 import Button from "../../../../components/ui/Button/Button";
+import { segmentedGroupSx } from "../../../../components/ui/segmentedControl";
 import { downloadBlob } from "../../../profile/utils/downloadBlob";
 import { blobToDataUrl } from "../../utils/blobToDataUrl";
 import type { Quote } from "../../dto/Quote";
@@ -145,13 +146,14 @@ const ShareQuoteSheet = ({ quote, open, onClose }: ShareQuoteSheetProps) => {
           fullWidth
           size="small"
           aria-label="Estilo"
+          sx={segmentedGroupSx}
           value={template}
           onChange={(_event, value: ShareTemplate | null) =>
             value && setTemplate(value)
           }
         >
           {TEMPLATES.map(({ value, label }) => (
-            <ToggleButton key={value} value={value} sx={{ minHeight: 44 }}>
+            <ToggleButton key={value} value={value}>
               {label}
             </ToggleButton>
           ))}
@@ -161,13 +163,14 @@ const ShareQuoteSheet = ({ quote, open, onClose }: ShareQuoteSheetProps) => {
           fullWidth
           size="small"
           aria-label="Formato"
+          sx={segmentedGroupSx}
           value={format}
           onChange={(_event, value: ShareFormat | null) =>
             value && setFormat(value)
           }
         >
           {FORMATS.map(({ value, label }) => (
-            <ToggleButton key={value} value={value} sx={{ minHeight: 44 }}>
+            <ToggleButton key={value} value={value}>
               {label}
             </ToggleButton>
           ))}

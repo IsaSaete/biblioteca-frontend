@@ -1,6 +1,11 @@
 import type { ChangeEvent } from "react";
 import Box from "@mui/material/Box";
 import type { PillTone } from "../../../../components/ui/Pill/Pill";
+import {
+  SEGMENT_BORDER_WIDTH,
+  SEGMENT_RADIUS,
+  segmentedTrackSx,
+} from "../../../../components/ui/segmentedControl";
 import type { BookStatus } from "../../dto/BookStatus";
 import {
   getStatusPresentation,
@@ -19,6 +24,13 @@ const toneColors: Record<PillTone, string> = {
   accent: "primary.main",
   success: "success.main",
   danger: "error.main",
+};
+
+// Las letras de «Pendiente» van en el color del texto: en gris no se
+// distinguirían de las opciones sin elegir.
+const selectedTextColors: Record<PillTone, string> = {
+  ...toneColors,
+  neutral: "text.primary",
 };
 
 const isBookStatus = (value: string): value is BookStatus =>
@@ -50,14 +62,10 @@ const StatusSelector = ({
       role="radiogroup"
       aria-label="Estado de lectura"
       sx={{
+        ...segmentedTrackSx,
         width: "100%",
         display: "grid",
         gridTemplateColumns: `repeat(${options.length}, 1fr)`,
-        p: "3px",
-        // 12 px, como las tarjetas de la ficha; el segmento de dentro, 9 px (12 menos
-        // los 3 del margen) para que sean concéntricos.
-        borderRadius: 1.5,
-        bgcolor: "action.selected",
         opacity: disabled ? 0.6 : 1,
       }}
     >
@@ -90,21 +98,12 @@ const StatusSelector = ({
                 outlineColor: "primary.main",
                 outlineOffset: 1,
               },
-              // El elegido se ve «pulsado»: fondo con un tono marcado de su
-              // color y una sombra hacia dentro. El texto sigue siendo el normal
-              // (contraste) y un punto lleva el color.
-              "&:checked + span": (theme) => ({
-                bgcolor: `color-mix(in srgb, ${toneColors[option.tone]} 38%, var(--mui-palette-background-paper, #fff))`,
-                color: "text.primary",
-                boxShadow:
-                  "inset 0 2px 4px rgba(0,0,0,.28), inset 0 0 0 1px rgba(0,0,0,.08)",
-                // En oscuro el hundido no se ve: más color y un aro del tono.
-                ...theme.applyStyles("dark", {
-                  bgcolor: `color-mix(in srgb, ${toneColors[option.tone]} ${option.tone === "neutral" ? 38 : 52}%, var(--mui-palette-background-paper, #211e19))`,
-                  boxShadow: `inset 0 2px 5px rgba(0,0,0,.5), inset 0 0 0 1.5px color-mix(in srgb, ${toneColors[option.tone]} 70%, transparent)`,
-                }),
-              }),
-              "&:checked + span::before": { opacity: 1 },
+              // El elegido lleva borde y letras del color de su estado.
+              "&:checked + span": {
+                bgcolor: "background.default",
+                borderColor: toneColors[option.tone],
+                color: selectedTextColors[option.tone],
+              },
             }}
           />
           <Box
@@ -113,20 +112,12 @@ const StatusSelector = ({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 1.5,
-              "&::before": {
-                content: '""',
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                bgcolor: toneColors[option.tone],
-                opacity: 0,
-              },
               minHeight: 44,
               px: 1,
-              borderRadius: "9px",
+              border: `${SEGMENT_BORDER_WIDTH} solid transparent`,
+              borderRadius: SEGMENT_RADIUS,
               fontSize: "0.875rem",
-              fontWeight: 600,
+              fontWeight: 500,
               color: "text.secondary",
               transition: "background-color .15s, color .15s",
             }}
