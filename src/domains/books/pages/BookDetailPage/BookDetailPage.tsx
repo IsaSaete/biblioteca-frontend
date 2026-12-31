@@ -25,6 +25,7 @@ import EditBookDialog from "../../components/EditBookDialog/EditBookDialog";
 import EjemplarDataSection from "../../components/EjemplarDataSection/EjemplarDataSection";
 import BookQuotesSection from "../../../quotes/components/BookQuotesSection/BookQuotesSection";
 import LoanSection from "../../components/LoanSection/LoanSection";
+import ShareBookSheet from "../../components/ShareBookSheet/ShareBookSheet";
 import StatusSelector from "../../components/StatusSelector/StatusSelector";
 import TagList from "../../components/TagList/TagList";
 import { getTagSuggestions } from "../../utils/getTagSuggestions";
@@ -102,6 +103,22 @@ const PencilIcon = () => (
   </svg>
 );
 
+const ShareIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 15V3.5M8 7l4-4 4 4M7 11H5.5v9.5h13V11H17" />
+  </svg>
+);
+
 const BackIcon = () => (
   <svg
     width="20"
@@ -122,6 +139,7 @@ const BackIcon = () => (
 // sinopsis. Los datos del ejemplar, las etiquetas, el favorito, las citas y
 // eliminar se añaden con sus historias; no se muestra nada que no funcione.
 const BookDetailPage = () => {
+  const [isSharing, setIsSharing] = useState(false);
   const navigate = useNavigate();
   const { bookId = "" } = useParams();
   const theme = useTheme();
@@ -456,6 +474,13 @@ const BookDetailPage = () => {
         {book && (
           <Box sx={{ display: "flex" }}>
             <IconButton
+              aria-label="Compartir libro"
+              onClick={() => setIsSharing(true)}
+              sx={{ width: 44, height: 44, color: "text.secondary" }}
+            >
+              <ShareIcon />
+            </IconButton>
+            <IconButton
               aria-label="Editar datos"
               onClick={() => openEditor(false)}
               sx={{ width: 44, height: 44, color: "text.secondary" }}
@@ -490,6 +515,16 @@ const BookDetailPage = () => {
         </Alert>
       )}
       {renderContent()}
+      {book && (
+        <ShareBookSheet
+          title={book.title}
+          authors={book.authors}
+          coverUrl={book.coverUrl}
+          spineColor={book.spineColor}
+          open={isSharing}
+          onClose={() => setIsSharing(false)}
+        />
+      )}
     </Box>
   );
 };

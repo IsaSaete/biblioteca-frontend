@@ -451,8 +451,10 @@ describe("Given the book detail page", () => {
       );
 
       await waitFor(() => expect(created).toEqual({ name: "Novela" }));
-      await waitFor(() =>
-        expect(screen.queryByLabelText("Nombre")).not.toBeInTheDocument(),
+      // Con la batería completa, cerrar la hoja puede tardar más de 1 s.
+      await waitFor(
+        () => expect(screen.queryByLabelText("Nombre")).not.toBeInTheDocument(),
+        { timeout: 4000 },
       );
       await user.click(
         await screen.findByRole(

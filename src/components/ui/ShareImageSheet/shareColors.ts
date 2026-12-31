@@ -1,6 +1,6 @@
 import type { Palette } from "@mui/material/styles";
 import theme from "../../../theme/theme";
-import type { ShareColors, ShareTemplate } from "./renderQuoteImage";
+import type { ShareColors, ShareTemplate } from "./shareImage";
 
 type SchemesTheme = {
   colorSchemes: Record<"light" | "dark", { palette: Palette }>;
