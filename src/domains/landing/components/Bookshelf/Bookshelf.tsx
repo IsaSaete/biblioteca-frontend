@@ -204,6 +204,12 @@ const Bookshelf = () => (
           backgroundRepeat: "no-repeat",
           filter: "brightness(.9)",
           pointerEvents: "none",
+          // En móvil, algo más pequeñas, a la medida de los lomos.
+          [theme.breakpoints.down("sm")]: {
+            bottom: "-17px",
+            height: "7px",
+            backgroundSize: "22px 100%",
+          },
         },
         "&::after": {
           content: '""',

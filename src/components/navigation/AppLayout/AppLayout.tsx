@@ -52,6 +52,9 @@ const AppLayout = () => {
         sx={{
           flex: 1,
           minWidth: 0,
+          // Nada de lo de dentro puede ensanchar la página; `clip` no crea un
+          // contenedor con scroll, así que no afecta a lo fijo (`sticky`).
+          overflowX: "clip",
           pb: isDesktop
             ? 0
             : `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom))`,
