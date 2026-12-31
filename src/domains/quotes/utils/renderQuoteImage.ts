@@ -1,28 +1,20 @@
+import {
+  BOOKMARK_HEIGHT,
+  canvasToPng,
+  drawBrand,
+  SHARE_SIZES,
+} from "../../../components/ui/ShareImageSheet/shareImage";
+import type {
+  ShareColors,
+  ShareFormat,
+} from "../../../components/ui/ShareImageSheet/shareImage";
 import type { Quote } from "../dto/Quote";
 import { formatQuotePages } from "./formatQuotePages";
 import { fitText } from "./quoteShare";
 
-export type ShareTemplate = "paper" | "terracotta" | "night";
-export type ShareFormat = "square" | "story";
-
-export interface ShareColors {
-  background: string;
-  text: string;
-  muted: string;
-  // El marcapáginas y «GLOSA» del pie.
-  accent: string;
-}
-
-const SIZES: Record<ShareFormat, { width: number; height: number }> = {
-  square: { width: 1080, height: 1080 },
-  story: { width: 1080, height: 1920 },
-};
-
 const PADDING = 96;
 // Mínimo entre el final de la cita y los datos del libro.
 const MIN_GAP = 80;
-const BOOKMARK_WIDTH = 26;
-const BOOKMARK_HEIGHT = 44;
 const TEXT_FONT = '"Lora", Georgia, serif';
 const UI_FONT = '"Inter", system-ui, sans-serif';
 
@@ -34,7 +26,7 @@ export const renderQuoteImage = async (
   colors: ShareColors,
   format: ShareFormat,
 ): Promise<Blob> => {
-  const { width, height } = SIZES[format];
+  const { width, height } = SHARE_SIZES[format];
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -104,35 +96,7 @@ export const renderQuoteImage = async (
     context.fillText(subline, PADDING, sublineBaseline, contentWidth);
   }
 
-  // Marcapáginas y «GLOSA», debajo de todo y a la izquierda.
-  context.fillStyle = colors.accent;
-  context.beginPath();
-  context.moveTo(PADDING, brandTop);
-  context.lineTo(PADDING + BOOKMARK_WIDTH, brandTop);
-  context.lineTo(PADDING + BOOKMARK_WIDTH, brandTop + BOOKMARK_HEIGHT);
-  context.lineTo(
-    PADDING + BOOKMARK_WIDTH / 2,
-    brandTop + BOOKMARK_HEIGHT * 0.78,
-  );
-  context.lineTo(PADDING, brandTop + BOOKMARK_HEIGHT);
-  context.closePath();
-  context.fill();
+  drawBrand(context, colors.accent, PADDING, brandTop);
 
-  context.fillStyle = colors.accent;
-  context.font = `500 26px ${UI_FONT}`;
-  // El espaciado entre letras se dibuja a mano: `letterSpacing` del lienzo no
-  // existe en todos los navegadores.
-  let x = PADDING + BOOKMARK_WIDTH + 18;
-  for (const letter of "GLOSA") {
-    context.fillText(letter, x, brandTop + BOOKMARK_HEIGHT - 8);
-    x += context.measureText(letter).width + 5;
-  }
-
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) =>
-        blob ? resolve(blob) : reject(new Error("Could not create the image")),
-      "image/png",
-    );
-  });
+  return canvasToPng(canvas);
 };
